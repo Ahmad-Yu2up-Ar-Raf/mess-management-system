@@ -1,7 +1,10 @@
+
 import type { Metadata } from "next";
+ import { Toaster } from "@/components/ui/fragments/sonner";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
+import Providers from './providers';
+import { ThemeProvider } from "@/components/theme-provider";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -23,11 +26,28 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+  <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            enableColorScheme
+        
+            
+          >
+
+<Providers>
+  <main>
+
+  {children}
+  </main>
+
+  </Providers>
+            <Toaster />
+          </ThemeProvider>
       </body>
     </html>
   );
