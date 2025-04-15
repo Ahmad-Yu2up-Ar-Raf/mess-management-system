@@ -3,21 +3,21 @@
 import * as React from "react"
 import {
 
-  BookOpen,
-  Bot,
-
+  Building2,
+  BriefcaseBusiness,
+  Send,
   Frame,
-
-  Map,
   PieChart,
+  Map,
+  LifeBuoy,
   Settings2,
   SquareTerminal,
 } from "lucide-react"
 
-import { NavMain } from "@/components/ui/core/dashboard/sidebar/nav-main"
-import { NavProjects } from "@/components/ui/core/dashboard/sidebar/nav-projects"
-import { NavUser } from "@/components/ui/core/dashboard/sidebar/nav-user"
-import { Logo } from "@/components/ui/core/dashboard/sidebar/team-switcher"
+import { NavMain } from "@/components/ui/core/dashboard/layout/sidebar/components/nav-main"
+import { NavProjects } from "@/components/ui/core/dashboard/layout/sidebar/components/nav-projects"
+import { NavUser } from "@/components/ui/core/dashboard/layout/sidebar/components/nav-user"
+import { Logo } from "@/components/ui/core/dashboard/layout/sidebar/components/team-switcher"
 import {
   Sidebar,
   SidebarContent,
@@ -25,7 +25,8 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/fragments/sidebar"
-
+import { NavSecondary } from "./components/NavSecondary"
+import { useIsMobile } from "@/hooks/use-mobile"
 // This is sample data.
 const data = {
   user: {
@@ -36,14 +37,14 @@ const data = {
 
   navMain: [
     {
-      title: "Playground",
-      url: "#",
-      icon: SquareTerminal,
-      isActive: true,
+      title: "Mess",
+      url: "/dashboard/mess",
+      icon: Building2,
+      isActive: false,
       items: [
         {
-          title: "History",
-          url: "/dashboard/test",
+          title: "Room",
+          url: "/dashboard/mess/room",
         },
         {
           title: "Starred",
@@ -56,13 +57,13 @@ const data = {
       ],
     },
     {
-      title: "Models",
-      url: "#",
-      icon: Bot,
+      title: "Employee",
+      url: "/dashboard/employe",
+      icon: BriefcaseBusiness,
       items: [
         {
-          title: "Genesis",
-          url: "#",
+          title: "Placement",
+          url: "/dashboard/employe/placement",
         },
         {
           title: "Explorer",
@@ -74,29 +75,7 @@ const data = {
         },
       ],
     },
-    {
-      title: "Documentation",
-      url: "#",
-      icon: BookOpen,
-      items: [
-        {
-          title: "Introduction",
-          url: "#",
-        },
-        {
-          title: "Get Started",
-          url: "#",
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
-        },
-      ],
-    },
+  
     {
       title: "Settings",
       url: "#",
@@ -123,8 +102,8 @@ const data = {
   ],
   projects: [
     {
-      name: "Design Engineering",
-      url: "#",
+      name: "Inventory",
+      url: "/dashboard/inventory",
       icon: Frame,
     },
     {
@@ -132,15 +111,24 @@ const data = {
       url: "#",
       icon: PieChart,
     },
+
+  ],
+  navSecondary: [
     {
-      name: "Travel",
+      title: "Support",
       url: "#",
-      icon: Map,
+      icon: LifeBuoy,
+    },
+    {
+      title: "Feedback",
+      url: "#",
+      icon: Send,
     },
   ],
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({  ...props }: React.ComponentProps<typeof Sidebar>) {
+  const isMob = useIsMobile()
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -149,6 +137,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavMain items={data.navMain} />
         <NavProjects projects={data.projects} />
+        <NavSecondary isMobile={isMob} items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { ChevronRight, MoreHorizontal } from "lucide-react"
-
+import Link from "next/link"
 import { cn } from "@/lib/utils"
 
 function Breadcrumb({ ...props }: React.ComponentProps<"nav">) {
@@ -31,21 +31,29 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   )
 }
 
+
+interface type {
+  text? :string,
+  href? : string
+  className? :string
+}
+
 function BreadcrumbLink({
-  asChild,
+  text,
+  href,
   className,
   ...props
-}: React.ComponentProps<"a"> & {
-  asChild?: boolean
-}) {
-  const Comp = asChild ? Slot : "a"
+}: type 
+) {
+  const hrefs = href ?  href : "#"
 
   return (
-    <Comp
+    <Link 
+    href={hrefs}
       data-slot="breadcrumb-link"
       className={cn("hover:text-neutral-950 transition-colors dark:hover:text-neutral-50", className)}
       {...props}
-    />
+    > {text} </Link>
   )
 }
 

@@ -1,13 +1,15 @@
 'use client';
-import { useTheme } from "next-themes";
+
 import { ProgressProvider } from '@bprogress/next/app';
 
 
 const Providers = ({ children }: { children: React.ReactNode }) => {
    
 
-    // Only render children after first mount
+    
     return (
+
+
         <ProgressProvider 
             height="5px"
             color={'var(--foreground)'}
@@ -21,6 +23,7 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
         >
             { children }
         </ProgressProvider>
+   
     );
 };
 

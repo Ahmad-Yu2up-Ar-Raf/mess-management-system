@@ -91,12 +91,12 @@ export function UserAuthForm({ className,  ...props }: UserAuthFormProps) {
     <div className={cn("grid gap-6", className)} {...props}>
     <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <div className="grid gap-4">
+              <div className="grid gap-4.5">
                 <FormField
                   control={form.control}
                   name="email"
                   render={({ field }) => (
-                    <FormItem className="grid gap-2">
+                    <FormItem className="grid gap-3">
                       <FormLabel htmlFor="email">Email</FormLabel>
                       <FormControl>
                         <Input

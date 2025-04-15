@@ -1,0 +1,112 @@
+[
+  {
+    "id": 1,
+    "name": "Ahmad Harun Ar-Rasyid",
+    "nik": 1234567890123456,
+    "phone": "+62812345678",
+    "email": "ahmad.harun@company.com",
+    "status": "active",
+    "gender": "male",
+    "role": "supervisor"
+  },
+  {
+    "id": 2,
+    "name": "Ahmad Yusuf Ar-Rasyid",
+    "nik": 2276543210987654,
+    "phone": "+62823456789",
+    "email": "ahmad.yusuf@company.com",
+    "status": "inactive",
+    "gender": "male",
+    "role": "operator"
+  },
+  {
+    "id": 3,
+    "name": "Sarah Johnson",
+    "nik": 1111222233334444,
+    "phone": "+62834567890",
+    "email": "sarah.johnson@company.com",
+    "status": "active",
+    "gender": "female",
+    "role": "engineer"
+  },
+  {
+    "id": 4,
+    "name": "Michael Chen",
+    "nik": 4444333322221111,
+    "phone": "+62845678901",
+    "email": "michael.chen@company.com",
+    "status": "active",
+    "gender": "male",
+    "role": "mechanic"
+  },
+  {
+    "id": 5,
+    "name": "Emily Davis",
+    "nik": 5555666677778888,
+    "phone": "+62856789012",
+    "email": "emily.davis@company.com",
+    "status": "active",
+    "gender": "female",
+    "role": "technician"
+  },
+  {
+    "id": 6,
+    "name": "James Wilson",
+    "nik": 8888777766665555,
+    "phone": "+62867890123",
+    "email": "james.wilson@company.com",
+    "status": "inactive",
+    "gender": "male",
+    "role": "driver"
+  },
+  {
+    "id": 7,
+    "name": "Maria Garcia",
+    "nik": 9999000011112222,
+    "phone": "+62878901234",
+    "email": "maria.garcia@company.com",
+    "status": "active",
+    "gender": "female",
+    "role": "engineer"
+  },
+  {
+    "id": 8,
+    "name": "David Kim",
+    "nik": 2222333344445555,
+    "phone": "+62889012345",
+    "email": "david.kim@company.com",
+    "status": "active",
+    "gender": "male",
+    "role": "supervisor"
+  },
+  {
+    "id": 9,
+    "name": "Lisa Anderson",
+    "nik": 6666555544443333,
+    "phone": "+62890123456",
+    "email": "lisa.anderson@company.com",
+    "status": "inactive",
+    "gender": "female",
+    "role": "operator"
+  },
+  {
+    "id": 10,
+    "name": "Robert Martinez",
+    "nik": 7777888899990000,
+    "phone": "+62801234567",
+    "email": "robert.martinez@company.com",
+    "status": "active",
+    "gender": "male",
+    "role": "technician"
+  },
+  {
+    "id": 11,
+    "name": "Robert Martinez",
+    "nik": 7777888899990000,
+    "phone": "+62812345679",
+    "email": "robert.martinez@company.com",
+    "status": "active",
+    "gender": "male",
+    "role": "technician"
+  }
+]

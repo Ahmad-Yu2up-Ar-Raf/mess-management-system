@@ -1,5 +1,6 @@
-import { AppSidebar } from "@/components/ui/core/dashboard/sidebar/app-sidebar"
-import DashboardLayoutHeader from "@/components/ui/core/dashboard/siteheader/app-header";
+import { AppSidebar } from "@/components/ui/core/dashboard/layout/sidebar"
+import DashboardLayoutHeader from "@/components/ui/core/dashboard/layout/siteheader";
+
 import {
   SidebarInset,
   SidebarProvider,
@@ -13,13 +14,17 @@ export default function DashboardLayout({
   }>) {
     return(
         <SidebarProvider>
-      <AppSidebar />
-      <SidebarInset>
-        <DashboardLayoutHeader />
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
- {children}
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+          <section className="flex w-full h-screen overflow-hidden">
+            <AppSidebar />
+            <SidebarInset className="flex w-full flex-col flex-1 overflow-hidden">
+              <DashboardLayoutHeader />
+              <section className="flex-1 w-full overflow-y-auto">
+                <main className="flex  w-full flex-col gap-6 lg:p-5 p-3.5">
+                  {children}
+                </main>
+              </section>
+            </SidebarInset>
+          </section>
+        </SidebarProvider>
     )
 }

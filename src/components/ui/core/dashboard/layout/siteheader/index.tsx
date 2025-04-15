@@ -1,18 +1,18 @@
 'use client'
 import { SidebarTrigger } from "@/components/ui/fragments/sidebar"
 import React from 'react'
-import { ModeToggle } from "../../layout/mode-toggle"
+
 import { usePathname } from 'next/navigation'
 import {
     Breadcrumb,
     BreadcrumbItem,
     BreadcrumbLink,
     BreadcrumbList,
-    
+     BreadcrumbPage,
     BreadcrumbSeparator,
   } from "@/components/ui/fragments/breadcrumb"
   import { Separator } from "@/components/ui/fragments/separator"
-
+import { useIsMobile } from "@/hooks/use-mobile"
 
 
   type TBreadCrumbProps = {
@@ -21,37 +21,51 @@ import {
 
     capitalizeLinks?: boolean
 }
-
+import { CommandDialogDemo } from "./component/command-search"
 
 export default function DashboardLayoutHeader({ capitalizeLinks = true}: TBreadCrumbProps){
+  const isMobile  = useIsMobile()
   const paths = usePathname()
   const pathNames = paths.split('/').filter( path => path )
   return (
-<header className="flex h-16 shrink-0 items-center gap-2 border-b px-4  md:justify-between  transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-2 ">
+<header className="flex h-16 sticky top-0 z-40 w-full items-center gap-2 border-border/40 border-b 
+bg-background/50 backdrop-blur-md 
+px-4 justify-between">
+          <div className="flex   bg-none   md:w-max items-center gap-2 mr-4 ">
             <SidebarTrigger className="-ml-1" />
             <Separator
               orientation="vertical"
               className="mr-2 data-[orientation=vertical]:h-4"
             />
+            {!isMobile && (
+
             <Breadcrumb>
               <BreadcrumbList>
        
-                {pathNames.length > 0 }
+              
             {
                 pathNames.map( (link, index) => {
                     let href = `/${pathNames.slice(0, index + 1).join('/')}`
-                 
+              let isLast = pathNames.length === index + 1
                     let itemLink = capitalizeLinks ? link[0].toUpperCase() + link.slice(1, link.length) : link
                     return (
                         <React.Fragment key={index}>
-                    
-                <BreadcrumbItem >
-                <BreadcrumbLink href={href}>
-                    {itemLink}
-                  </BreadcrumbLink>
+                          <BreadcrumbItem>
+       {isLast ?   (
+        <BreadcrumbPage>{itemLink}</BreadcrumbPage>
+      ) :  
+        (
+        <BreadcrumbLink href={href} text={itemLink}/>
+                 
+                  
+                ) }
+                   
+                  
+   
+                
+               
                 </BreadcrumbItem>
-                            {pathNames.length !== index + 1 &&        <BreadcrumbSeparator className="block" />}
+                            {!isLast &&        <BreadcrumbSeparator className="block" />}
                         </React.Fragment>
                     )
                 })
@@ -59,8 +73,13 @@ export default function DashboardLayoutHeader({ capitalizeLinks = true}: TBreadC
                
               </BreadcrumbList>
             </Breadcrumb>
+            )}
           </div>
-          <ModeToggle/>
+          <div className="flex w-full md:w-[25vw] items-center gap-2">
+            <CommandDialogDemo />
+      
+          </div>
+       
         </header>
   )
 }

@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
  import { Toaster } from "@/components/ui/fragments/sonner";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import "@/styles/globals.css";
 import Providers from './providers';
 import { ThemeProvider } from "@/components/theme-provider";
 const geistSans = Geist({
@@ -40,7 +40,7 @@ export default function RootLayout({
           >
 
 <Providers>
-  <main>
+  <main className=" overflow-x-hidden">
 
   {children}
   </main>
