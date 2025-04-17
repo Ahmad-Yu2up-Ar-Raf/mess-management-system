@@ -4,8 +4,8 @@ import { Metadata } from "next"
 
 import { z } from "zod"
 
-import { columns } from "@/components/ui/core/dashboard/main/employee/components/columns"
-import { DataTable } from "@/components/ui/core/dashboard/main/employee/components/data-table"
+import { columns } from "@/components/ui/core/dashboard/main/employee/columns"
+import { DataTable } from "@/components/ui/core/dashboard/main/components/table/data-table"
 
 import { employeeSchema } from "@/components/ui/core/dashboard/main/employee/data/schema"
 
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 // Simulate a database read for tasks.
 async function getTasks() {
   const data = await fs.readFile(
-    path.join(process.cwd(), "src/components/ui/core/dashboard/main/employee/data/tasks.json")
+    path.join(process.cwd(), "src/components/ui/core/dashboard/main/employee/data/employee.json")
   )
 
   const tasks = JSON.parse(data.toString())

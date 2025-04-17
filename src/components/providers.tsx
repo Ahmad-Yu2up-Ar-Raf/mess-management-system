@@ -1,6 +1,8 @@
 'use client';
 
+import { ThemeProvider } from '@/components/ui/core/Theme/theme-provider';
 import { ProgressProvider } from '@bprogress/next/app';
+import { Toaster } from 'sonner';
 
 
 const Providers = ({ children }: { children: React.ReactNode }) => {
@@ -8,8 +10,15 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
 
     
     return (
-
-
+ <>
+        <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        enableColorScheme
+    
+        
+      >
         <ProgressProvider 
             height="5px"
             color={'var(--foreground)'}
@@ -23,7 +32,9 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
         >
             { children }
         </ProgressProvider>
-   
+   </ThemeProvider>
+   <Toaster />
+ </>
     );
 };
 

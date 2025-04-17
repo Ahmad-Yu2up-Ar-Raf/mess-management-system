@@ -3,10 +3,10 @@
 import { ColumnDef } from "@tanstack/react-table"
 import { Badge } from "@/components/ui/fragments/badge"
 import { Checkbox } from "@/components/ui/fragments/checkbox"
-import { DataTableColumnHeader } from "./data-table-column-header"
-import { DataTableRowActions } from "./data-table-row-actions"
-import { statuses, genders, roles } from "../data/data"
-import { Employee } from "../data/schema"
+import { DataTableColumnHeader } from "../components/table/data-table-column-header"
+import { DataTableRowActions } from "../components/table/data-table-row-actions"
+import { statuses, genders, roles } from "./data/data"
+import { Employee } from "./data/schema"
 
 export const columns: ColumnDef<Employee>[] = [
   {
