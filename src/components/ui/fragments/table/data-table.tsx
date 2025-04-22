@@ -1,4 +1,4 @@
-"use client"
+
 
 import * as React from "react"
 import {
@@ -27,22 +27,38 @@ import {
 
 import { DataTablePagination } from "./data-table-pagination"
 import { DataTableToolbar } from "./data-table-toolbar"
+import type { DataTableFilter } from "./data-table-toolbar"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  toolbar?: {
+    filters?: DataTableFilter[]
+    searchableColumn?: string
+    searchPlaceholder?: string
+    addNewButton?: {
+      href: string
+      label: string
+    }
+  }
+  pagination?: {
+    pageSizeOptions?: number[]
+    defaultPageSize?: number
+  }
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  toolbar,
+  pagination = {
+    pageSizeOptions: [10, 20, 30, 40, 50],
+    defaultPageSize: 10
+  }
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState({})
-  const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>({})
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  )
+  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
   const [sorting, setSorting] = React.useState<SortingState>([])
 
   const table = useReactTable({
@@ -67,9 +83,13 @@ export function DataTable<TData, TValue>({
     getFacetedUniqueValues: getFacetedUniqueValues(),
   })
 
+  React.useEffect(() => {
+    table.setPageSize(pagination.defaultPageSize || 10)
+  }, [pagination.defaultPageSize, table])
+
   return (
     <div className="space-y-4">
-      <DataTableToolbar table={table} />
+      {toolbar && <DataTableToolbar table={table} {...toolbar} />}
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -120,7 +140,10 @@ export function DataTable<TData, TValue>({
           </TableBody>
         </Table>
       </div>
-      <DataTablePagination table={table} />
+      <DataTablePagination 
+        table={table} 
+        pageSizeOptions={pagination.pageSizeOptions}
+      />
     </div>
   )
 }

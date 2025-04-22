@@ -1,39 +1,86 @@
-import { promises as fs } from "fs"
-import path from "path"
-import { Metadata } from "next"
+import { DataTableWrapper } from "@/components/ui/fragments/table/data-table-wrapper"
+import rawEmployeeData from "@/config/data/employee.json"
+import { employeeSchema } from "@/config/schema"
+import * as React from "react";
+import { DataTableSkeleton } from "@/components/ui/fragments/table/data-table-skeleton"
 
-import { z } from "zod"
 
-import { columns } from "@/components/ui/core/dashboard/main/employee/columns"
-import { DataTable } from "@/components/ui/core/dashboard/main/components/table/data-table"
+export default function EmployeePage() {
+  // Process data on the server side
+  const employeeData = rawEmployeeData.data.map(employee => employeeSchema.parse(employee))
+  
+  const tableConfig = {
+    data: employeeData,
+    columns: [
+      {
+        accessorKey: "name",
+        header: "Name",
+      },
+      {
+        accessorKey: "nik",
+        header: "NIK",
+      },
+      {
+        accessorKey: "email",
+        header: "Email",
+      },
+      {
+        accessorKey: "phone",
+        header: "Phone",
+      },
+      {
+        accessorKey: "gender",
+        header: "Gender",
+        optionSetName: "genders" // Use option set by name!
+      },
+      {
+        accessorKey: "role",
+        header: "Role",
+        optionSetName: "roles" // Use option set by name!
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+        optionSetName: "statuses" // Use option set by name!
+      }
+    ],
+    toolbar: {
+      filters: [
+        {
+          column: "role",
+          title: "Role",
+          options: "roles" // Reference to option set by name!
+        },
+        {
+          column: "status",
+          title: "Status",
+          options: "statuses" // Reference to option set by name!
+        },
+        {
+          column: "gender",
+          title: "Gender",
+          options: "genders" // Reference to option set by name!
+        }
+      ],
+      searchableColumn: "name",
+      searchPlaceholder: "Search name...",
+      addNewButton: {
+        href: "/dashboard/employe/form",
+        label: "Add Employee"
+      }
+    }
+  }
 
-import { employeeSchema } from "@/components/ui/core/dashboard/main/employee/data/schema"
-
-export const metadata: Metadata = {
-  title: "Tasks",
-  description: "A task and issue tracker build using Tanstack Table.",
-}
-
-// Simulate a database read for tasks.
-async function getTasks() {
-  const data = await fs.readFile(
-    path.join(process.cwd(), "src/components/ui/core/dashboard/main/employee/data/employee.json")
+  return (
+    <>
+      <header className="flex items-center justify-between space-y-1">
+        <h2 className="text-2xl font-bold tracking-tight">Employes Mannagement</h2>
+      </header>
+      <main>
+        <React.Suspense fallback={<DataTableSkeleton columnCount={7} filterCount={2} cellWidths={["10rem", "30rem", "10rem", "10rem", "6rem", "6rem", "6rem"]} shrinkZero />}>
+          <DataTableWrapper {...tableConfig} />
+        </React.Suspense>
+      </main>
+    </>
   )
-
-  const tasks = JSON.parse(data.toString())
-
-  return z.array(employeeSchema).parse(tasks)
-}
-
-export default async function TaskPage() {
-  const tasks = await getTasks()
-
-  return (   <>
-  <header className="flex items-center justify-between space-y-2">
-    <h1 className="text-2xl font-bold tracking-tight">Employee</h1>
-   
-  </header> 
-   <DataTable data={tasks} columns={columns} />
-  </>  )
-
 }

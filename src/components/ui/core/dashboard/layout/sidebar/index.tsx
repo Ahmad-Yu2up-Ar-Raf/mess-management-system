@@ -8,16 +8,16 @@ import {
   Send,
   Frame,
   PieChart,
-  Map,
+ 
   LifeBuoy,
   Settings2,
-  SquareTerminal,
+
 } from "lucide-react"
 
 import { NavMain } from "@/components/ui/core/dashboard/layout/sidebar/components/nav-main"
 import { NavProjects } from "@/components/ui/core/dashboard/layout/sidebar/components/nav-projects"
 import { NavUser } from "@/components/ui/core/dashboard/layout/sidebar/components/nav-user"
-import { Logo } from "@/components/ui/core/dashboard/layout/sidebar/components/team-switcher"
+import { Logo } from "@/components/ui/core/dashboard/layout/sidebar/components/account"
 import {
   Sidebar,
   SidebarContent,
@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/fragments/sidebar"
 import { NavSecondary } from "./components/NavSecondary"
 import { useIsMobile } from "@/hooks/use-mobile"
-// This is sample data.
+
 const data = {
   user: {
     name: "shadcn",

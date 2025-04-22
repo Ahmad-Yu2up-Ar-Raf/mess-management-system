@@ -20,7 +20,7 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
         
       >
         <ProgressProvider 
-            height="5px"
+            height="3px"
             color={'var(--foreground)'}
             options={{ 
                 showSpinner: false,

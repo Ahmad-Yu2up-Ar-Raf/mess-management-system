@@ -21,7 +21,6 @@ import {
   FormMessage,
 } from '@/components/ui/fragments/form'
 
-import { PasswordInput } from '@/components/ui/fragments/password-input'
 
 
 
@@ -32,10 +31,8 @@ interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {}
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address' }),
-  password: z
-    .string()
-    .min(6, { message: 'Password must be at least 6 characters long' })
-    .regex(/[a-zA-Z0-9]/, { message: 'Password must be alphanumeric' }),
+  
+
 })
 
 
@@ -46,7 +43,7 @@ export function UserAuthForm({ className,  ...props }: UserAuthFormProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: '',
-      password: '',
+    
     },
   })
   const dateTime = useDateTime();
@@ -89,18 +86,20 @@ export function UserAuthForm({ className,  ...props }: UserAuthFormProps) {
 
   return (
     <div className={cn("grid gap-6", className)} {...props}>
-    <Form {...form}>
+    <Form {...form} >
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <div className="grid gap-4.5">
+              <div className="grid gap-2.5 ">
                 <FormField
                   control={form.control}
                   name="email"
                   render={({ field }) => (
                     <FormItem className="grid gap-3">
-                      <FormLabel htmlFor="email">Email</FormLabel>
+                      <FormMessage />
+                      <FormLabel htmlFor="email" className=" sr-only">Email</FormLabel>
                       <FormControl>
                         <Input
                           id="email"
+                          className="placeholder:text-sm   py-4"
                           placeholder="johndoe@mail.com"
                           type="email"
                           disabled={isLoading}
@@ -108,39 +107,21 @@ export function UserAuthForm({ className,  ...props }: UserAuthFormProps) {
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage />
+                      
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem className="grid gap-2">
-                      <div className="flex justify-between items-center">
-                        <FormLabel htmlFor="password">Password</FormLabel>
-                     
-                      </div>
-                      <FormControl>
-                        <PasswordInput
-                          id="password"
-                          loading={isLoading}
-                          placeholder="******"
-                          autoComplete="current-password"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+       
    <Button disabled={isLoading}  type="submit" className="w-full cursor-pointer" >
    {isLoading && (
               <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
             )}
-      Sign {pathname != '/auth/sign-in' ? 'Up' : 'In'} with Email
+      Sign {pathname != '/sign-in' ? 'Up' : 'In'} with Email
        </Button>
-       <div className="relative">
+     
+              </div>
+            </form>
+            <div className="relative">
         <div className="absolute inset-0 flex items-center">
           <span className="w-full border-t" />
         </div>
@@ -150,7 +131,7 @@ export function UserAuthForm({ className,  ...props }: UserAuthFormProps) {
           </span>
         </div>
       </div>
-      <Button variant="outline" type="button" disabled={isLoading} >
+      <Button variant="ghost" type="button" className=" border border-input/80 " disabled={isLoading} >
       {isLoading ? (
           <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
         ) : (
@@ -158,8 +139,6 @@ export function UserAuthForm({ className,  ...props }: UserAuthFormProps) {
         )}{" "}
         Google
       </Button>
-              </div>
-            </form>
           </Form>
     
     </div>

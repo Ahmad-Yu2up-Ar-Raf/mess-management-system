@@ -1,4 +1,4 @@
-"use client"
+
 
 import { Row } from "@tanstack/react-table"
 import { MoreHorizontal } from "lucide-react"
@@ -13,8 +13,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/fragments/dropdown-menu"
 
-import { employeeSchema } from "@/components/ui/core/dashboard/main/employee/data/schema"
-
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>
 }
@@ -22,8 +20,6 @@ interface DataTableRowActionsProps<TData> {
 export function DataTableRowActions<TData>({
   row,
 }: DataTableRowActionsProps<TData>) {
-  const employee = employeeSchema.parse(row.original)
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -35,7 +31,7 @@ export function DataTableRowActions<TData>({
           <span className="sr-only">Open menu</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[160px]">
+      <DropdownMenuContent align="end" className="w-[160px] ">
         <DropdownMenuItem>Edit</DropdownMenuItem>
         <DropdownMenuItem>Make a copy</DropdownMenuItem>
         <DropdownMenuItem>Favorite</DropdownMenuItem>

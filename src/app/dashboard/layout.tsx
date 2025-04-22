@@ -19,7 +19,7 @@ export default function DashboardLayout({
             <SidebarInset className="flex w-full flex-col flex-1 overflow-hidden">
               <DashboardLayoutHeader />
               <section className="flex-1 w-full overflow-y-auto">
-                <main className="flex  w-full flex-col gap-6 lg:p-5 p-3.5">
+                <main className=" space-y-6  w-full  py-5 lg:px-5 px-3.5">
                   {children}
                 </main>
               </section>

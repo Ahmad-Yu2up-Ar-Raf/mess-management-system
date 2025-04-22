@@ -1,14 +1,15 @@
-"use client"
+
 
 import * as React from "react"
 import {
-  Calculator,
-  Calendar,
-  CreditCard,
-  Settings,
-  Smile,
-  User,
-  Search
+  
+
+  Search,
+  Building2,
+  BriefcaseBusiness,
+  Settings2,
+  LucideIcon,
+  
 } from "lucide-react"
 import { Input } from "@/components/ui/fragments/input"
 import {
@@ -19,8 +20,10 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-  CommandShortcut,
+
 } from "@/components/ui/fragments/command"
+import Link from "next/link"
+
 
 export function CommandDialogDemo() {
   const [open, setOpen] = React.useState(false)
@@ -37,13 +40,92 @@ export function CommandDialogDemo() {
     return () => document.removeEventListener("keydown", down)
   }, [])
 
+
+
+interface item {
+  title : string
+  url : string
+  icon : LucideIcon
+}
+
+
+interface type {
+  title? : string
+  items? : item[]
+}
+
+
+  
+const searchData : type[] = [
+{ 
+  title: "page",
+  items: [
+    {
+      title: "Mess",
+      url: "/dashboard/mess",
+      icon: Building2,
+    },
+    {
+      title: "Employee",
+      url: "/dashboard/employe",
+      icon: BriefcaseBusiness,
+     
+    },
+  
+    {
+      title: "Settings",
+      url: "#",
+      icon: Settings2,
+     
+    },
+  ],
+
+},
+{
+  title: "employee",
+  items: [
+    {
+      title: "Ahmad Yusuf",
+      url: "#",
+      icon: Building2,
+    },
+    {
+      title: "Udin",
+      url: "#",
+      icon: BriefcaseBusiness,
+     
+    },
+  
+    {
+      title: "Asep",
+      url: "#",
+      icon: Settings2,
+     
+    },
+  ],
+
+}
+]
+
+
+
+
+
+ 
+
+
+
+
+
+
+
   return (
     <>
   
            
                 <div className="relative w-full">
-                  <Search className="absolute left-2 top-2.5 size-4   text-muted-foreground" />
-                  <Input onFocus={() => setOpen(true)} placeholder="Search" className="pl-8 w-full h-[2.3em] md:h-[2.5em]  placeholder:text-sm" />
+                  <Search className="absolute left-2 lg:left-2.5 top-2.5 size-4   text-muted-foreground" />
+                  <Input onFocus={() => setOpen(true)} placeholder="Search" className="lg:pl-8.5 pl-8 w-full h-[2.3em] lg:border-foreground/10 md:h-[2.5em]  placeholder:text-sm" />
                 </div>
             
         
@@ -51,38 +133,41 @@ export function CommandDialogDemo() {
       <CommandInput placeholder="Type a command or search..." />
       <CommandList>
         <CommandEmpty>No results found.</CommandEmpty>
-        <CommandGroup heading="Suggestions">
-          <CommandItem>
-            <Calendar />
-            <span>Calendar</span>
-          </CommandItem>
-          <CommandItem>
-            <Smile />
-            <span>Search Emoji</span>
-          </CommandItem>
-          <CommandItem disabled>
-            <Calculator />
-            <span>Calculator</span>
-          </CommandItem>
-        </CommandGroup>
-        <CommandSeparator />
-        <CommandGroup heading="Settings">
-          <CommandItem>
-            <User />
-            <span>Profile</span>
-            <CommandShortcut>⌘P</CommandShortcut>
-          </CommandItem>
-          <CommandItem>
-            <CreditCard />
-            <span>Billing</span>
-            <CommandShortcut>⌘B</CommandShortcut>
-          </CommandItem>
-          <CommandItem>
-            <Settings />
-            <span>Settings</span>
-            <CommandShortcut>⌘S</CommandShortcut>
-          </CommandItem>
-        </CommandGroup>
+        {searchData.map((section, i: number) => {
+            let isLast = searchData.length === i + 1
+          return(
+
+         
+  <React.Fragment key={i}>
+
+  
+  
+
+<CommandGroup  heading={section.title}>
+{section.items?.map((item, index: number) => (
+
+            
+
+              <CommandItem onClick={() => setOpen(false)} key={index} asChild>
+                <Link href={item.url ?  item.url : '#'}>
+           <item.icon className=" size-1"/>
+              <span>{item.title}</span>
+                </Link>
+            </CommandItem>
+      
+          
+              ))}
+              </CommandGroup>
+
+
+ 
+
+        {!isLast && <CommandSeparator/>}
+        </React.Fragment>
+)
+})}
+      
+     
       </CommandList>
     </CommandDialog>
     </>
