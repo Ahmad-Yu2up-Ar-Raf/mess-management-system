@@ -3,7 +3,7 @@ import rawEmployeeData from "@/config/data/employee.json"
 import { employeeSchema } from "@/config/schema"
 import * as React from "react";
 import { DataTableSkeleton } from "@/components/ui/fragments/table/data-table-skeleton"
-
+import { MyForm, onSubmit, form}from "@/components/ui/core/dashboard/main/components/EmployeForm";
 
 export default function EmployeePage() {
   // Process data on the server side

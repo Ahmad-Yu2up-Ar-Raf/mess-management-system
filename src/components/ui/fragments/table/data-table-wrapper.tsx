@@ -6,6 +6,7 @@ import { DataTable } from "./data-table"
 import type { TableColumn } from "./columns"
 import { getOptionSet, DataOption } from "@/config/data" // Import our option helpers
 import { DataTableFilter } from "./data-table-toolbar" // Import the DataTableFilter type
+import React from "react"
 
 interface FilterOption {
   column: string
@@ -15,6 +16,7 @@ interface FilterOption {
 
 interface DataTableWrapperProps<TData> {
   data: TData[]
+
   columns: TableColumn[]
   toolbar?: {
     filters?: FilterOption[]
@@ -37,8 +39,10 @@ interface DataTableWrapperProps<TData> {
 
 export function DataTableWrapper<TData>({
   data,
+
   columns: columnDefs,
   toolbar,
+
   options = { showSelect: true, showActions: true },
   pagination = {
     pageSizeOptions: [10, 20, 30, 40, 50],

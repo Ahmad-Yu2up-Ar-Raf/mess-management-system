@@ -27,107 +27,115 @@ import {
 } from "@/components/ui/fragments/sidebar"
 import { NavSecondary } from "./components/NavSecondary"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useUser } from "@/hooks/useUser"
 
-const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
 
-  navMain: [
-    {
-      title: "Mess",
-      url: "/dashboard/mess",
-      icon: Building2,
-      isActive: false,
-      items: [
-        {
-          title: "Room",
-          url: "/dashboard/mess/room",
-        },
-        {
-          title: "Starred",
-          url: "#",
-        },
-        {
-          title: "Settings",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Employee",
-      url: "/dashboard/employe",
-      icon: BriefcaseBusiness,
-      items: [
-        {
-          title: "Placement",
-          url: "/dashboard/employe/placement",
-        },
-        {
-          title: "Explorer",
-          url: "#",
-        },
-        {
-          title: "Quantum",
-          url: "#",
-        },
-      ],
-    },
-  
-    {
-      title: "Settings",
-      url: "#",
-      icon: Settings2,
-      items: [
-        {
-          title: "General",
-          url: "#",
-        },
-        {
-          title: "Team",
-          url: "#",
-        },
-        {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
-          url: "#",
-        },
-      ],
-    },
-  ],
-  projects: [
-    {
-      name: "Inventory",
-      url: "/dashboard/inventory",
-      icon: Frame,
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: PieChart,
-    },
 
-  ],
-  navSecondary: [
-    {
-      title: "Support",
-      url: "#",
-      icon: LifeBuoy,
-    },
-    {
-      title: "Feedback",
-      url: "#",
-      icon: Send,
-    },
-  ],
-}
 
 export function AppSidebar({  ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { user, profile, loading, email } = useUser();
+
+
+  const data = {
+    user: {
+      name: user?.user_metadata?.name,
+      email:` ${email}`,
+      avatar: profile?.avatar_url,
+    },
+  
+    navMain: [
+      {
+        title: "Mess",
+        url: "/dashboard/mess",
+        icon: Building2,
+        isActive: false,
+        items: [
+          {
+            title: "Room",
+            url: "/dashboard/mess/room",
+          },
+          {
+            title: "Starred",
+            url: "#",
+          },
+          {
+            title: "Settings",
+            url: "#",
+          },
+        ],
+      },
+      {
+        title: "Employee",
+        url: "/dashboard/employe",
+        icon: BriefcaseBusiness,
+        items: [
+          {
+            title: "Placement",
+            url: "/dashboard/employe/placement",
+          },
+          {
+            title: "Explorer",
+            url: "#",
+          },
+          {
+            title: "Quantum",
+            url: "#",
+          },
+        ],
+      },
+    
+      {
+        title: "Settings",
+        url: "#",
+        icon: Settings2,
+        items: [
+          {
+            title: "General",
+            url: "#",
+          },
+          {
+            title: "Team",
+            url: "#",
+          },
+          {
+            title: "Billing",
+            url: "#",
+          },
+          {
+            title: "Limits",
+            url: "#",
+          },
+        ],
+      },
+    ],
+    projects: [
+      {
+        name: "Inventory",
+        url: "/dashboard/inventory",
+        icon: Frame,
+      },
+      {
+        name: "Sales & Marketing",
+        url: "#",
+        icon: PieChart,
+      },
+  
+    ],
+    navSecondary: [
+      {
+        title: "Support",
+        url: "#",
+        icon: LifeBuoy,
+      },
+      {
+        title: "Feedback",
+        url: "#",
+        icon: Send,
+      },
+    ],
+  }
+
+
   const isMob = useIsMobile()
   return (
     <Sidebar collapsible="icon" {...props}>

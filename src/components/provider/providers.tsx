@@ -1,6 +1,6 @@
 'use client';
 
-import { ThemeProvider } from '@/components/ui/core/Theme/theme-provider';
+import { ThemeProvider } from '@/components/provider/theme-provider';
 import { ProgressProvider } from '@bprogress/next/app';
 import { Toaster } from 'sonner';
 

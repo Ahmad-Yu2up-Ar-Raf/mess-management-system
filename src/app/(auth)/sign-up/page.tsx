@@ -1,5 +1,6 @@
 import AuthView from "@/components/ui/core/auth";
 
-export default function Signup() {
-  return <AuthView isSignup />;
+export default function Page() {
+  return <AuthView mode="signup" />
+  
 }

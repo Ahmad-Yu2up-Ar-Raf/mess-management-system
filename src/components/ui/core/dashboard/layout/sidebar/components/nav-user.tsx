@@ -5,6 +5,7 @@ import {
   ChevronsUpDown,
   UserCircleIcon,
 } from "lucide-react"
+import { signOut } from "@/lib/action/auth-actions"
 
 import {
   Avatar,
@@ -37,7 +38,7 @@ export function NavUser({
   }
 }) {
   const { isMobile } = useSidebar()
-
+  
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -47,7 +48,7 @@ export function NavUser({
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <Avatar className="h-8 w-8 rounded-lg grayscale">
+              <Avatar className="h-8 w-8 rounded-lg ">
                 <AvatarImage src={user.avatar} alt={user.name} />
                 <AvatarFallback className="rounded-lg">CN</AvatarFallback>
               </Avatar>
@@ -96,7 +97,8 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem  onClick={() => signOut()}>
+            
               <LogOutIcon />
               Log out
             </DropdownMenuItem>

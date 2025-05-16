@@ -3,8 +3,7 @@ import * as React from "react";
 import { DataTableSkeleton } from "@/components/ui/fragments/table/data-table-skeleton"
 import rawMessData from "@/config/data/mess.json"
 import { messSchema } from "@/config/schema"
-// Import your option sets
-import { statusOptions, jenisOptions } from "@/config/data"
+
 
 export default function MessPage() {
   // Process data on the server side
@@ -70,7 +69,7 @@ export default function MessPage() {
       </header>
       <main>
         <React.Suspense fallback={<DataTableSkeleton columnCount={7} filterCount={2} cellWidths={["10rem", "30rem", "10rem", "10rem", "6rem", "6rem", "6rem"]} shrinkZero />}>
-          <DataTableWrapper {...tableConfig} />
+          <DataTableWrapper  {...tableConfig} />
         </React.Suspense>
       </main>
     </>

@@ -41,16 +41,19 @@ interface DataTableProps<TData, TValue> {
       label: string
     }
   }
+
   pagination?: {
     pageSizeOptions?: number[]
     defaultPageSize?: number
   }
+    
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
   toolbar,
+
   pagination = {
     pageSizeOptions: [10, 20, 30, 40, 50],
     defaultPageSize: 10

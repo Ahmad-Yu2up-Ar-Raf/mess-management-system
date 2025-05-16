@@ -1,6 +1,10 @@
 
+interface type {
+  mode?: "signin" | "signup" 
 
-export default function Verifiy() {
+}
+
+export default function Verifiy({ mode = "signin"} : type) {
     return(
         <div className="flex flex-1 items-center justify-center ">
         <div className="mx-auto flex w-full flex-col justify-center space-y-6 max-w-[21rem] lg:max-w-[22rem] ">
@@ -12,7 +16,7 @@ export default function Verifiy() {
               Verify your email
             </h1>
             <p className="text-sm lg:text-base text-muted-foreground">
-            We&apos;ve sent you a magic link to sign in to your account.
+            We&apos;ve sent you a magic link to {mode == 'signup' ? 'sign up' : 'sign in'  } to your account.
             </p>
           </div>
         
