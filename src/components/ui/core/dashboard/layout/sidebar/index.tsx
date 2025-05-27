@@ -11,6 +11,7 @@ import {
  
   LifeBuoy,
   Settings2,
+  DoorOpen,
 
 } from "lucide-react"
 
@@ -49,63 +50,60 @@ export function AppSidebar({  ...props }: React.ComponentProps<typeof Sidebar>) 
         url: "/dashboard/mess",
         icon: Building2,
         isActive: false,
-        items: [
-          {
-            title: "Room",
-            url: "/dashboard/mess/room",
-          },
-          {
-            title: "Starred",
-            url: "#",
-          },
-          {
-            title: "Settings",
-            url: "#",
-          },
-        ],
+        // items: [
+   
+        //   // {
+        //   //   title: "Starred",
+        //   //   url: "#",
+        //   // },
+        //   // {
+        //   //   title: "Settings",
+        //   //   url: "#",
+        //   // },
+        // ],
       },
       {
         title: "Employee",
         url: "/dashboard/employe",
         icon: BriefcaseBusiness,
-        items: [
-          {
-            title: "Placement",
-            url: "/dashboard/employe/placement",
-          },
-          {
-            title: "Explorer",
-            url: "#",
-          },
-          {
-            title: "Quantum",
-            url: "#",
-          },
-        ],
+        // items: [
+        //   {
+        //     title: "Placement",
+        //     url: "/dashboard/employe/placement",
+        //   },
+        //   {
+        //     title: "Explorer",
+        //     url: "#",
+        //   },
+        //   {
+        //     title: "Quantum",
+        //     url: "#",
+        //   },
+        // ],
       },
     
-      {
-        title: "Settings",
-        url: "#",
-        icon: Settings2,
-        items: [
-          {
-            title: "General",
-            url: "#",
-          },
-          {
-            title: "Team",
-            url: "#",
-          },
-          {
-            title: "Billing",
-            url: "#",
-          },
-          {
-            title: "Limits",
-            url: "#",
-          },
-        ],
+      {  
+        title: "Room",
+        url: "/dashboard/room",
+        icon: DoorOpen,
+        // items: [
+        //   {
+        //     title: "General",
+        //     url: "#",
+        //   },
+        //   {
+        //     title: "Team",
+        //     url: "#",
+        //   },
+        //   {
+        //     title: "Billing",
+        //     url: "#",
+        //   },
+        //   {
+        //     title: "Limits",
+        //     url: "#",
+        //   },
+        // ],
       },
     ],
     projects: [

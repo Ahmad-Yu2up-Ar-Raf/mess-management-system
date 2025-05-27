@@ -1,0 +1,148 @@
+"use client";
+
+import type { Employes } from "@/db/schema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader } from "lucide-react";
+import * as React from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/fragments/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/fragments/sheet";
+
+import { updateEmploye } from "@/lib/action/employee-actions";
+import { type  UpdateEmployeSchema, updateEmployeSchema } from "@/lib/validations/employee-validations";
+import { TaskForm } from "./employee-form";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+
+} from "@/components/ui/fragments/drawer";
+interface UpdateTaskSheetProps
+  extends React.ComponentPropsWithRef<typeof Sheet> {
+  task: Employes | null;
+}
+
+export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
+  const [isPending, startTransition] = React.useTransition();
+
+  const form = useForm<UpdateEmployeSchema>({
+    resolver: zodResolver(updateEmployeSchema),
+    defaultValues: {
+      name: task?.name ?? task?.name,
+      role: task?.role,
+      gender: task?.gender,
+      status: task?.status,
+      birth: task?.birth ? new Date(task?.birth) : undefined,
+      address: task?.address ? task.address :  undefined,
+   email: task?.email ? task.email : undefined,
+      phone: task?.phone ? task.phone  : undefined ,
+      room: task?.roomId ? task.roomId : undefined
+    },
+  });
+
+  function onSubmit(input: UpdateEmployeSchema) {
+    startTransition(async () => {
+      if (!task) return;
+
+      const { error } = await updateEmploye({
+        id: task.id,
+        ...input,
+      });
+
+      if (error) {
+        toast.error(error);
+        return;
+      }
+
+      form.reset(input);
+      props.onOpenChange?.(false);
+      toast.success("Task updated");
+    });
+  }
+
+
+
+      const isDesktop = useMediaQuery("(min-width: 640px)");
+
+      if (isDesktop) {
+        
+        return (
+          <Sheet {...props} modal={true}>
+            <SheetContent className="flex flex-col gap-6 overflow-y-scroll">
+               <SheetHeader className="text-left sm:px-6 space-y-1 bg-background  sticky top-0   p-4 border-b  ">
+                       <SheetTitle className=" text-lg">Update<Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base">{task?.name}</Button> </SheetTitle>
+                       <SheetDescription className=" sr-only">
+                         Fill in the details below to update the task
+                       </SheetDescription>
+                     </SheetHeader>
+              <TaskForm<UpdateEmployeSchema>   form={form} onSubmit={onSubmit} isPending={isPending} currentEmployee={task as any}>
+                <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
+                          
+              
+                          <SheetClose disabled={isPending} asChild onClick={() => form.reset()}>
+                            <Button  disabled={isPending} type="button" className="  w-fit" size={"sm"} variant="outline">
+                                  {isPending && <Loader className="animate-spin" />}
+                              Cancel
+                            </Button>
+                          </SheetClose>
+                          <Button disabled={isPending} className="w-fit dark:bg-primary  dark:text-primary-foreground  bg-primary text-primary-foreground " size={"sm"}>
+                            {isPending && <Loader className="animate-spin" />}
+                            Add
+                          </Button>
+                          
+                        </SheetFooter>
+              </TaskForm>
+            </SheetContent>
+          </Sheet>
+        );
+      }
+
+
+
+      return(
+          <Drawer {...props} modal={true}>
+
+      <DrawerContent className="flex flex-col  ">
+        <DrawerHeader className="text-left sm:px-6 space-y-1 bg-background    p-4 border-b  ">
+        <DrawerTitle className=" text-xl">Update<Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base">{task?.name}</Button> </DrawerTitle>
+
+        
+              <DrawerDescription className=" text-sm">
+                         Fill in the details below to update the task
+                       </DrawerDescription>
+          
+        </DrawerHeader>
+          <TaskForm<UpdateEmployeSchema>  form={form} onSubmit={onSubmit} isPending={isPending} currentEmployee={task as any} >
+
+        <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
+             <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>
+                            <Button  disabled={isPending} type="button" className="  w-fit" size={"sm"} variant="outline">
+                                  {isPending && <Loader className="animate-spin" />}
+                              Cancel
+                            </Button>
+                          </DrawerClose>
+                          <Button disabled={isPending} className="w-fit dark:bg-primary  dark:text-primary-foreground  bg-primary text-primary-foreground " size={"sm"}>
+                            {isPending && <Loader className="animate-spin" />}
+                            Add
+                          </Button>
+        </DrawerFooter>
+          </TaskForm>
+      </DrawerContent>
+    </Drawer>
+      )
+}

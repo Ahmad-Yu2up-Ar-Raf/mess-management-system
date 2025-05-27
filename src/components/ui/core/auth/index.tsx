@@ -149,7 +149,7 @@ export default function AuthView({
 
 
 <He  mode={mode} loading={!loading} >
-  <UserAuthForm onSubmit={onSubmit} isPending={isPending}  loading={loading} handleGoogleSignIn={handleGoogleSignIn} form={form} mode={mode}  />
+  <UserAuthForm onSubmit={onSubmit} isPending={isPending}   handleGoogleSignIn={handleGoogleSignIn} form={form} mode={mode}  />
 </He>
 
         ) }

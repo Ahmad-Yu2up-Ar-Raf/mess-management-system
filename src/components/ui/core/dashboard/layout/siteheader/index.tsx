@@ -1,8 +1,10 @@
 'use client'
 import { SidebarTrigger } from "@/components/ui/fragments/sidebar"
-import React from 'react'
 
-import { usePathname } from 'next/navigation'
+import React from "react";
+
+
+import { usePathname} from 'next/navigation'
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -26,9 +28,17 @@ import { CommandDialogDemo } from "./component/command-search"
 export default function DashboardLayoutHeader({ capitalizeLinks = true}: TBreadCrumbProps){
 
   const paths = usePathname()
-  const pathNames = paths.split('/').filter( path => path )
+  const pathNames = paths.split('/').filter(path => path)
+
+ 
+
+
   return (
-<header className="flex h-16 sticky md:relative top-0 z-40 w-full items-center gap-2 border-b lg:border-b-foreground/10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60
+    
+
+<header 
+ 
+className="flex h-16 sticky md:relative top-0 z-40 w-full items-center gap-2 border-b lg:border-b-foreground/10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60
 px-4 justify-between">
           <div className="flex   bg-none   md:w-max items-center gap-2  ">
             <SidebarTrigger className="-ml-1" />
@@ -44,9 +54,9 @@ px-4 justify-between">
               
             {
                 pathNames.map( (link, index) => {
-                    let href = `/${pathNames.slice(0, index + 1).join('/')}`
-              let isLast = pathNames.length === index + 1
-                    let itemLink = capitalizeLinks ? link[0].toUpperCase() + link.slice(1, link.length) : link
+                    const href = `/${pathNames.slice(0, index + 1).join('/')}`
+              const isLast = pathNames.length === index + 1
+                   const itemLink = capitalizeLinks ? link[0].toUpperCase() + link.slice(1, link.length) : link
                     return (
                         <React.Fragment key={index}>
                           <BreadcrumbItem>
@@ -74,12 +84,13 @@ px-4 justify-between">
             </Breadcrumb>
  
           </div>
-          <div className="flex w-full md:w-[25vw] items-center gap-2">
+          <div className="flex justify-end cursor-pointer  w-full md:w-[20vw] items-center gap-2">
             <CommandDialogDemo />
       
           </div>
        
         </header>
+
   )
 }
 

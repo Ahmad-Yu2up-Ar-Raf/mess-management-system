@@ -1,28 +1,10 @@
 import { relations } from "drizzle-orm/relations";
-import { usersInAuth, profiles, beds, employes, rooms, mess } from "./schema";
-
-
-
-
-export const profilesRelations = relations(profiles, ({one, many}) => ({
-	usersInAuth: one(usersInAuth, {
-		fields: [profiles.id],
-		references: [usersInAuth.id]
-	}),
-	employes: many(employes),
-	beds: many(beds),
-	messes: many(mess),
-	rooms: many(rooms),
-}));
-
-export const usersInAuthRelations = relations(usersInAuth, ({many}) => ({
-	profiles: many(profiles),
-}));
+import { rooms, employes, profiles, inventoryRoom, mess } from "./schema";
 
 export const employesRelations = relations(employes, ({one}) => ({
-	bed: one(beds, {
-		fields: [employes.bed],
-		references: [beds.id]
+	room: one(rooms, {
+		fields: [employes.roomId],
+		references: [rooms.id]
 	}),
 	profile: one(profiles, {
 		fields: [employes.userId],
@@ -30,26 +12,33 @@ export const employesRelations = relations(employes, ({one}) => ({
 	}),
 }));
 
-export const bedsRelations = relations(beds, ({one, many}) => ({
-	employes: many(employes),
-	room: one(rooms, {
-		fields: [beds.roomId],
-		references: [rooms.id]
-	}),
-	profile: one(profiles, {
-		fields: [beds.userId],
-		references: [profiles.id]
-	}),
-}));
-
 export const roomsRelations = relations(rooms, ({one, many}) => ({
-	beds: many(beds),
+	employes: many(employes),
+	inventoryRooms: many(inventoryRoom),
 	mess: one(mess, {
 		fields: [rooms.meesId],
 		references: [mess.id]
 	}),
 	profile: one(profiles, {
 		fields: [rooms.userId],
+		references: [profiles.id]
+	}),
+}));
+
+export const profilesRelations = relations(profiles, ({many}) => ({
+	employes: many(employes),
+	inventoryRooms: many(inventoryRoom),
+	messes: many(mess),
+	rooms: many(rooms),
+}));
+
+export const inventoryRoomRelations = relations(inventoryRoom, ({one}) => ({
+	room: one(rooms, {
+		fields: [inventoryRoom.roomId],
+		references: [rooms.id]
+	}),
+	profile: one(profiles, {
+		fields: [inventoryRoom.userId],
 		references: [profiles.id]
 	}),
 }));

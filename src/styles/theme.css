@@ -28,14 +28,14 @@ body {
 
 .theme-default,
 .theme-default-scaled {
-  --primary: var(--color-neutral-600);
-  --primary-foreground: var(--color-neutral-50);
+  --primary: var(--color-accent-foreground);
+  --primary-foreground: var(--color-accent);
 
   @variant dark {
-    --primary: var(--color-neutral-500);
-    --primary-foreground: var(--color-neutral-50);
+    --primary: var(--color-accent-foreground);
+    --primary-foreground: var(--color-accent);
   }
-}
+}   
 
 .theme-blue,
 .theme-blue-scaled {

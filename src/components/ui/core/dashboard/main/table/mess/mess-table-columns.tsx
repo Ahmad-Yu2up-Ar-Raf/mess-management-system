@@ -1,0 +1,317 @@
+"use client";
+
+import { type Mess, mess} from "@/db/schema";
+import type { DataTableRowAction } from "@/types/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
+import {
+ 
+  CalendarIcon,
+  CheckCircle2,
+
+  Ellipsis,
+
+  Phone,
+  Settings,
+  Text,
+  VenusAndMars,
+} from "lucide-react";
+import * as React from "react";
+import { toast } from "sonner";
+
+import { DataTableColumnHeader } from "@/components/ui/fragments/data-table/data-table-column-header";
+import { Badge } from "@/components/ui/fragments/badge";
+import { Button } from "@/components/ui/fragments/button";
+import { Checkbox } from "@/components/ui/fragments/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/fragments/dropdown-menu";
+import { formatDate } from "@/lib/format";
+import { getErrorMessage } from "@/lib/handle-error";
+
+
+import {  getStatusIcon } from "@/lib/utils/employee-utils";
+import { getType, getStatusCapacity } from "@/lib/utils/mess-utils";
+
+import { updateMess } from "@/lib/action/mess-actions";
+
+interface GetTasksTableColumnsProps {
+  statusCounts: Record<Mess["status"] , number>;
+  typeCounts: Record<Mess["type"], number>;
+  capacityCounts: Record<Mess["statusCapacity"], number>;
+
+  setRowAction: React.Dispatch<
+    React.SetStateAction<DataTableRowAction<Mess> | null>
+  >;
+}
+
+export function getTasksTableColumns({
+  statusCounts,
+  typeCounts,
+   capacityCounts,
+ 
+  setRowAction,
+}: GetTasksTableColumnsProps): ColumnDef<Mess>[] {
+  return [
+    {
+      id: "select",
+      header: ({ table }) => (
+        <Checkbox
+          checked={
+            table.getIsAllPageRowsSelected() ||
+            (table.getIsSomePageRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
+          className="translate-y-0.5"
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+          className="translate-y-0.5"
+        />
+      ),
+      enableSorting: false,
+      enableHiding: false,
+      size: 40,
+    },
+    {
+      id: "name",
+      accessorKey: "name",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Name" />
+      ),
+      cell: ({ row }) => <div className="w-20">{row.getValue("name")}</div>,
+    meta: {
+        label: "Name",
+        placeholder: "Search name...",
+        variant: "text",
+        icon: Text,
+      },
+      enableColumnFilter: true,
+    },
+{
+  id: "capacityRoom",
+  accessorKey: "capacityRoom", // Ubah dari "Capacity_Room" ke "capacityRoom"
+  header: ({ column }) => (
+    <DataTableColumnHeader column={column} title="Capacity Room" />
+  ),
+  cell: ({ row }) => <div className="w-20">{row.getValue("capacityRoom")}</div>,
+  meta: {
+    label: "Capacity Room",
+    variant: "number",
+    icon: Text,
+  },
+  enableSorting: false,
+  enableHiding: true,
+},
+
+   
+
+
+    {
+      id: "status",
+      accessorKey: "status",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Status" />
+      ),
+      cell: ({ cell }) => {
+        const status = mess.status.enumValues.find(
+          (status) => status === (cell.getValue<Mess["status"]>() ?? ""),
+        );
+
+        if (!status) return null;
+
+        const Icon = getStatusIcon(status);
+
+        return (
+          <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
+            <Icon />
+            <span className="capitalize">{status}</span>
+          </Badge>
+        );
+      },
+      meta: {
+        label: "Status",
+        variant: "multiSelect",
+        options: mess.status.enumValues.map((status) => ({
+          label: status.charAt(0).toUpperCase() + status.slice(1),
+          value: status,
+          count: statusCounts[status],
+          icon: getStatusIcon(status),
+        })),
+        icon: CheckCircle2,
+      },
+      enableColumnFilter: true,
+    },
+    {
+      id: "type",
+      accessorKey: "type",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Type" />
+      ),
+      cell: ({ cell }) => {
+        const priority = mess.type.enumValues.find(
+          (priority) => priority === cell.getValue<Mess["type"]>(),
+        );
+
+        if (!priority) return null;
+
+        const Icon =  getType(priority);
+
+        return (
+          <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
+            <Icon />
+            <span className="capitalize">{priority}</span>
+          </Badge>
+        );
+      },
+      meta: {
+        label: "Type",
+        variant: "multiSelect",
+        options: mess.type.enumValues.map((priority) => ({
+          label: priority.charAt(0).toUpperCase() + priority.slice(1),
+          value: priority,
+          count: typeCounts[priority],
+          icon:  getType(priority),
+        })),
+        icon: Settings,
+      },
+      enableColumnFilter: true,
+    },
+    {
+      id: "statusCapacity",
+      accessorKey: "statusCapacity",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Capacity Status " />
+      ),
+      cell: ({ cell }) => {
+        const priority = mess.statusCapacity.enumValues.find(
+          (priority) => priority === cell.getValue<Mess["statusCapacity"]>(),
+        );
+
+        if (!priority) return null;
+
+        const Icon =  getStatusCapacity(priority);
+
+        return (
+          <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
+            <Icon />
+            <span className="capitalize">{priority}</span>
+          </Badge>
+        );
+      },
+      meta: {
+        label: "Capacity",
+        variant: "multiSelect",
+        options: mess.statusCapacity.enumValues.map((priority) => ({
+          label: priority.charAt(0).toUpperCase() + priority.slice(1),
+          value: priority,
+          count: capacityCounts[priority],
+          icon:  getStatusCapacity(priority),
+        })),
+        icon: VenusAndMars,
+      },
+      enableColumnFilter: true,
+    },
+  
+
+    {
+      id: "createdAt",
+      accessorKey: "createdAt",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Created At" />
+      ),
+      cell: ({ cell }) => formatDate(cell.getValue<Date>()),
+      meta: {
+        label: "Created At",
+        variant: "dateRange",
+        icon: CalendarIcon,
+      },
+      enableColumnFilter: true,
+    },
+    {
+      id: "actions",
+      cell: function Cell({ row }) {
+        const [isUpdatePending, startUpdateTransition] = React.useTransition();
+
+        return (
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                aria-label="Open menu"
+                variant="ghost"
+                className="flex size-8 p-0 data-[state=open]:bg-muted"
+              >
+                <Ellipsis className="size-4" aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuItem
+                onSelect={() => setRowAction({ row, variant: "update" })}
+              >
+                Edit
+              </DropdownMenuItem>
+                 <DropdownMenuSub>
+                <DropdownMenuSubTrigger>Capacity</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <DropdownMenuRadioGroup
+                    value={row.original.status!}
+                    onValueChange={(value) => {
+                      startUpdateTransition(() => {
+                        toast.promise(
+                          updateMess({
+                            id: row.original.id,
+                            capacity_status: value as Mess["statusCapacity"],
+                 
+                         
+                          }),
+                          {
+                            loading: "Updating...",
+                            success: "Status updated",
+                            error: (err) => getErrorMessage(err),
+                          },
+                        );
+                      });
+                    }}
+                  >
+                    {mess.statusCapacity.enumValues.map((label) => (
+                      <DropdownMenuRadioItem
+                        key={label}
+                        value={label}
+                        className="capitalize"
+                        disabled={isUpdatePending}
+                      >
+                        {label}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={() => setRowAction({ row, variant: "delete" })}
+              >
+                Delete
+                <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        );
+      },
+      size: 40,
+    },
+  ];
+}

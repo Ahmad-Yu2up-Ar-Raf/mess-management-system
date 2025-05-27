@@ -1,0 +1,161 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader, Plus } from "lucide-react";
+import * as React from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/fragments/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/fragments/sheet";
+import { TaskForm as MessForm } from "./mess-form";
+
+import type {  CreateMessSchema } from "@/lib/validations/mess-validations";
+import { createMesschema  } from "@/lib/validations/mess-validations";
+
+import { useMediaQuery } from "@/hooks/use-media-query";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/fragments/drawer";
+import { createMess } from "@/lib/action/mess-actions";
+
+export function CreateTaskSheet() {
+  const [open, setOpen] = React.useState(false);
+  const [isPending, startTransition] = React.useTransition();
+
+
+
+       const isDesktop = useMediaQuery("(min-width: 640px)");
+
+
+
+
+
+  const form  =   useForm<CreateMessSchema>({
+    mode: "onChange",
+    defaultValues: {
+      name: "",
+      capacityRoom: 30,},
+    resolver: zodResolver(createMesschema),
+  }) 
+
+
+
+
+  
+
+
+  function onSubmit(input: CreateMessSchema) {
+    startTransition(async () => {
+      const { error } = await createMess(input);
+
+      if (error) {
+        toast.error(error);
+        return;
+      }
+
+      form.reset();
+      setOpen(false);
+      toast.success("Mess created");
+    });
+  }
+
+
+
+
+      
+        if (isDesktop) {
+  return (
+    <Sheet open={open} onOpenChange={setOpen} modal={true} >
+      <SheetTrigger asChild>
+        <Button variant="outline" className=" bg-background" size="sm">
+          <Plus />
+          Add New 
+        </Button>
+      </SheetTrigger>
+      <SheetContent className="flex flex-col gap-6 overflow-y-scroll ">
+        <SheetHeader className="text-left sm:px-6 space-y-1 bg-background  sticky top-0   p-4 border-b  ">
+          <SheetTitle className=" text-lg">Add New <Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base capitalize">Mess</Button> </SheetTitle>
+          <SheetDescription className=" sr-only">
+            Fill in the details below to create a new task
+          </SheetDescription>
+        </SheetHeader>
+        <MessForm isPending={isPending} form={form}  onSubmit={onSubmit}>
+          <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
+            
+
+            <SheetClose disabled={isPending} asChild onClick={() => form.reset()}>
+              <Button  disabled={isPending} type="button" className="  w-fit" size={"sm"} variant="outline">
+                    {isPending && <Loader className="animate-spin" />}
+                Cancel
+              </Button>
+            </SheetClose>
+            <Button disabled={isPending} className="w-fit dark:bg-primary  dark:text-primary-foreground  bg-primary text-primary-foreground " size={"sm"}>
+              {isPending && <Loader className="animate-spin" />}
+              Add
+            </Button>
+            
+          </SheetFooter>
+        </MessForm>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+
+return(
+     <Drawer open={open} onOpenChange={setOpen} modal={true} >
+   <DrawerTrigger asChild>
+        <Button variant="outline" className=" bg-background" size="sm">
+          <Plus  className=""/>
+         <span className=" sr-only">Add New </span> 
+        </Button>
+      </DrawerTrigger>
+      <DrawerContent className="flex flex-col  ">
+        <DrawerHeader className="text-left sm:px-6 space-y-1 bg-background    p-4 border-b  ">
+        <DrawerTitle className=" text-xl">Add New <Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base">Mess</Button> </DrawerTitle>
+
+        
+              <DrawerDescription className=" text-sm">
+                             Fill in the details below to create a new task
+                       </DrawerDescription>
+          
+        </DrawerHeader>
+
+
+         <MessForm isPending={isPending} form={form}  onSubmit={onSubmit}>
+
+        <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
+             <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>
+                            <Button  disabled={isPending} type="button" className="  w-fit" size={"sm"} variant="outline">
+                                  {isPending && <Loader className="animate-spin" />}
+                              Cancel
+                            </Button>
+                          </DrawerClose>
+                          <Button disabled={isPending} className="w-fit dark:bg-primary  dark:text-primary-foreground  bg-primary text-primary-foreground " size={"sm"}>
+                            {isPending && <Loader className="animate-spin" />}
+                            Add
+                          </Button>
+        </DrawerFooter>
+          </MessForm>
+
+      </DrawerContent>
+    </Drawer>
+)
+}

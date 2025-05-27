@@ -1,85 +1,78 @@
-import { DataTableWrapper } from "@/components/ui/fragments/table/data-table-wrapper"
-import rawEmployeeData from "@/config/data/employee.json"
-import { employeeSchema } from "@/config/schema"
+import type { SearchParams } from "@/types";
 import * as React from "react";
-import { DataTableSkeleton } from "@/components/ui/fragments/table/data-table-skeleton"
-import { MyForm, onSubmit, form}from "@/components/ui/core/dashboard/main/components/EmployeForm";
+import { DataTableSkeleton } from "@/components/ui/fragments/data-table/data-table-skeleton"
+import { FeatureFlagsProvider } from "@/components/ui/core/dashboard/main/table/feature-flags-provider";
+import { TasksTable } from "@/components/ui/core/dashboard/main/table/employee/employee-table";
+import { searchParamsCacheEmployee } from "@/lib/validations/employee-validations";
+import { getValidFilters } from "@/lib/data-table";
+import { getUser } from "@/queries/user";
 
-export default function EmployeePage() {
-  // Process data on the server side
-  const employeeData = rawEmployeeData.data.map(employee => employeeSchema.parse(employee))
-  
-  const tableConfig = {
-    data: employeeData,
-    columns: [
-      {
-        accessorKey: "name",
-        header: "Name",
-      },
-      {
-        accessorKey: "nik",
-        header: "NIK",
-      },
-      {
-        accessorKey: "email",
-        header: "Email",
-      },
-      {
-        accessorKey: "phone",
-        header: "Phone",
-      },
-      {
-        accessorKey: "gender",
-        header: "Gender",
-        optionSetName: "genders" // Use option set by name!
-      },
-      {
-        accessorKey: "role",
-        header: "Role",
-        optionSetName: "roles" // Use option set by name!
-      },
-      {
-        accessorKey: "status",
-        header: "Status",
-        optionSetName: "statuses" // Use option set by name!
-      }
-    ],
-    toolbar: {
-      filters: [
-        {
-          column: "role",
-          title: "Role",
-          options: "roles" // Reference to option set by name!
-        },
-        {
-          column: "status",
-          title: "Status",
-          options: "statuses" // Reference to option set by name!
-        },
-        {
-          column: "gender",
-          title: "Gender",
-          options: "genders" // Reference to option set by name!
-        }
-      ],
-      searchableColumn: "name",
-      searchPlaceholder: "Search name...",
-      addNewButton: {
-        href: "/dashboard/employe/form",
-        label: "Add Employee"
-      }
-    }
-  }
+import {
+ 
+  getStatusCounts,
+  getEmployesGenderCounts,
+  getEmployesRoleCounts,
+  getEmploye,
+
+  } from "@/queries/data-employee-queries";
+import { employes } from "@/db/schema";
+
+
+interface PageProps {
+  searchParams: Promise<SearchParams>;
+}
+
+export default async function Page(props: PageProps) {
+  const user = await getUser();
+
+ const searchParams = await props.searchParams;
+  const search = searchParamsCacheEmployee.parse(searchParams);
+
+  const validFilters = getValidFilters(search.filters);
+
+  const promises = Promise.all([
+    getEmploye({
+      ...search,
+      filters: validFilters,
+      
+    }, user!),
+   getStatusCounts(user!, employes),
+   getEmployesRoleCounts(user!),
+  getEmployesGenderCounts(user!),
+
+  ]);
+
 
   return (
     <>
-      <header className="flex items-center justify-between space-y-1">
-        <h2 className="text-2xl font-bold tracking-tight">Employes Mannagement</h2>
+      <header className="flex items-center justify-between ">
+        <h2 className="text-2xl font-bold tracking-tight">Employee Management</h2>
       </header>
       <main>
-        <React.Suspense fallback={<DataTableSkeleton columnCount={7} filterCount={2} cellWidths={["10rem", "30rem", "10rem", "10rem", "6rem", "6rem", "6rem"]} shrinkZero />}>
-          <DataTableWrapper {...tableConfig} />
+         <FeatureFlagsProvider>
+        
+
+        <React.Suspense
+          fallback={
+            <DataTableSkeleton
+              columnCount={7}
+              filterCount={2}
+              cellWidths={[
+                "10rem",
+                "30rem",
+                "10rem",
+                "10rem",
+                "6rem",
+                "6rem",
+                "6rem",
+              ]}
+              shrinkZero
+            />
+          }
+        >
+          <TasksTable promises={promises} />
         </React.Suspense>
+     </FeatureFlagsProvider>
       </main>
     </>
   )

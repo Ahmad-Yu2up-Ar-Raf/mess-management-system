@@ -13,19 +13,19 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/fragments/form'
+import type {  FieldPath, FieldValues, UseFormReturn } from "react-hook-form";
 
-
-interface UserAuthFormProps {
+interface UserAuthFormProps<T extends FieldValues> {
   mode?: "signin" | "signup" 
-  loading?: boolean
+
   isPending?: boolean
   className?: string
   handleGoogleSignIn? : any
-  form?: any
-  onSubmit?: any
+  form: UseFormReturn<T>;
+  onSubmit: (data: T) => void;
 }
 
-export function UserAuthForm({ mode = "signin", loading = false, isPending = false, handleGoogleSignIn, form, onSubmit, className,  ...props }: UserAuthFormProps) {
+export function UserAuthForm<T extends FieldValues>({ mode = "signin",  isPending = false, handleGoogleSignIn, form, onSubmit, className,  ...props }: UserAuthFormProps<T>) {
  
   return (
     <div className={cn("grid gap-6", className)} {...props}>
@@ -34,7 +34,8 @@ export function UserAuthForm({ mode = "signin", loading = false, isPending = fal
               <div className="grid gap-2.5 ">
                 <FormField
               control={form.control}
-                  name="email"
+           name={"email" as FieldPath<T>}
+                               disabled={ isPending}
                   render={({ field }) => (
                     <FormItem className="grid gap-3">
                       <FormMessage />
@@ -45,7 +46,7 @@ export function UserAuthForm({ mode = "signin", loading = false, isPending = fal
                       className="placeholder:text-sm py-4"
                           placeholder="johndoe@mail.com"
                           type="email"
-                      disabled={loading || isPending}
+         
                           autoComplete="email"
                           {...field}
                         />
@@ -54,8 +55,8 @@ export function UserAuthForm({ mode = "signin", loading = false, isPending = fal
                   )}
                 />
        
-            <Button disabled={loading || isPending} type="submit" className="w-full cursor-pointer">
-              {(loading || isPending) && (
+            <Button          disabled={ isPending} type="submit" className="w-full cursor-pointer">
+              {(isPending) && (
               <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
             )}
               Sign {mode === 'signin' ? 'In' : 'Up'} with Email
@@ -75,8 +76,8 @@ export function UserAuthForm({ mode = "signin", loading = false, isPending = fal
         </div>
       </div>
       
-      <Button onClick={handleGoogleSignIn} variant="ghost" type="button" className="border border-input/80" disabled={loading || isPending}>
-      {loading ? (
+      <Button onClick={handleGoogleSignIn} variant="ghost" type="button" className="border border-input/80" disabled={ isPending}>
+      {isPending ? (
           <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
         ) : (
           <Icons.google className="mr-2 h-4 w-4" />

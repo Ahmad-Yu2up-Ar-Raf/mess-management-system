@@ -1,0 +1,80 @@
+import { type Employes , employes, } from "@/db/schema";
+import {
+  createSearchParamsCache,
+  parseAsArrayOf,
+  parseAsInteger,
+  parseAsString,
+  parseAsStringEnum,
+} from "nuqs/server";
+import * as z from "zod";
+
+import { flagConfig } from "@/config/flag";
+import { getFiltersStateParser, getSortingStateParser } from "@/lib/parsers";
+
+export const searchParamsCacheEmployee = createSearchParamsCache({
+  filterFlag: parseAsStringEnum(
+    flagConfig.featureFlags.map((flag) => flag.value),
+  ),
+  page: parseAsInteger.withDefault(1),
+  perPage: parseAsInteger.withDefault(10),
+  sort: getSortingStateParser<Employes>().withDefault([
+    { id: "createdAt", desc: true },
+  ]),
+  name: parseAsString.withDefault(""),
+
+  status: parseAsArrayOf(z.enum(employes.status.enumValues)).withDefault([]),
+  role: parseAsArrayOf(z.enum(employes.role.enumValues)).withDefault([]),
+  gender: parseAsArrayOf(z.enum(employes.gender.enumValues)).withDefault([]),
+  createdAt: parseAsArrayOf(z.coerce.number()).withDefault([]),
+  filters: getFiltersStateParser().withDefault([]),
+  joinOperator: parseAsStringEnum(["and", "or"]).withDefault("and"),
+});
+
+
+
+
+
+
+
+
+
+export const createEmployeSchema = z.object({
+ 
+  name: z.string().min(1),
+  birth: z.coerce.date().optional(),
+  phone: z.string().optional(),
+  nik: z.coerce.number().min(1000000000000000).max(9999999999999999), 
+  status: z.enum(employes.status.enumValues).optional(),
+  address: z.string().optional(),  email: z.string().optional(),
+  role: z.enum(employes.role.enumValues).optional(),
+  gender: z.enum(employes.gender.enumValues).optional(),
+  room: z.coerce.number().optional(),
+});
+
+
+
+
+
+export const updateEmployeSchema = z.object({
+   name: z.string(),
+  birth: z.coerce.date().optional(),
+  phone: z.string().optional(),
+  nik: z.coerce.number().min(1000000000000000).max(9999999999999999) ,
+  status: z.enum(employes.status.enumValues).optional(),
+  address: z.string().optional(),  
+  email: z.string().optional(),
+    room: z.coerce.number().optional(),
+  role: z.enum(employes.role.enumValues).optional(),
+  gender: z.enum(employes.gender.enumValues).optional(),
+});
+
+export type GetEmployeSchema = Awaited<
+  ReturnType<typeof searchParamsCacheEmployee.parse>
+>;
+
+
+
+
+export type CreateEmployeSchema = z.infer<typeof createEmployeSchema >;
+export type UpdateEmployeSchema = z.infer<typeof updateEmployeSchema>;
+

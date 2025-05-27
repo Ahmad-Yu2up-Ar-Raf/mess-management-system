@@ -18,7 +18,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/fragments/popover";
-import { ScrollArea } from "@/components/ui/fragments/scroll-area";
+
 import { cn } from "@/lib/utils";
 
 type PhoneInputProps = Omit<
@@ -108,8 +108,8 @@ const CountrySelect = ({
       <PopoverContent className="w-[300px] p-0">
         <Command>
           <CommandInput placeholder="Search country..." />
-          <CommandList>
-            <ScrollArea className="h-72">
+          <CommandList className="">
+            
               <CommandEmpty>No country found.</CommandEmpty>
               <CommandGroup>
                 {countryList.map(({ value, label }) =>
@@ -124,7 +124,7 @@ const CountrySelect = ({
                   ) : null,
                 )}
               </CommandGroup>
-            </ScrollArea>
+        
           </CommandList>
         </Command>
       </PopoverContent>
@@ -159,7 +159,7 @@ const FlagComponent = ({ country, countryName }: RPNInput.FlagProps) => {
   const Flag = flags[country];
 
   return (
-    <span className="flex h-4 w-6 overflow-hidden rounded-sm bg-foreground/20 [&_svg]:size-full">
+    <span className="flex h-4 w-6 overflow-hidden rounded-sm bg-background [&_svg]:size-full">
       {Flag && <Flag title={countryName} />}
     </span>
   );

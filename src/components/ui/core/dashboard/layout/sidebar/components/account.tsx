@@ -19,7 +19,7 @@ export function Logo() {
       <SidebarMenuItem>
       <SidebarMenuButton size="lg" asChild>
               <Link href="/dashboard">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-accent-foreground text-sidebar-accent">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                   <DoorOpen className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
