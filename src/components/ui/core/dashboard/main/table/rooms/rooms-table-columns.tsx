@@ -1,10 +1,11 @@
 "use client";
 
-import { rooms, type Rooms} from "@/db/schema";
+import { Mess, rooms, type Rooms} from "@/db/schema";
 import type { DataTableRowAction } from "@/types/data-table";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
  
+  Building2,
   CalendarIcon,
   CheckCircle2,
 
@@ -54,13 +55,18 @@ interface GetTasksTableColumnsProps {
   >;
 }
 
+
+interface type extends Rooms {
+   Mess: Mess
+}
+
 export function getTasksTableColumns({
   statusCounts,
   typeCounts,
    capacityCounts,
  
   setRowAction,
-}: GetTasksTableColumnsProps): ColumnDef<Rooms>[] {
+}: GetTasksTableColumnsProps): ColumnDef<type>[] {
   return [
     {
       id: "select",
@@ -72,7 +78,7 @@ export function getTasksTableColumns({
           }
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
           aria-label="Select all"
-          className="translate-y-0.5"
+          className="translate-y-0.5  mx-3   mr-4"
         />
       ),
       cell: ({ row }) => (
@@ -80,7 +86,7 @@ export function getTasksTableColumns({
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
           aria-label="Select row"
-          className="translate-y-0.5"
+          className="translate-y-0.5  mx-3   mr-4"
         />
       ),
       enableSorting: false,
@@ -93,7 +99,7 @@ export function getTasksTableColumns({
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="Name" />
       ),
-      cell: ({ row }) => <div className="w-20">{row.getValue("name")}</div>,
+      cell: ({ row }) => <div className="min-w-30">{row.getValue("name")}</div>,
     meta: {
         label: "Name",
         placeholder: "Search name...",
@@ -106,7 +112,7 @@ export function getTasksTableColumns({
   id: "capacity",
   accessorKey: "capacity",
   header: ({ column }) => (
-    <DataTableColumnHeader column={column} title="Capacity Employee" />
+    <DataTableColumnHeader column={column} title="Capacity" />
   ),
   cell: ({ row }) => <div className="w-20">{row.getValue("capacity")}</div>,
   meta: {
@@ -120,7 +126,38 @@ export function getTasksTableColumns({
 
    
 
-
+     {
+      id: "mess",
+      accessorKey: "mess.name",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Mess" />
+      ),
+      cell: ({ row }) => {
+        const room = row.original.Mess;
+        
+        if (!room) {
+          return (
+            <div className="text-muted-foreground min-w-32">
+              No mess
+            </div>
+          );
+        }
+        
+        return (
+       <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
+            <Building2 />
+            <span className="capitalize">{room.name}</span>
+          </Badge>
+        );
+      },
+      meta: {
+        label: "Mess",
+        variant: "text",
+        icon: Building2,
+      },
+      enableSorting: false,
+      enableHiding: true,
+    },
     {
       id: "status",
       accessorKey: "status",
@@ -268,7 +305,7 @@ export function getTasksTableColumns({
                 <DropdownMenuSubTrigger>Capacity</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
                   <DropdownMenuRadioGroup
-                    value={row.original.status!}
+                        value={`${row.original.statusCapacity}`}
                     onValueChange={(value) => {
                       startUpdateTransition(() => {
                         toast.promise(

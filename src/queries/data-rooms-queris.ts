@@ -22,7 +22,7 @@ import { User } from "@supabase/supabase-js";
 
 import { GetRoomsSchema } from "@/lib/validations/rooms-validations";
 
-
+const Room = schema.rooms
 
 export async function getRooms(input: GetRoomsSchema,   user: User) {
   return unstable_cache(
@@ -34,32 +34,33 @@ export async function getRooms(input: GetRoomsSchema,   user: User) {
           input.filterFlag === "commandFilters";
 
         const advancedWhere = filterColumns({
-          table: schema.rooms,
+          table: Room,
           filters: input.filters,
           joinOperator: input.joinOperator,
         });
 
-        const userFilter = eq(schema.rooms.userId, user.id);
-
+        const userFilter = eq(Room.userId, user.id);
+  const mess = schema.mess
+  const room = Room
         const where = advancedTable
           ? and(userFilter, advancedWhere)
           : and(
               userFilter,
-              input.name ? ilike(schema.rooms.name, `%${input.name}%`) : undefined,
+              input.name ? ilike(Room.name, `%${input.name}%`) : undefined,
               input.status.length > 0
-                ? inArray(schema.rooms.status, input.status)
+                ? inArray(Room.status, input.status)
                 : undefined,
               input.statusCapacity.length > 0
-                ? inArray(schema.rooms.statusCapacity, input.statusCapacity)
+                ? inArray(Room.statusCapacity, input.statusCapacity)
                 : undefined,
               input.type.length > 0
-                ? inArray(schema.rooms.type, input.type)
+                ? inArray(Room.type, input.type)
                 : undefined,
               input.createdAt.length > 0
                 ? and(
                     input.createdAt[0]
                       ? gte(
-                         schema.rooms.createdAt,
+                         Room.createdAt,
                           (() => {
                             const date = new Date(input.createdAt[0]);
                             date.setHours(0, 0, 0, 0);
@@ -69,7 +70,7 @@ export async function getRooms(input: GetRoomsSchema,   user: User) {
                       : undefined,
                     input.createdAt[1]
                       ? lte(
-                        schema.rooms.createdAt,
+                        Room.createdAt,
                           (() => {
                             const date = new Date(input.createdAt[1]);
                             date.setHours(23, 59, 59, 999);
@@ -84,15 +85,32 @@ export async function getRooms(input: GetRoomsSchema,   user: User) {
         const orderBy =
           input.sort.length > 0
             ? input.sort.map((item) =>
-                item.desc ? desc(schema.rooms[item.id]) : asc(schema.rooms[item.id]),
+                item.desc ? desc(Room[item.id]) : asc(Room[item.id]),
               )
-            : [asc(schema.rooms.createdAt)];
+            : [asc(Room.createdAt)];
 
         const { data, total } = await db.transaction(async (tx) => {
           const data = await tx
-            .select()
-            .from(schema.rooms)
+            .select({
+              id: room.id,
+            
+       
+                name: room.name,
+                 type: room.type,
+                capacity: room.capacity,
+                deskripcion: room.deskripcion,
+                createdAt: room.createdAt,
+                status: room.status,
+             meesId: room.meesId, 
+                statusCapacity: room.statusCapacity,
+              Mess: {
+                  name: mess.name,
+                 
+              }
+            })
+            .from(Room)
             .limit(input.perPage)
+              .leftJoin(mess, eq(mess.id, room.meesId))
             .offset(offset)
             .where(where)
             .orderBy(...orderBy);
@@ -101,7 +119,7 @@ export async function getRooms(input: GetRoomsSchema,   user: User) {
             .select({
               count: count(),
             })
-            .from(schema.rooms)
+            .from(Room)
             .where(where)
             .execute()
             .then((res) => res[0]?.count ?? 0);
@@ -130,12 +148,121 @@ export async function getRooms(input: GetRoomsSchema,   user: User) {
 
 
 
+export async function checkUserHasrooms(user: User): Promise<boolean> {
+  return unstable_cache(
+    async () => {
+      try {
+        const result = await db
+          .select({ count: count() })
+          .from(Room)
+          .where(eq(Room.userId, user.id))
+          .limit(1);
+        
+        return (result[0]?.count ?? 0) > 0;
+      } catch (err) {
+        console.error("[Check User Has Employees Error]:", err);
+        return false;
+      }
+    },
+    [`user-has-rooms-${user.id}`],
+    {
+      revalidate: 60,
+      tags: [`user-${user.id}`, "rooms", "user-has-data"],
+    },
+  )();
+}
+
+
+
+export async function RoomsAvailable(user: User): Promise<schema.Rooms[]> {
+  return unstable_cache(
+    async () => {
+      try {
+        const data = await db
+          .select()
+          .from(Room)
+          .where(
+            and(
+              eq(Room.userId, user.id),
+              eq(Room.status, "active"),
+              eq(Room.statusCapacity, "available")
+            )
+          )
+          .limit(10);
+         
+        return data;
+      } catch (err) {
+        console.error("[RoomsAvailable Error]:", err);
+        return [];
+      }
+    },
+    [`user-rooms-available-${user.id}`],
+    {
+      revalidate: 60,
+      tags: [`user-${user.id}`, "rooms", "user-rooms"],
+    },
+  )();
+}
+
+
+
+
+
+
+type StatusType = "active" | "not-active";
+
+function isValidStatus(status: any): status is StatusType {
+  return status === "active" || status === "not-active";
+}
+
+
+
+export async function getRoomsStatusCounts(user: User) {
+  const table = Room
+  return unstable_cache(
+    async () => {
+      try {
+        return await db
+          .select({
+            status: table.status,
+            count: count(),
+          })
+          .from(table)
+          .where(eq(table.userId, user.id))
+          .groupBy(table.status)
+          .having(gt(count(table.status), 0))
+          .then((res) =>
+            res.reduce(
+              (acc, { status, count }) => {
+                // Hanya assign jika status valid
+                if (isValidStatus(status)) {
+                  acc[status] = count;
+                }
+                return acc;
+              },
+              { active: 0, "not-active": 0 } as Record<StatusType, number>,
+            ),
+          );
+      } catch (err) {
+        console.error("[Count Error]:", err);
+        return { active: 0, "not-active": 0 };
+      }
+    },
+    [`status-counts-${user.id}`,  "status-counts", `rooms-status-count`, "counts"],
+    {
+      revalidate: 60,
+      tags: [`user-${user.id}`, `rooms-status-count`, "counts",  "rooms"],
+    },
+  )();
+}
+
+
 export async function getroomsTypeCounts(user: User) {
   return unstable_cache(
     async () => {
       try {
-      const roomsType = schema.rooms.type
-      const rooms = schema.rooms
+      const roomsType = Room.type
+      const rooms = Room
         return await db
           .select({
             type: roomsType,
@@ -184,8 +311,8 @@ export async function getroomsCapacityCounts(user: User) {
   return unstable_cache(
     async () => {
       try {
-      const roomsType = schema.rooms.statusCapacity
-      const rooms = schema.rooms
+      const roomsType = Room.statusCapacity
+      const rooms = Room
         return await db
           .select({
             type: roomsType,

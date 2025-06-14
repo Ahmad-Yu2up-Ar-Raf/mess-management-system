@@ -123,19 +123,12 @@ const searchData : type[] = [
   return (
     <>
   
-           {!useIsMobile() ? (
-
-                <div className="relative w-full cursor-pointer" onClick={() => setOpen(true)}>
-                  <Search className="absolute left-2 lg:left-3.5 top-2.5 size-4   text-muted-foreground" />
-                  <Input  placeholder="Global Search..." className="lg:pl-10 pl-8 w-full h-[2.3em] lg:border-foreground/10 md:h-[2.5em]  placeholder:text-sm" />
-                </div>
-           ) : (    
-           <Button  variant={"ghost"} size={"icon"}  >
-<Search className="" />
+   
+           <Button className=" cursor-pointer "  variant={"ghost"} size={"icon"} onClick={() => setOpen(true)}  >
+<Search className=" " />
            </Button>
            
-           ) 
-           }
+     
             
         
                 <CommandDialog open={open} onOpenChange={setOpen} >

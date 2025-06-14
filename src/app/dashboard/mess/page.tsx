@@ -8,15 +8,15 @@ import { getValidFilters } from "@/lib/data-table";
 import { getUser } from "@/queries/user";
 
 import {
-
+ getMessStatusCounts,
   
  getMessCapacityCounts ,
  getMessTypeCounts ,
- getMess ,
+ getMess, 
+ checkUserHasMess,
 
 } from "@/queries/data-mess-queris";
-import {  mess } from "@/db/schema";
-import { getStatusCounts } from "@/queries/data-employee-queries";
+
 
 
 interface PageProps {
@@ -37,20 +37,21 @@ export default async function Page(props: PageProps) {
       filters: validFilters,
       
     }, user!),
-   getStatusCounts(user!, mess),
+   getMessStatusCounts(user!),
    getMessTypeCounts(user!),
    getMessCapacityCounts(user!),
 
   ]);
 
-
+  const userHasData = await checkUserHasMess(user!);
   return (
     <>
-      <header className="flex items-center justify-between ">
-        <h2 className="text-2xl font-bold tracking-tight">Mess Management</h2>
-      </header>
-      <main>
-         <FeatureFlagsProvider>
+  <header className="flex items-center justify-between ">
+            <h2 className="text-2xl font-bold tracking-tight">Mess Management</h2>
+          </header>
+          <main>
+
+         <FeatureFlagsProvider data={userHasData}>
         
 
         <React.Suspense
@@ -74,7 +75,8 @@ export default async function Page(props: PageProps) {
           <TasksTable promises={promises} />
         </React.Suspense>
      </FeatureFlagsProvider>
-      </main>
+          </main>
+    
     </>
   )
 }

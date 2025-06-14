@@ -4,6 +4,8 @@ import {
     Instrument_Sans,
     Inter,
     Mulish,
+    Nunito,
+
     Noto_Sans_Mono
   } from 'next/font/google';
   
@@ -17,6 +19,11 @@ import {
   const fontMono = Geist_Mono({
     subsets: ['latin'],
     variable: '--font-mono'
+  });
+  
+  const fontNunito = Nunito({
+    subsets: ['latin'],
+    variable: '--font-nunito'
   });
   
   const fontInstrument = Instrument_Sans({
@@ -45,5 +52,6 @@ import {
     fontInstrument.variable,
     fontNotoMono.variable,
     fontMullish.variable,
-    fontInter.variable
+    fontInter.variable,
+    fontNunito.variable
   );

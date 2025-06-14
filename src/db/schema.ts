@@ -1,5 +1,5 @@
 import { pgTable, unique, pgPolicy, uuid, text, timestamp, foreignKey, bigint, date, pgEnum } from "drizzle-orm/pg-core"
-import { sql } from "drizzle-orm"
+import { and, sql } from "drizzle-orm"
 
 export const capacity = pgEnum("capacity", ['full', 'available'])
 export const gender = pgEnum("gender", ['male', 'female'])
@@ -125,7 +125,7 @@ export const rooms = pgTable("rooms", {
 	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
 	meesId: bigint("mees_id", { mode: "number" }).notNull(),
 	name: text().notNull(),
-   type: messType().default('mixture').notNull(),
+    type: messType().default('mixture').notNull(),
 	capacity: bigint({ mode: "number" }).default(sql`'6'`),
 	deskripcion: text(),
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
@@ -151,6 +151,6 @@ export const rooms = pgTable("rooms", {
 
 
 
-export type Employes = typeof employes.$inferSelect;
+export type Employes = typeof employes.$inferSelect ;
 export type Rooms = typeof rooms.$inferSelect;
 export type Mess = typeof mess.$inferSelect;

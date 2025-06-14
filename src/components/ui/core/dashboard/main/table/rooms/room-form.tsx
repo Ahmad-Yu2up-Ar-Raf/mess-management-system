@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/fragments/button";
 import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/fragments/command";
+import { Skeleton } from "@/components/ui/fragments/skeleton";
 
 
 
@@ -39,6 +40,8 @@ interface TaskFormProps<T extends FieldValues>
   onSubmit: (data: T) => void;
   isPending: boolean;
    currentEmployee?: Rooms;
+      availableMess: Mess[]
+
 }
 
 export function TaskForm<T extends FieldValues>({
@@ -46,6 +49,8 @@ export function TaskForm<T extends FieldValues>({
   onSubmit,
   children,
   currentEmployee,
+  availableMess,
+
   isPending,
 }: TaskFormProps<T>) {
 
@@ -53,40 +58,6 @@ export function TaskForm<T extends FieldValues>({
 
 
 
-
-const [availableMess, setAvailableMess] = React.useState<Mess[]>([]);
-  const [isLoadingMess, setIsLoadingMess] = React.useState(false);
-
-  // Fetch data rooms saat component dimount
-  React.useEffect(() => {
-    const fetchAvailableRooms = async () => {
-      setIsLoadingMess(true);
-      try {
-        // Fetch rooms dengan filter user dan status active
-        const response = await fetch('/api/data?table=mess&limit=100&status=active&capacity=available');
-        
-        if (!response.ok) {
-          throw new Error('Failed to fetch rooms');
-        }
-        
-        const result = await response.json();
-      
-        setAvailableMess(result.data || []);
-        
-
-
-
-
-      } catch (error) {
-        console.error('Error fetching rooms:', error);
-       
-      } finally {
-        setIsLoadingMess(false);
-      }
-    };
-
-    fetchAvailableRooms();
-  }, []);
 
 
 
@@ -99,7 +70,7 @@ const [availableMess, setAvailableMess] = React.useState<Mess[]>([]);
         className="flex overflow-y-scroll pt-6 md:pt-0 md:overflow-y-visible flex-col gap-4 px-0"
       >
         <main className="space-y-6 mb-6">
-          <section className="space-y-10 border-b pb-8 pt-2 px-4 sm:px-6">
+          <section className="space-y-10 border-b pb-8 pt-2 px-4 sm:px-7">
             <FormField
                   defaultValue={currentEmployee?.name as any }
               disabled={isPending}
@@ -114,7 +85,7 @@ const [availableMess, setAvailableMess] = React.useState<Mess[]>([]);
                   <FormControl>
                     <Input 
                    
-                      placeholder="Employee name"
+                      placeholder="Room name"
                       type="text"
               {...field}
                     />
@@ -146,9 +117,101 @@ const [availableMess, setAvailableMess] = React.useState<Mess[]>([]);
                 </FormItem>
               )}
             />
+
+
+   
+
+
+
+      <React.Suspense
+                fallback={ 
+                    <div className="space-y-2 w-full">
+        <Skeleton className="h-3 w-[110px]" />
+        <Skeleton className="h-7 w-full" />
+        <Skeleton className="h-3 w-[120px]" />
+      </div>
+                }
+             >
+
+               <FormField
+                     disabled={isPending }
+                     control={form.control}
+                    defaultValue={currentEmployee?.meesId && currentEmployee.meesId as any }
+                     name={"mess" as FieldPath<T>} // atau "bedId" sesuai dengan field di database
+                     render={({ field }) => (
+                       <FormItem className="flex flex-col">
+                         <FormLabel className={cn(isPending && "text-muted-foreground")}>Mess</FormLabel>
+                         <Popover>
+                           <PopoverTrigger asChild>
+                             <FormControl>
+                               <Button
+                                 variant="outline"
+                                 role="combobox"
+                                 disabled={isPending}
+                                 className={cn(
+                                   "w-full justify-between",
+                                   !field.value && "text-muted-foreground"
+                                 )}
+                               >
+                                 {field.value ? (
+                                   availableMess.find(
+                                     (mess) => mess.id === field.value
+                                   )?.name || "Room not found"
+                                 ) : (
+                                   "Select room"
+                                 )}
+                         
+                               </Button>
+                             </FormControl>
+                           </PopoverTrigger>
+                           <PopoverContent className="w-full p-0">
+                             <Command>
+                               <CommandInput placeholder="Search room..." />
+                               <CommandList>
+                                 <CommandEmpty>
+                                No room found
+                                 </CommandEmpty>
+                                 <CommandGroup>
+                                   {availableMess.map((room) => (
+                                     <CommandItem
+                                       value={room.name || `Room ${room.id}`}
+                                       key={room.id}
+                                       onSelect={() => {
+                                         form.setValue("mess" as FieldPath<T>,  room.id as any);
+                                       }}
+                                     >
+                                       <Check
+                                         className={cn(
+                                           "mr-2 h-4 w-4",
+                                           room.id === field.value
+                                             ? "opacity-100"
+                                             : "opacity-0"
+                                         )}
+                                       />
+                                       {room.name || `Room ${room.id}`}
+                                     </CommandItem>
+                                   ))}
+                                 </CommandGroup>
+                               </CommandList>
+                             </Command>
+                           </PopoverContent>
+                         </Popover>
+                         <FormDescription >
+                           {availableMess.length > 0 
+                               ? "Select an available room for the employee." 
+                               : "No rooms available at the moment."}
+                         </FormDescription>
+                         <FormMessage />
+                       </FormItem>
+                     )}
+                   />
+             </React.Suspense>
+   
+     
+
           </section>
           
-          <section className="space-y-10 px-4 sm:px-6">
+          <section className="space-y-10 px-4 sm:px-7">
             <header>
               <h1 className="text-lg font-semibold">Optional Fields</h1>
               <p className="text-sm text-muted-foreground">These are columns that do not need any value</p>
@@ -156,90 +219,7 @@ const [availableMess, setAvailableMess] = React.useState<Mess[]>([]);
             
             <section className="space-y-10">
         
-     {availableMess.length > 0 &&  
-             <FormField
-                disabled={isPending || isLoadingMess}
-                control={form.control}
-               defaultValue={currentEmployee?.meesId ? currentEmployee.meesId :  availableMess.length > 0 ? availableMess[0].id as any : undefined}
-                name={"mess" as FieldPath<T>} // atau "bedId" sesuai dengan field di database
-                render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <FormLabel className={cn(isPending && "text-muted-foreground")}>Room</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant="outline"
-                            role="combobox"
-                            disabled={isPending || isLoadingMess}
-                            className={cn(
-                              "w-full justify-between",
-                              !field.value && "text-muted-foreground"
-                            )}
-                          >
-                            {isLoadingMess ? (
-                              <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Loading rooms...
-                              </>
-                            ) : field.value ? (
-                              availableMess.find(
-                                (room) => room.id === field.value
-                              )?.name || "Room not found"
-                            ) : (
-                              "Select room"
-                            )}
-                            {!isLoadingMess && (
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            )}
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-full p-0">
-                        <Command>
-                          <CommandInput placeholder="Search room..." />
-                          <CommandList>
-                            <CommandEmpty>
-                              {isLoadingMess ? "Loading..." : "No room found."}
-                            </CommandEmpty>
-                            <CommandGroup>
-                              {availableMess.map((room) => (
-                                <CommandItem
-                                  value={room.name || `Room ${room.id}`}
-                                  key={room.id}
-                                  onSelect={() => {
-                                    form.setValue("room" as FieldPath<T>,  room.id as any);
-                                  }}
-                                >
-                                  <Check
-                                    className={cn(
-                                      "mr-2 h-4 w-4",
-                                      room.id === field.value
-                                        ? "opacity-100"
-                                        : "opacity-0"
-                                    )}
-                                  />
-                                  {room.name || `Room ${room.id}`}
-                                </CommandItem>
-                              ))}
-                            </CommandGroup>
-                          </CommandList>
-                        </Command>
-                      </PopoverContent>
-                    </Popover>
-                    <FormDescription className=" sr-only">
-                      {isLoadingMess 
-                        ? "Loading available rooms..." 
-                        : availableMess.length > 0 
-                          ? "Select an available room for the employee." 
-                          : "No rooms available at the moment."}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            }
-             
+ 
       
 
               <FormField
@@ -338,7 +318,7 @@ const [availableMess, setAvailableMess] = React.useState<Mess[]>([]);
               <FormField
                 disabled={isPending}
                 control={form.control}
-                  defaultValue={currentEmployee?.capacity || undefined as any}
+                  defaultValue={currentEmployee?.statusCapacity as any}
                 name={"capacity_status" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem>

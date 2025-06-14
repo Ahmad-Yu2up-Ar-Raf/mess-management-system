@@ -12,6 +12,7 @@ import {
   LifeBuoy,
   Settings2,
   DoorOpen,
+  LayoutDashboardIcon,
 
 } from "lucide-react"
 
@@ -45,6 +46,23 @@ export function AppSidebar({  ...props }: React.ComponentProps<typeof Sidebar>) 
     },
   
     navMain: [
+            {
+        title: "Dashboard",
+        url: "/dashboard",
+        icon: LayoutDashboardIcon,
+        isActive: false,
+        // items: [
+   
+        //   // {
+        //   //   title: "Starred",
+        //   //   url: "#",
+        //   // },
+        //   // {
+        //   //   title: "Settings",
+        //   //   url: "#",
+        //   // },
+        // ],
+      },
       {
         title: "Mess",
         url: "/dashboard/mess",
@@ -62,6 +80,7 @@ export function AppSidebar({  ...props }: React.ComponentProps<typeof Sidebar>) 
         //   // },
         // ],
       },
+
       {
         title: "Employee",
         url: "/dashboard/employe",
@@ -112,11 +131,11 @@ export function AppSidebar({  ...props }: React.ComponentProps<typeof Sidebar>) 
         url: "/dashboard/inventory",
         icon: Frame,
       },
-      {
-        name: "Sales & Marketing",
-        url: "#",
-        icon: PieChart,
-      },
+      // {
+      //   name: "Sales & Marketing",
+      //   url: "#",
+      //   icon: PieChart,
+      // },
   
     ],
     navSecondary: [

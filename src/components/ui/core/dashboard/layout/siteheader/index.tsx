@@ -84,10 +84,10 @@ px-4 justify-between">
             </Breadcrumb>
  
           </div>
-          <div className="flex justify-end cursor-pointer  w-full md:w-[20vw] items-center gap-2">
+     
             <CommandDialogDemo />
       
-          </div>
+       
        
         </header>
 

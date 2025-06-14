@@ -27,7 +27,7 @@ export function TasksTableToolbarActions({
           onSuccess={() => table.toggleAllRowsSelected(false)}
         />
       ) : null}
-      <CreateTaskSheet />
+    
       <Button
         variant="outline"
         size="sm"

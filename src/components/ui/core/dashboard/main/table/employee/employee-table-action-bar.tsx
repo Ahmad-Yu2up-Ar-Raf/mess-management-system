@@ -119,7 +119,7 @@ export function TasksTableActionBar({ table }: TasksTableActionBarProps) {
         orientation="vertical"
         className="hidden data-[orientation=vertical]:h-5 sm:block"
       />
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 text-accent-foreground">
         <Select
           onValueChange={(value: string) =>
             onTaskUpdate({ field: "status", value })
@@ -131,7 +131,7 @@ export function TasksTableActionBar({ table }: TasksTableActionBarProps) {
               tooltip="Update status"
               isPending={getIsActionPending("update-status")}
             >
-              <CheckCircle2 />
+              <CheckCircle2 className=" " />
             </DataTableActionBarAction>
           </SelectTrigger>
           <SelectContent align="center">

@@ -51,7 +51,7 @@ function BreadcrumbLink({
     <Link 
     href={hrefs}
       data-slot="breadcrumb-link"
-      className={cn("hover:text-neutral-950 transition-colors dark:hover:text-neutral-50", className)}
+      className={cn("transition-colors text-muted-foreground dark:hover:text-accent-foreground", className)}
       {...props}
     > {text} </Link>
   )
@@ -64,7 +64,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
       role="link"
       aria-disabled="true"
       aria-current="page"
-      className={cn("text-neutral-950 font-normal dark:text-neutral-50", className)}
+      className={cn(" font-normal text-accent-foreground ", className)}
       {...props}
     />
   )

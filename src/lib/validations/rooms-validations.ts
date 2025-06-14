@@ -46,7 +46,7 @@ export const createRoomschema = z.object({
   type: z.enum(rooms.type.enumValues).optional().default("mixture"),
   deskripcion: z.string().optional(), 
   capacity_status: z.enum(rooms.statusCapacity.enumValues).optional().default("available"),
-    mess: z.coerce.number().optional(),
+    mess: z.coerce.number(),
 });
 export const updateRoomsSchema = z.object({
  
@@ -55,7 +55,7 @@ export const updateRoomsSchema = z.object({
   status: z.enum(rooms.status.enumValues).optional(),
   type: z.enum(mess.type.enumValues).optional(),
   deskripcion: z.string().optional(), 
-    mess: z.coerce.number().optional(),
+    mess: z.coerce.number(),
   capacity_status: z.enum(rooms.statusCapacity.enumValues).optional(),
  
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Employes } from "@/db/schema";
+import type { Employes, Rooms } from "@/db/schema";
 import type { DataTableRowAction } from "@/types/data-table";
 import * as React from "react";
 
@@ -14,7 +14,7 @@ import { DataTableSortList } from "@/components/ui/fragments/data-table/data-tab
 import { DataTableToolbar } from "@/components/ui/fragments/data-table/data-table-toolbar";
 import type {
 
-  getStatusCounts,
+   getEmployeeStatusCounts,
   getEmployesGenderCounts,
   getEmployesRoleCounts,
   getEmploye,
@@ -30,7 +30,7 @@ interface TasksTableProps {
   promises: Promise<
     [
       Awaited<ReturnType<typeof getEmploye>>,
-      Awaited<ReturnType<typeof getStatusCounts>>,
+      Awaited<ReturnType<typeof  getEmployeeStatusCounts>>,
       Awaited<ReturnType<typeof getEmployesRoleCounts>>,
       Awaited<ReturnType<typeof getEmployesGenderCounts>>,
 
@@ -38,9 +38,10 @@ interface TasksTableProps {
   
     ]
   >;
+  availableRooms: Rooms[]
 }
 
-export function TasksTable({ promises }: TasksTableProps) {
+export function TasksTable({ promises, availableRooms, }: TasksTableProps) {
   const { enableAdvancedFilter, filterFlag } = useFeatureFlags();
 
   const [
@@ -78,6 +79,10 @@ export function TasksTable({ promises }: TasksTableProps) {
     clearOnDefault: true,
   });
 
+
+
+
+
   return (
     <>
       <DataTable
@@ -111,6 +116,8 @@ export function TasksTable({ promises }: TasksTableProps) {
         )}
       </DataTable>
       <UpdateTaskSheet
+      availableRooms={availableRooms}
+   
         open={rowAction?.variant === "update"}
         onOpenChange={() => setRowAction(null)}
         task={rowAction?.row.original ?? null}

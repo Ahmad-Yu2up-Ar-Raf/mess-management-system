@@ -14,15 +14,13 @@ import { DataTableSortList } from "@/components/ui/fragments/data-table/data-tab
 import { DataTableToolbar } from "@/components/ui/fragments/data-table/data-table-toolbar";
 import type {
 
-  
+   getMessStatusCounts,
  getMessCapacityCounts ,
  getMessTypeCounts ,
  getMess ,
 
 } from "@/queries/data-mess-queris";
-import type {
-  getStatusCounts
-} from "@/queries/data-employee-queries";
+
 import { DeleteTasksDialog } from "./delete-mess-dialog";
 import { useFeatureFlags } from "../feature-flags-provider";
 import { TasksTableActionBar } from "./mess-table-action-bar";
@@ -33,7 +31,7 @@ interface TasksTableProps {
   promises: Promise<
     [
       Awaited<ReturnType<typeof getMess>>,
-      Awaited<ReturnType<typeof getStatusCounts>>,
+      Awaited<ReturnType<typeof  getMessStatusCounts>>,
       Awaited<ReturnType<typeof getMessTypeCounts>>,
       Awaited<ReturnType<typeof getMessCapacityCounts>>,
     ]

@@ -24,12 +24,12 @@ export default async function DashboardLayout({
         <SidebarProvider>
       
             <AppSidebar />
-            <SidebarInset className="flex w-full ">
+            <SidebarInset className="flex w-full flex-col flex-1 overflow-hidden">
               <DashboardLayoutHeader />
               <section className="flex-1 w-full overflow-y-auto">
-                <main className=" space-y-4  w-full  py-6 md:px-5  px-3.5">
+                <main className=" space-y-4    w-full  py-6 md:px-5  px-3.5">
                   {children}
-                  {user.user_metadata?.display_name}
+                  {/* {user.user_metadata?.display_name} */}
                 </main>
               </section>
             </SidebarInset>

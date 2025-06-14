@@ -24,12 +24,12 @@ const Providers = ({  activeThemeValue, children }:
         
       >
         <ProgressProvider 
-            height="2px"
-            color={'var(--foreground)'}
+            height="1.5px"
+            color={'var(--accent-foreground)'}
             options={{ 
                 showSpinner: false,
                 minimum: 0.3,
-                easing: 'ease',
+                easing: "ease-out",
                 speed: 200,
             }}
             shallowRouting

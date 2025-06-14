@@ -1,6 +1,6 @@
 "use client";
 
-import type {   Rooms } from "@/db/schema";
+import type {   Mess, Rooms } from "@/db/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader } from "lucide-react";
 import * as React from "react";
@@ -38,12 +38,14 @@ import { updateRoom } from "@/lib/action/rooms-actions";
 interface UpdateTaskSheetProps
   extends React.ComponentPropsWithRef<typeof Sheet> {
   task: Rooms | null;
+  availableMess: Mess[]
 }
 
-export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
+export function UpdateTaskSheet({ task, availableMess, ...props }: UpdateTaskSheetProps) {
   const [isPending, startTransition] = React.useTransition();
 
   const form = useForm<UpdateRoomsSchema>({
+    mode: "onSubmit",
     resolver: zodResolver(updateRoomsSchema),
     defaultValues: {
       name: task?.name!,
@@ -52,9 +54,25 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
       type: task?.type!,
       capacity_status: task?.statusCapacity,
       deskripcion: task?.deskripcion!,
-   
+    mess: task?.meesId
     },
   });
+
+
+React.useEffect(() => {
+    if (task) {
+      form.reset({
+   name: task?.name!,
+      capacityEmployee: task?.capacity!,
+      status: task?.status!,
+      type: task?.type!,
+      capacity_status: task?.statusCapacity,
+      deskripcion: task?.deskripcion!,
+          mess: task?.meesId
+      });
+    }
+  }, [task, form]);
+
 
   function onSubmit(input: UpdateRoomsSchema) {
     startTransition(async () => {
@@ -83,15 +101,15 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
       if (isDesktop) {
         
         return (
-          <Sheet {...props} modal={true}>
-            <SheetContent className="flex flex-col gap-6 overflow-y-scroll">
-               <SheetHeader className="text-left sm:px-6 space-y-1 bg-background  sticky top-0   p-4 border-b  ">
+          <Sheet {...props}   modal={true}>
+            <SheetContent  className="flex flex-col gap-6 overflow-y-scroll">
+               <SheetHeader className="text-left sm:px-7 space-y-1 bg-background  sticky top-0   z-50  p-4 border-b  ">
                        <SheetTitle className=" text-lg">Update<Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base">{task?.name}</Button> </SheetTitle>
                        <SheetDescription className=" sr-only">
                          Fill in the details below to update the task
                        </SheetDescription>
                      </SheetHeader>
-              <TaskForm<UpdateRoomsSchema>   form={form} onSubmit={onSubmit} isPending={isPending} currentEmployee={task as any}>
+              <TaskForm<UpdateRoomsSchema>   form={form} onSubmit={onSubmit} isPending={isPending} availableMess={availableMess} currentEmployee={task as any}>
                 <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
                           
               
@@ -103,7 +121,7 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
                           </SheetClose>
                           <Button disabled={isPending} className="w-fit dark:bg-primary  dark:text-primary-foreground  bg-primary text-primary-foreground " size={"sm"}>
                             {isPending && <Loader className="animate-spin" />}
-                            Add
+                            Update
                           </Button>
                           
                         </SheetFooter>
@@ -116,10 +134,10 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
 
 
       return(
-          <Drawer {...props} modal={true}>
+          <Drawer {...props}   modal={true}>
 
       <DrawerContent className="flex flex-col  ">
-        <DrawerHeader className="text-left sm:px-6 space-y-1 bg-background    p-4 border-b  ">
+        <DrawerHeader className="text-left sm:px-7 space-y-1 bg-background  z-50    p-4 border-b  ">
         <DrawerTitle className=" text-xl">Update<Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base">{task?.name}</Button> </DrawerTitle>
 
         
@@ -128,7 +146,7 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
                        </DrawerDescription>
           
         </DrawerHeader>
-          <TaskForm<UpdateRoomsSchema>  form={form} onSubmit={onSubmit} isPending={isPending} currentEmployee={task as any} >
+          <TaskForm<UpdateRoomsSchema>  form={form} onSubmit={onSubmit} isPending={isPending} availableMess={availableMess} currentEmployee={task as any} >
 
         <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
              <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>
@@ -139,7 +157,7 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
                           </DrawerClose>
                           <Button disabled={isPending} className="w-fit dark:bg-primary  dark:text-primary-foreground  bg-primary text-primary-foreground " size={"sm"}>
                             {isPending && <Loader className="animate-spin" />}
-                            Add
+                            Update
                           </Button>
         </DrawerFooter>
           </TaskForm>

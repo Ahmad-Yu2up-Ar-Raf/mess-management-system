@@ -17,7 +17,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@/components/ui/fragments/sidebar"
-
+import { usePathname } from "next/navigation"
 export function NavMain({
   items,
 }: {
@@ -32,14 +32,24 @@ export function NavMain({
     }[]
   }[]
 }) {
+   const paths = usePathname()
+
+
+  
+  
+  
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Platform</SidebarGroupLabel>
       <SidebarMenu>
-        {items.map((item) => (
+        {items.map((item) => {
+ const isActive = paths == item.url 
+
+          return (
+
           <Collapsible key={item.title} asChild defaultOpen={item.isActive}>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip={item.title}>
+            <SidebarMenuItem >
+              <SidebarMenuButton  isActive={isActive} asChild tooltip={item.title}>
                 <Link href={item.url}>
                   <item.icon />
                   <span>{item.title}</span>
@@ -70,7 +80,8 @@ export function NavMain({
               ) : null}
             </SidebarMenuItem>
           </Collapsible>
-        ))}
+          )
+})}
       </SidebarMenu>
     </SidebarGroup>
   )

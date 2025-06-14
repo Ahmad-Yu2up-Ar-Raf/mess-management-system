@@ -31,6 +31,7 @@ import { Calendar } from "@/components/ui/fragments/calendar";
 import { format } from "date-fns";
 import { PhoneInput } from "@/components/ui/fragments/phone-input";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/fragments/command";
+import { Skeleton } from "@/components/ui/fragments/skeleton";
 
 
 
@@ -41,6 +42,8 @@ interface TaskFormProps<T extends FieldValues>
   onSubmit: (data: T) => void;
   isPending: boolean;
    currentEmployee?: Employes;
+   availableRooms: Rooms[]
+
 }
 
 export function TaskForm<T extends FieldValues>({
@@ -49,46 +52,13 @@ export function TaskForm<T extends FieldValues>({
   children,
   currentEmployee,
   isPending,
+  availableRooms,
+
 }: TaskFormProps<T>) {
-  const [availableRooms, setAvailableRooms] = React.useState<Rooms[]>([]);
-  const [isLoadingRooms, setIsLoadingRooms] = React.useState(false);
-
-  // Fetch data rooms saat component dimount
-  React.useEffect(() => {
-    const fetchAvailableRooms = async () => {
-      setIsLoadingRooms(true);
-      try {
-        // Fetch rooms dengan filter user dan status active
-        const response = await fetch('/api/data?table=rooms&limit=100&status=active&capacity=available');
-        
-        if (!response.ok) {
-          throw new Error('Failed to fetch rooms');
-        }
-        
-        const result = await response.json();
-        // console.log('Rooms API Response:', result); // Debug log
-        
-        // Set rooms data langsung dari response
-        setAvailableRooms(result.data || []);
-        
 
 
 
-
-      } catch (error) {
-        console.error('Error fetching rooms:', error);
-        // Anda bisa menambahkan toast notification untuk error handling
-      } finally {
-        setIsLoadingRooms(false);
-      }
-    };
-
-    fetchAvailableRooms();
-  }, []);
-
-
-
-
+console.log(currentEmployee)
 
 
   return (
@@ -98,7 +68,7 @@ export function TaskForm<T extends FieldValues>({
         className="flex overflow-y-scroll pt-6 md:pt-0 md:overflow-y-visible flex-col gap-4 px-0"
       >
         <main className="space-y-6 mb-6">
-          <section className="space-y-10 border-b pb-8 pt-2 px-4 sm:px-6">
+          <section className="space-y-10 border-b pb-8 pt-2 px-4 sm:px-7">
             <FormField
                   defaultValue={currentEmployee?.name as any }
               disabled={isPending}
@@ -147,15 +117,131 @@ export function TaskForm<T extends FieldValues>({
                 </FormItem>
               )}
             />
+
+
+              { availableRooms.length > 0 &&  
+       
+              (
+        <React.Suspense
+                        fallback={
+                       <div className="space-y-2 w-full">
+        <Skeleton className="h-3 w-[110px]" />
+        <Skeleton className="h-7 w-full" />
+        <Skeleton className="h-3 w-[120px]" />
+      </div>
+                        }
+                      >
+     <FormField
+      disabled={isPending }
+      control={form.control}
+      defaultValue={
+        currentEmployee?.roomId 
+          ? currentEmployee.roomId 
+          : (availableRooms.length > 0 ? availableRooms[0].id : undefined) as any
+      }
+      name={"room" as FieldPath<T>}
+      render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel className={cn(isPending && "text-muted-foreground")}>Room</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            disabled={isPending }
+                            className={cn(
+                              "w-full justify-between",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            { field.value ? (
+                              availableRooms.find(
+                                (room) => room.id === field.value
+                              )?.name || "Room not found"
+                            ) : (
+                              "Select room"
+                            )}
+                         
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-full p-0">
+                        <Command>
+                          <CommandInput placeholder="Search room..." />
+                          <CommandList>
+                            <CommandEmpty>
+                             No room found
+                            </CommandEmpty>
+                            <CommandGroup>
+                              {availableRooms.map((room) => (
+                                <CommandItem
+                                  value={room.name || `Room ${room.id}`}
+                                  key={room.id}
+                                  onSelect={() => {
+                                    form.setValue("room" as FieldPath<T>,  room.id as any);
+                                  }}
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      room.id === field.value
+                                        ? "opacity-100"
+                                        : "opacity-0"
+                                    )}
+                                  />
+                                  {room.name || `Room ${room.id}`}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                    <FormDescription>
+                      {availableRooms.length > 0 
+                          ? "Select an available room for the employee." 
+                          : "No rooms available at the moment."}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+                      </React.Suspense>
+              )
+              
+      
+            }
+             
           </section>
           
-          <section className="space-y-10 px-4 sm:px-6">
+          <section className="space-y-10 px-4 sm:px-7">
             <header>
               <h1 className="text-lg font-semibold">Optional Fields</h1>
               <p className="text-sm text-muted-foreground">These are columns that do not need any value</p>
             </header>
             
             <section className="space-y-10">
+                      <FormField 
+                disabled={isPending}
+                control={form.control}
+                     defaultValue={currentEmployee?.phone || undefined as any}
+                name={"phone" as FieldPath<T>}
+                render={({ field }) => (
+                  <FormItem className="flex flex-col items-start">
+                    <FormLabel className={cn(isPending && "text-muted-foreground")}>Phone number</FormLabel>
+                    <FormControl className="w-full">
+                      <PhoneInput
+                        placeholder="Phone number"
+                        {...field}
+                        defaultCountry="ID"
+                      />
+                    </FormControl>
+                    <FormDescription className=" sr-only">Enter your employee's phone number.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                  defaultValue={currentEmployee?.email || undefined as any  }
                 disabled={isPending}
@@ -200,90 +286,7 @@ export function TaskForm<T extends FieldValues>({
                 )}
               />
 
-            {availableRooms.length > 0 &&  
-             <FormField
-                disabled={isPending || isLoadingRooms}
-                control={form.control}
-               defaultValue={currentEmployee?.roomId ? currentEmployee.roomId :  availableRooms.length > 0 ? availableRooms[0].id as any : undefined}
-                name={"room" as FieldPath<T>} // atau "bedId" sesuai dengan field di database
-                render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <FormLabel className={cn(isPending && "text-muted-foreground")}>Room</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant="outline"
-                            role="combobox"
-                            disabled={isPending || isLoadingRooms}
-                            className={cn(
-                              "w-full justify-between",
-                              !field.value && "text-muted-foreground"
-                            )}
-                          >
-                            {isLoadingRooms ? (
-                              <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Loading rooms...
-                              </>
-                            ) : field.value ? (
-                              availableRooms.find(
-                                (room) => room.id === field.value
-                              )?.name || "Room not found"
-                            ) : (
-                              "Select room"
-                            )}
-                            {!isLoadingRooms && (
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            )}
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-full p-0">
-                        <Command>
-                          <CommandInput placeholder="Search room..." />
-                          <CommandList>
-                            <CommandEmpty>
-                              {isLoadingRooms ? "Loading..." : "No room found."}
-                            </CommandEmpty>
-                            <CommandGroup>
-                              {availableRooms.map((room) => (
-                                <CommandItem
-                                  value={room.name || `Room ${room.id}`}
-                                  key={room.id}
-                                  onSelect={() => {
-                                    form.setValue("room" as FieldPath<T>,  room.id as any);
-                                  }}
-                                >
-                                  <Check
-                                    className={cn(
-                                      "mr-2 h-4 w-4",
-                                      room.id === field.value
-                                        ? "opacity-100"
-                                        : "opacity-0"
-                                    )}
-                                  />
-                                  {room.name || `Room ${room.id}`}
-                                </CommandItem>
-                              ))}
-                            </CommandGroup>
-                          </CommandList>
-                        </Command>
-                      </PopoverContent>
-                    </Popover>
-                    <FormDescription className=" sr-only">
-                      {isLoadingRooms 
-                        ? "Loading available rooms..." 
-                        : availableRooms.length > 0 
-                          ? "Select an available room for the employee." 
-                          : "No rooms available at the moment."}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            }
-             
+          
 
               <FormField
                 disabled={isPending}
@@ -415,12 +418,19 @@ export function TaskForm<T extends FieldValues>({
                         </FormControl>
                       </PopoverTrigger>
                       <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
+                 
+
+
+ 
+    <Calendar
+   
+      mode="single"
+   selected={field.value}
                           onSelect={field.onChange}
-                          initialFocus
-                        />
+      className="rounded-md border shadow-sm"
+      captionLayout="dropdown"
+    />
+
                       </PopoverContent>
                     </Popover>
                     <FormDescription className=" sr-only">Your employee's date of birth</FormDescription>
@@ -429,26 +439,7 @@ export function TaskForm<T extends FieldValues>({
                 )}
               />
 
-              <FormField 
-                disabled={isPending}
-                control={form.control}
-                     defaultValue={currentEmployee?.phone || undefined as any}
-                name={"phone" as FieldPath<T>}
-                render={({ field }) => (
-                  <FormItem className="flex flex-col items-start">
-                    <FormLabel className={cn(isPending && "text-muted-foreground")}>Phone number</FormLabel>
-                    <FormControl className="w-full">
-                      <PhoneInput
-                        placeholder="Phone number"
-                        {...field}
-                        defaultCountry="ID"
-                      />
-                    </FormControl>
-                    <FormDescription className=" sr-only">Enter your employee's phone number.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+      
             </section>
           </section>
         </main>

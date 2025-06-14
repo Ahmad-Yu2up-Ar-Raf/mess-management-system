@@ -62,7 +62,7 @@ export function TaskForm<T extends FieldValues>({
         className="flex overflow-y-scroll pt-6 md:pt-0 md:overflow-y-visible flex-col gap-4 px-0"
       >
         <main className="space-y-6 mb-6">
-          <section className="space-y-10 border-b pb-8 pt-2 px-4 sm:px-6">
+          <section className="space-y-10 border-b pb-8 pt-2 px-4 sm:px-7">
             <FormField
                   defaultValue={currentEmployee?.name as any }
               disabled={isPending}
@@ -77,12 +77,12 @@ export function TaskForm<T extends FieldValues>({
                   <FormControl>
                     <Input 
                    
-                      placeholder="Employee name"
+                      placeholder="Mess name"
                       type="text"
               {...field}
                     />
                   </FormControl>
-                  <FormDescription>Your employee's full name.</FormDescription>
+                  <FormDescription>Your mess name.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -111,7 +111,7 @@ export function TaskForm<T extends FieldValues>({
             />
           </section>
           
-          <section className="space-y-10 px-4 sm:px-6">
+          <section className="space-y-10 px-4 sm:px-7">
             <header>
               <h1 className="text-lg font-semibold">Optional Fields</h1>
               <p className="text-sm text-muted-foreground">These are columns that do not need any value</p>

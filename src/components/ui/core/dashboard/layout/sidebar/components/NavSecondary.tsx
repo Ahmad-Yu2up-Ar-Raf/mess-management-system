@@ -1,5 +1,5 @@
 import * as React from "react"
-import { type LucideIcon } from "lucide-react"
+import { Palette, type LucideIcon } from "lucide-react"
 import { ModeToggle } from "../../../../Theme/mode-toggle"
 import { useTheme } from "next-themes";
 import {
@@ -10,6 +10,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/fragments/sidebar"
 import Link from "next/link"
+import { ThemeSelector } from "@/components/ui/core/Theme/theme-selector";
 
 
 export function NavSecondary({
@@ -24,7 +25,7 @@ export function NavSecondary({
     icon: LucideIcon
   }[]
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
-
+  const [open, setOpen] = React.useState(false)
   const { setTheme, theme } = useTheme();
   const handleThemeToggle = React.useCallback(
     (e?: React.MouseEvent) => {
@@ -51,16 +52,36 @@ export function NavSecondary({
 
   return (
     <SidebarGroup {...props}>
-      <SidebarGroupContent>
-        <SidebarMenu>
+      <SidebarGroupContent >
+        <SidebarMenu  className=" relative">
    
   
+          <ThemeSelector 
+     
+          >
+          
+              <SidebarMenuButton  tooltip={"Theme"} className=" cursor-pointer w-full"  asChild size="sm">
+                <div
+                className=" w-full"
+>
+          <Palette  className="size-4 " />
+                <span>Theme</span>
+                </div>
+              </SidebarMenuButton>
+
+           
+              
+               
+
+        
+          </ThemeSelector>
+
   <SidebarMenuItem >
-              <SidebarMenuButton className=" cursor-pointer"  asChild size="sm">
+              <SidebarMenuButton className=" cursor-pointer"  asChild size="sm" tooltip={"Apperance"}>
                 <button   
             onClick={handleThemeToggle}>
                 <ModeToggle />
-                <span>Theme</span>
+                <span>Apperance</span>
                 </button>
               </SidebarMenuButton>
 
@@ -68,12 +89,13 @@ export function NavSecondary({
               
                
           </SidebarMenuItem>
+
             
     
     
           {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton asChild size="sm">
+            <SidebarMenuItem key={item.title} >
+              <SidebarMenuButton asChild size="sm" tooltip={item.title}>
                 <Link href={item.url}>
                   <item.icon />
                   <span>{item.title}</span>

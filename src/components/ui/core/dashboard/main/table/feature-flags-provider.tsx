@@ -14,12 +14,18 @@ import { CreateTaskSheet as CreateEmployeeSheet } from "./employee/create-employ
 import { CreateTaskSheet as CreateMessSheet } from "./mess/create-mess-sheet";
 import { CreateTaskSheet as CreateRoom } from "./rooms/create-room-sheet";
 import { usePathname } from "next/navigation";
+import { EmptyState } from "@/components/ui/fragments/empty-state";
+import { BriefcaseBusiness, Building, DoorOpen } from "lucide-react";
+
+import { Mess, Rooms } from "@/db/schema";
+import { number } from "zod";
 
 type FilterFlag = FlagConfig["featureFlags"][number]["value"];
 
 interface FeatureFlagsContextValue {
   filterFlag: FilterFlag;
   enableAdvancedFilter: boolean;
+  
 }
 
 const FeatureFlagsContext =
@@ -37,9 +43,14 @@ export function useFeatureFlags() {
 
 interface FeatureFlagsProviderProps {
   children: React.ReactNode;
+   
+data?: boolean;
+   availableRooms?: Rooms[]
+
+   availableMess?:  Mess[]
 }
 
-export function FeatureFlagsProvider({ children }: FeatureFlagsProviderProps) {
+export function FeatureFlagsProvider({ children, availableRooms, data, availableMess}: FeatureFlagsProviderProps) {
   const [filterFlag, setFilterFlag] = useQueryState<FilterFlag | null>(
     "filterFlag",
     {
@@ -75,10 +86,13 @@ export function FeatureFlagsProvider({ children }: FeatureFlagsProviderProps) {
   );
 
 
+
+  
  const paths = usePathname()
        
     const pathNames = paths.split('/').filter( path => path )
     const pathCurent = pathNames[pathNames.length - 1]
+  const [open, setOpen] = React.useState(false)
 
 
  const isEmploye = pathCurent == "employe" 
@@ -86,7 +100,40 @@ export function FeatureFlagsProvider({ children }: FeatureFlagsProviderProps) {
 
 
 
+
+
+
+
+  
+if (!data) {
+  return(
+<>
+<EmptyState
+  icons={[Building, DoorOpen, BriefcaseBusiness]}
+   title={`No ${pathCurent} data yet`}
+          description={`Start by adding your first ${pathCurent}`}
+            action={{
+              label: `Add ${pathCurent}`,
+              onClick: () => setOpen(!open)
+            }}
+       
+/>
+     {isEmploye ? (
+
+      <CreateEmployeeSheet availableRooms={availableRooms!} trigger={true} open={open} onOpenChange={setOpen}/>
+    ): isMess ? (
+      <CreateMessSheet trigger={true} open={open} onOpenChange={setOpen}/>
+    ) : ( 
+<CreateRoom availableMess={availableMess!} trigger={true} open={open} onOpenChange={setOpen}/>
+    )}
+</>
+  )
+}
+
   return (
+    <>
+  
+
     <FeatureFlagsContext.Provider value={contextValue}>
       <div className="w-full flex justify-between overflow-x-auto p-1">
         <ToggleGroup
@@ -125,14 +172,16 @@ export function FeatureFlagsProvider({ children }: FeatureFlagsProviderProps) {
         </ToggleGroup>
         {isEmploye ? (
 
-          <CreateEmployeeSheet/>
+          <CreateEmployeeSheet  availableRooms={availableRooms!}/>
         ): isMess ? (
           <CreateMessSheet/>
         ) : ( 
-  <CreateRoom/>
+  <CreateRoom availableMess={availableMess!} />
         )}
       </div>
       {children}
     </FeatureFlagsContext.Provider>
+          
+    </>
   );
 }

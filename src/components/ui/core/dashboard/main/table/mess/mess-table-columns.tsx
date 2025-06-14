@@ -62,38 +62,38 @@ export function getTasksTableColumns({
   setRowAction,
 }: GetTasksTableColumnsProps): ColumnDef<Mess>[] {
   return [
-    {
-      id: "select",
-      header: ({ table }) => (
-        <Checkbox
-          checked={
-            table.getIsAllPageRowsSelected() ||
-            (table.getIsSomePageRowsSelected() && "indeterminate")
-          }
-          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
-          className="translate-y-0.5"
-        />
-      ),
-      cell: ({ row }) => (
-        <Checkbox
-          checked={row.getIsSelected()}
-          onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
-          className="translate-y-0.5"
-        />
-      ),
-      enableSorting: false,
-      enableHiding: false,
-      size: 40,
-    },
+      {
+        id: "select",
+        header: ({ table }) => (
+          <Checkbox
+            checked={
+              table.getIsAllPageRowsSelected() ||
+              (table.getIsSomePageRowsSelected() && "indeterminate")
+            }
+            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            aria-label="Select all"
+            className="translate-y-0.5  mx-3   mr-4"
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="Select row"
+            className="translate-y-0.5  mx-3   mr-4"
+          />
+        ),
+        enableSorting: false,
+        enableHiding: false,
+        size: 40,
+      },
     {
       id: "name",
       accessorKey: "name",
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="Name" />
       ),
-      cell: ({ row }) => <div className="w-20">{row.getValue("name")}</div>,
+      cell: ({ row }) => <div className="min-w-30">{row.getValue("name")}</div>,
     meta: {
         label: "Name",
         placeholder: "Search name...",
@@ -101,14 +101,15 @@ export function getTasksTableColumns({
         icon: Text,
       },
       enableColumnFilter: true,
+ 
     },
 {
   id: "capacityRoom",
   accessorKey: "capacityRoom", // Ubah dari "Capacity_Room" ke "capacityRoom"
   header: ({ column }) => (
-    <DataTableColumnHeader column={column} title="Capacity Room" />
+    <DataTableColumnHeader column={column} title="Capacity" />
   ),
-  cell: ({ row }) => <div className="w-20">{row.getValue("capacityRoom")}</div>,
+  cell: ({ row }) => <div className="min-w-20">{row.getValue("capacityRoom")}</div>,
   meta: {
     label: "Capacity Room",
     variant: "number",
@@ -125,7 +126,7 @@ export function getTasksTableColumns({
       id: "status",
       accessorKey: "status",
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Status" />
+        <DataTableColumnHeader column={column} title="Status"  />
       ),
       cell: ({ cell }) => {
         const status = mess.status.enumValues.find(
@@ -268,7 +269,7 @@ export function getTasksTableColumns({
                 <DropdownMenuSubTrigger>Capacity</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
                   <DropdownMenuRadioGroup
-                    value={row.original.status!}
+                    value={`${row.original.statusCapacity}`}
                     onValueChange={(value) => {
                       startUpdateTransition(() => {
                         toast.promise(

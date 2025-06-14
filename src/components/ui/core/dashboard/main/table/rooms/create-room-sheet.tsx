@@ -35,9 +35,16 @@ import {
 
 import { createRoomschema, CreateRoomsSchema } from "@/lib/validations/rooms-validations";
 import { createRoom } from "@/lib/action/rooms-actions";
+import { Mess } from "@/db/schema";
 
+interface type  extends React.ComponentPropsWithRef<typeof Sheet>{
+  trigger? : boolean
+     availableMess: Mess[]
+  
+    
+}
 
-export function CreateTaskSheet() {
+export function CreateTaskSheet({ trigger = false, availableMess, ...props}: type) {
   const [open, setOpen] = React.useState(false);
   const [isPending, startTransition] = React.useTransition();
 
@@ -57,11 +64,13 @@ export function CreateTaskSheet() {
 
   const form  =   useForm<CreateRoomsSchema>({
       resolver: zodResolver(createRoomschema),
-    mode: "onChange",
+    mode: "onSubmit",
     defaultValues: {
       name: "",
-      capacityEmployee: 6,},
-  
+      capacityEmployee: 6,
+
+    },
+     
   }) 
 
 
@@ -72,6 +81,7 @@ export function CreateTaskSheet() {
 
   function onSubmit(input: CreateRoomsSchema) {
     startTransition(async () => {
+
       const { error } = await createRoom(input);
 
       if (error) {
@@ -80,7 +90,7 @@ export function CreateTaskSheet() {
       }
 
       form.reset();
-      setOpen(false);
+      props.onOpenChange?.(false);
       toast.success("Room created");
     });
   }
@@ -91,21 +101,24 @@ export function CreateTaskSheet() {
       
         if (isDesktop) {
   return (
-    <Sheet open={open} onOpenChange={setOpen} modal={true} >
+    <Sheet open={props.open} onOpenChange={props.onOpenChange}  modal={true} >
+      {!trigger && (
+
       <SheetTrigger asChild>
         <Button variant="outline" className=" bg-background" size="sm">
           <Plus />
           Add New 
         </Button>
       </SheetTrigger>
+      )}
       <SheetContent className="flex flex-col gap-6 overflow-y-scroll ">
-        <SheetHeader className="text-left sm:px-6 space-y-1 bg-background  sticky top-0   p-4 border-b  ">
+        <SheetHeader className="text-left sm:px-7 space-y-1 z-50  bg-background  sticky top-0   p-4 border-b  ">
           <SheetTitle className=" text-lg">Add New <Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base capitalize">Room</Button> </SheetTitle>
           <SheetDescription className=" sr-only">
             Fill in the details below to create a new task
           </SheetDescription>
         </SheetHeader>
-        <RoomForm  isPending={isPending} form={form}  onSubmit={onSubmit}>
+        <RoomForm  isPending={isPending} form={form} availableMess={availableMess}  onSubmit={onSubmit}>
           <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
             
 
@@ -129,15 +142,18 @@ export function CreateTaskSheet() {
 
 
 return(
-     <Drawer open={open} onOpenChange={setOpen} modal={true} >
+     <Drawer  open={props.open} onOpenChange={props.onOpenChange}  modal={true} >
+        {!trigger && ( 
+
    <DrawerTrigger asChild>
         <Button variant="outline" className=" bg-background" size="sm">
           <Plus  className=""/>
          <span className=" sr-only">Add New </span> 
         </Button>
       </DrawerTrigger>
+        )}
       <DrawerContent className="flex flex-col  ">
-        <DrawerHeader className="text-left sm:px-6 space-y-1 bg-background    p-4 border-b  ">
+        <DrawerHeader className="text-left sm:px-7 space-y-1 bg-background z-50     p-4 border-b  ">
         <DrawerTitle className=" text-xl">Add New <Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base">Mess</Button> </DrawerTitle>
 
         
@@ -148,7 +164,7 @@ return(
         </DrawerHeader>
 
 
-         <RoomForm  isPending={isPending} form={form}  onSubmit={onSubmit}>
+         <RoomForm  isPending={isPending} form={form}  availableMess={availableMess}  onSubmit={onSubmit}>
 
         <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
              <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>

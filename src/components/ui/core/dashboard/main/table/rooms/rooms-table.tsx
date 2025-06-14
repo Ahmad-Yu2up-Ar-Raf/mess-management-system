@@ -1,6 +1,6 @@
 "use client";
 
-import type {   Rooms } from "@/db/schema";
+import type {   Mess, Rooms } from "@/db/schema";
 import type { DataTableRowAction } from "@/types/data-table";
 import * as React from "react";
 
@@ -13,28 +13,27 @@ import { DataTableFilterMenu } from "@/components/ui/fragments/data-table/data-t
 import { DataTableSortList } from "@/components/ui/fragments/data-table/data-table-sort-list";
 import { DataTableToolbar } from "@/components/ui/fragments/data-table/data-table-toolbar";
 
-import type {
-  getStatusCounts
-} from "@/queries/data-employee-queries";
+
 import { DeleteTasksDialog } from "./delete-room-dialog";
 import { useFeatureFlags } from "../feature-flags-provider";
 import { TasksTableActionBar } from "./rooms-table-action-bar";
 import { getTasksTableColumns } from "./rooms-table-columns";
 import { UpdateTaskSheet } from "./room-update-sheet";
-import { getRooms, getroomsCapacityCounts, getroomsTypeCounts } from "@/queries/data-rooms-queris";
+import { getRooms, getroomsCapacityCounts, getroomsTypeCounts,    getRoomsStatusCounts } from "@/queries/data-rooms-queris";
 
 interface TasksTableProps {
   promises: Promise<
     [
       Awaited<ReturnType<typeof getRooms>>,
-      Awaited<ReturnType<typeof getStatusCounts>>,
+      Awaited<ReturnType<typeof  getRoomsStatusCounts>>,
       Awaited<ReturnType<typeof getroomsTypeCounts>>,
       Awaited<ReturnType<typeof getroomsCapacityCounts>>,
     ]
   >;
+  availableMess: Mess[]
 }
 
-export function TasksTable({ promises }: TasksTableProps) {
+export function TasksTable({ promises, availableMess }: TasksTableProps) {
   const { enableAdvancedFilter, filterFlag } = useFeatureFlags();
 
   const [
@@ -72,6 +71,9 @@ export function TasksTable({ promises }: TasksTableProps) {
     clearOnDefault: true,
   });
 
+
+
+  
   return (
     <>
       <DataTable
@@ -105,6 +107,7 @@ export function TasksTable({ promises }: TasksTableProps) {
         )}
       </DataTable>
       <UpdateTaskSheet
+      availableMess={availableMess}
         open={rowAction?.variant === "update"}
         onOpenChange={() => setRowAction(null)}
         task={rowAction?.row.original ?? null}

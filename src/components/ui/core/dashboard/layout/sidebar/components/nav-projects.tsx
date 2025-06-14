@@ -23,6 +23,7 @@ import {
   useSidebar,
 } from "@/components/ui/fragments/sidebar"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 export function NavProjects({
   projects,
@@ -34,14 +35,16 @@ export function NavProjects({
   }[]
 }) {
   const { isMobile } = useSidebar()
-
+  const paths = usePathname()
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       <SidebarGroupLabel>Projects</SidebarGroupLabel>
       <SidebarMenu>
-        {projects.map((item) => (
+        {projects.map((item) => {
+           const isActive = paths == item.url 
+          return(
           <SidebarMenuItem key={item.name}>
-            <SidebarMenuButton asChild>
+            <SidebarMenuButton isActive={isActive} asChild>
               <Link href={item.url}>
                 <item.icon />
                 <span>{item.name}</span>
@@ -75,7 +78,7 @@ export function NavProjects({
               </DropdownMenuContent>
             </DropdownMenu>
           </SidebarMenuItem>
-        ))}
+        )})}
         <SidebarMenuItem>
           <SidebarMenuButton className="text-sidebar-foreground/70">
             <MoreHorizontal className="text-sidebar-foreground/70" />

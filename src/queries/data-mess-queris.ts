@@ -21,6 +21,64 @@ import { unstable_cache } from "@/lib/unstable-cache";
 import { User } from "@supabase/supabase-js";
 import type {  GetMessSchema } from "../lib/validations/mess-validations";
 
+const mess = schema.mess
+
+
+export async function checkUserHasMess(user: User): Promise<boolean> {
+  return unstable_cache(
+    async () => {
+      try {
+        const result = await db
+          .select({ count: count() })
+          .from(mess)
+          .where(eq(mess.userId, user.id))
+          .limit(1);
+        
+        return (result[0]?.count ?? 0) > 0;
+      } catch (err) {
+        console.error("[Check User Has Employees Error]:", err);
+        return false;
+      }
+    },
+    [`user-has-mess-${user.id}`],
+    {
+      revalidate: 60,
+      tags: [`user-${user.id}`, "mess", "user-has-data"],
+    },
+  )();
+}
+
+
+
+export async function messAvailable(user: User): Promise<schema.Mess[]> {
+  return unstable_cache(
+    async () => {
+      try {
+        const data = await db
+          .select()
+          .from(mess)
+          .where(
+            and(
+              eq(mess.userId, user.id),
+              eq(mess.status, "active"),
+              eq(mess.statusCapacity, "available")
+            )
+          )
+          .limit(10);
+         
+        return data;
+      } catch (err) {
+        console.error("[messAvailable Error]:", err);
+        return [];
+      }
+    },
+    [`user-mess-available-${user.id}`],
+    {
+      revalidate: 60,
+      tags: [`user-${user.id}`, "mess", "user-mess"],
+    },
+  )();
+}
 
 
 export async function getMess(input: GetMessSchema,   user: User) {
@@ -33,32 +91,32 @@ export async function getMess(input: GetMessSchema,   user: User) {
           input.filterFlag === "commandFilters";
 
         const advancedWhere = filterColumns({
-          table: schema.mess,
+          table: mess,
           filters: input.filters,
           joinOperator: input.joinOperator,
         });
 
-        const userFilter = eq(schema.mess.userId, user.id);
+        const userFilter = eq(mess.userId, user.id);
 
         const where = advancedTable
           ? and(userFilter, advancedWhere)
           : and(
               userFilter,
-              input.name ? ilike(schema.mess.name, `%${input.name}%`) : undefined,
+              input.name ? ilike(mess.name, `%${input.name}%`) : undefined,
               input.status.length > 0
-                ? inArray(schema.mess.status, input.status)
+                ? inArray(mess.status, input.status)
                 : undefined,
               input.statusCapacity.length > 0
-                ? inArray(schema.mess.statusCapacity, input.statusCapacity)
+                ? inArray(mess.statusCapacity, input.statusCapacity)
                 : undefined,
               input.type.length > 0
-                ? inArray(schema.mess.type, input.type)
+                ? inArray(mess.type, input.type)
                 : undefined,
               input.createdAt.length > 0
                 ? and(
                     input.createdAt[0]
                       ? gte(
-                         schema.mess.createdAt,
+                         mess.createdAt,
                           (() => {
                             const date = new Date(input.createdAt[0]);
                             date.setHours(0, 0, 0, 0);
@@ -68,7 +126,7 @@ export async function getMess(input: GetMessSchema,   user: User) {
                       : undefined,
                     input.createdAt[1]
                       ? lte(
-                        schema.mess.createdAt,
+                        mess.createdAt,
                           (() => {
                             const date = new Date(input.createdAt[1]);
                             date.setHours(23, 59, 59, 999);
@@ -83,14 +141,14 @@ export async function getMess(input: GetMessSchema,   user: User) {
         const orderBy =
           input.sort.length > 0
             ? input.sort.map((item) =>
-                item.desc ? desc(schema.mess[item.id]) : asc(schema.mess[item.id]),
+                item.desc ? desc(mess[item.id]) : asc(mess[item.id]),
               )
-            : [asc(schema.mess.createdAt)];
+            : [asc(mess.createdAt)];
 
         const { data, total } = await db.transaction(async (tx) => {
           const data = await tx
             .select()
-            .from(schema.mess)
+            .from(mess)
             .limit(input.perPage)
             .offset(offset)
             .where(where)
@@ -100,7 +158,7 @@ export async function getMess(input: GetMessSchema,   user: User) {
             .select({
               count: count(),
             })
-            .from(schema.mess)
+            .from(mess)
             .where(where)
             .execute()
             .then((res) => res[0]?.count ?? 0);
@@ -125,6 +183,52 @@ export async function getMess(input: GetMessSchema,   user: User) {
   )();
 }
 
+type StatusType = "active" | "not-active";
+
+function isValidStatus(status: any): status is StatusType {
+  return status === "active" || status === "not-active";
+}
+
+
+export async function getMessStatusCounts(user: User) {
+
+  return unstable_cache(
+    async () => {
+      try {
+        return await db
+          .select({
+            status: mess.status,
+            count: count(),
+          })
+          .from(mess)
+          .where(eq(mess.userId, user.id))
+          .groupBy(mess.status)
+          .having(gt(count(mess.status), 0))
+          .then((res) =>
+            res.reduce(
+              (acc, { status, count }) => {
+                // Hanya assign jika status valid
+                if (isValidStatus(status)) {
+                  acc[status] = count;
+                }
+                return acc;
+              },
+              { active: 0, "not-active": 0 } as Record<StatusType, number>,
+            ),
+          );
+      } catch (err) {
+        console.error("[Count Error]:", err);
+        return { active: 0, "not-active": 0 };
+      }
+    },
+    [`status-counts-${user.id}`,  "status-counts", `mess-status-counts`, "counts"],
+    {
+      revalidate: 60,
+      tags: [`user-${user.id}`, `mess-status-counts`, "counts",  "mess"],
+    },
+  )();
+}
+
 
 
 
@@ -133,8 +237,8 @@ export async function getMessTypeCounts(user: User, ) {
   return unstable_cache(
     async () => {
       try {
-      const messType = schema.mess.type
-      const mess = schema.mess
+      const messType = mess.type
+    
         return await db
           .select({
             type: messType,
@@ -183,8 +287,8 @@ export async function getMessCapacityCounts(user: User) {
   return unstable_cache(
     async () => {
       try {
-      const messType = schema.mess.statusCapacity
-      const mess = schema.mess
+      const messType = mess.statusCapacity
+     
         return await db
           .select({
             type: messType,

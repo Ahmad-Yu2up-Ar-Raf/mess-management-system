@@ -13,53 +13,81 @@ import {
   ilike,
   inArray,
   lte,
-
 } from "drizzle-orm";
 
 import { filterColumns } from "@/lib/filter-columns";
 import { unstable_cache } from "@/lib/unstable-cache";
 import { User } from "@supabase/supabase-js";
-import type { GetEmployeSchema,} from "../lib/validations/employee-validations";
+import type { GetEmployeSchema } from "../lib/validations/employee-validations";
 
 
-// Add userId to GetTasksSchema type
 
-export async function getEmploye(input: GetEmployeSchema,   user: User) {
+const employee = schema.employes
+
+
+export async function checkUserHasEmployees(user: User): Promise<boolean> {
   return unstable_cache(
     async () => {
       try {
+         
+        const result = await db
+          .select({ count: count() })
+          .from(employee)
+          .where(eq(employee.userId, user.id))
+          .limit(1);
+        
+        return (result[0]?.count ?? 0) > 0;
+      } catch (err) {
+        console.error("[Check User Has Employees Error]:", err);
+        return false;
+      }
+    },
+    [`user-has-employees-${user.id}`],
+    {
+      revalidate: 60,
+      tags: [`user-${user.id}`, "employee", "user-has-data"],
+    },
+  )();
+}
+
+  
+export async function getEmploye(input: GetEmployeSchema, user: User) {
+  return unstable_cache(
+    async () => {
+      try {
+      
         const offset = (input.page - 1) * input.perPage;
         const advancedTable =
           input.filterFlag === "advancedFilters" ||
           input.filterFlag === "commandFilters";
 
         const advancedWhere = filterColumns({
-          table: schema.employes,
+          table: employee,
           filters: input.filters,
           joinOperator: input.joinOperator,
         });
 
-        const userFilter = eq(schema.employes.userId, user.id);
+        const userFilter = eq(employee.userId, user.id);
 
         const where = advancedTable
           ? and(userFilter, advancedWhere)
           : and(
               userFilter,
-              input.name ? ilike(schema.employes.name, `%${input.name}%`) : undefined,
+              input.name ? ilike(employee.name, `%${input.name}%`) : undefined,
               input.status.length > 0
-                ? inArray(schema.employes.status, input.status)
+                ? inArray(employee.status, input.status)
                 : undefined,
               input.role.length > 0
-                ? inArray(schema.employes.role, input.role)
+                ? inArray(employee.role, input.role)
                 : undefined,
               input.gender.length > 0
-                ? inArray(schema.employes.gender, input.gender)
+                ? inArray(employee.gender, input.gender)
                 : undefined,
               input.createdAt.length > 0
                 ? and(
                     input.createdAt[0]
                       ? gte(
-                          schema.employes.createdAt,
+                          employee.createdAt,
                           (() => {
                             const date = new Date(input.createdAt[0]);
                             date.setHours(0, 0, 0, 0);
@@ -69,7 +97,7 @@ export async function getEmploye(input: GetEmployeSchema,   user: User) {
                       : undefined,
                     input.createdAt[1]
                       ? lte(
-                          schema.employes.createdAt,
+                          employee.createdAt,
                           (() => {
                             const date = new Date(input.createdAt[1]);
                             date.setHours(23, 59, 59, 999);
@@ -84,29 +112,47 @@ export async function getEmploye(input: GetEmployeSchema,   user: User) {
         const orderBy =
           input.sort.length > 0
             ? input.sort.map((item) =>
-                item.desc ? desc(schema.employes[item.id]) : asc(schema.employes[item.id]),
+                item.desc ? desc(employee[item.id]) : asc(employee[item.id]),
               )
-            : [asc(schema.employes.createdAt)];
+            : [asc(employee.createdAt)];
 
         const { data, total } = await db.transaction(async (tx) => {
           const data = await tx
-            .select()
-            .from(schema.employes)
+            .select({
+              // Employee fields
+              id: employee.id,
+              name: employee.name,
+              phone: employee.phone,
+              nik: employee.nik,
+              createdAt: employee.createdAt,
+              gender: employee.gender,
+              role: employee.role,
+              status: employee.status,
+            roomId: employee.roomId,
+            email: employee.email,
+          address: employee.address,
+        birth  : employee.birth,
+              Rooms: {
+                name: schema.rooms.name,
+              }
+            })
+            .from(employee)
             .limit(input.perPage)
+            .leftJoin(schema.rooms, eq(employee.roomId, schema.rooms.id))
             .offset(offset)
             .where(where)
-            // .leftJoin(schema.rooms, eq(schema.employes.roomId, schema.rooms.id))
             .orderBy(...orderBy);
 
           const total = await tx
             .select({
               count: count(),
             })
-            .from(schema.employes)
+            .from(employee)
             .where(where)
             .execute()
             .then((res) => res[0]?.count ?? 0);
-  console.log(data)
+
+          console.log(data);
           return { data, total };
         });
 
@@ -119,24 +165,13 @@ export async function getEmploye(input: GetEmployeSchema,   user: User) {
         return { data: [], pageCount: 0 };
       }
     },
-    [`employee-${user.id}`, JSON.stringify(input)],
+    [`employee-list-${user.id}`, JSON.stringify(input)],
     {
       revalidate: 1,
-      tags: [`user-${user.id}`, "employee"],
+      tags: [`user-${user.id}`, "employee", "employee-list"],
     },
   )();
 }
-
-
-
-
-
-
-
-
-
-
-
 
 type StatusType = "active" | "not-active";
 
@@ -144,19 +179,20 @@ function isValidStatus(status: any): status is StatusType {
   return status === "active" || status === "not-active";
 }
 
-export async function getStatusCounts(user: User, table: any) {
+export async function getEmployeeStatusCounts(user: User) {
   return unstable_cache(
     async () => {
       try {
+       
         return await db
           .select({
-            status: table.status,
+            status: employee.status,
             count: count(),
           })
-          .from(table)
-          .where(eq(table.userId, user.id))
-          .groupBy(table.status)
-          .having(gt(count(table.status), 0))
+          .from(employee)
+          .where(eq(employee.userId, user.id))
+          .groupBy(employee.status)
+          .having(gt(count(employee.status), 0))
           .then((res) =>
             res.reduce(
               (acc, { status, count }) => {
@@ -174,27 +210,27 @@ export async function getStatusCounts(user: User, table: any) {
         return { active: 0, "not-active": 0 };
       }
     },
-    [`status-counts-${user.id}`,  "status-counts", `${table}-status-counts`, "counts"],
+    [`employee-status-counts-${user.id}`],
     {
       revalidate: 60,
-      tags: [`user-${user.id}`, `${table}-status-counts`, "counts",  "employee"],
+      tags: [`user-${user.id}`, "employee", "employee-status-counts", "counts"],
     },
   )();
 }
-
 
 export async function getEmployesRoleCounts(user: User) {
   return unstable_cache(
     async () => {
       try {
+       
         return await db
           .select({
-            role: schema.employes.role,
+            role: employee.role,
             count: count(),
           })
-          .from(schema.employes)
-          .where(eq(schema.employes.userId, user.id))
-          .groupBy(schema.employes.role)
+          .from(employee)
+          .where(eq(employee.userId, user.id))
+          .groupBy(employee.role)
           .having(gt(count(), 0))
           .then((res) =>
             res.reduce(
@@ -224,31 +260,27 @@ export async function getEmployesRoleCounts(user: User) {
         };
       }
     },
-    [`employee-role-counts-${user.id}`, "employee-role-counts", "counts"],
+    [`employee-role-counts-${user.id}`],
     {
       revalidate: 60,
-      tags: [`user-${user.id}`, "employee-role-counts", "counts",  "employee"],
+      tags: [`user-${user.id}`, "employee", "employee-role-counts", "counts"],
     },
   )();
 }
-
-
-
-
 
 export async function getEmployesGenderCounts(user: User) {
   return unstable_cache(
     async () => {
       try {
-    
+      
         return await db
           .select({
-            gender: schema.employes.gender,
+            gender: employee.gender,
             count: count(),
           })
-          .from(schema.employes)
-          .where(eq(schema.employes.userId, user.id))
-          .groupBy(schema.employes.gender)
+          .from(employee)
+          .where(eq(employee.userId, user.id))
+          .groupBy(employee.gender)
           .having(gt(count(), 0))
           .then((res) =>
             res.reduce(
@@ -262,7 +294,6 @@ export async function getEmployesGenderCounts(user: User) {
               },
             ),
           );
-
       } catch (err) {
         console.error("[Count Error]:", err);
         return {
@@ -271,15 +302,10 @@ export async function getEmployesGenderCounts(user: User) {
         };
       }
     },
-    [`gender-counts-${user.id}`, "employee-gender-counts" , "counts"],
+    [`employee-gender-counts-${user.id}`],
     {
       revalidate: 60,
-      tags: [`user-${user.id}`, "employee-gender-counts", "counts",  "employee"],
+      tags: [`user-${user.id}`, "employee", "employee-gender-counts", "counts"],
     },
   )();
 }
-
-
-
-
-

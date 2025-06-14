@@ -42,6 +42,7 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
   const [isPending, startTransition] = React.useTransition();
 
   const form = useForm<UpdateMessSchema>({
+         mode: "onSubmit",
     resolver: zodResolver(updateMessSchema),
     defaultValues: {
       name: task?.name!,
@@ -54,6 +55,21 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
     },
   });
 
+ React.useEffect(() => {
+    if (task) {
+      form.reset({
+        name: task.name || "",
+        capacityRoom: task.capacityRoom || 0,
+        status: task.status || "",
+        type: task.type || "",
+        capacity_status: task.statusCapacity || "",
+        deskripcion: task.deskripcion || "",
+        location: task.location || "",
+      });
+    }
+  }, [task, form]);
+
+  
   function onSubmit(input: UpdateMessSchema) {
     startTransition(async () => {
       if (!task) return;
@@ -81,9 +97,9 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
       if (isDesktop) {
         
         return (
-          <Sheet {...props} modal={true}>
+          <Sheet {...props}  modal={true}>
             <SheetContent className="flex flex-col gap-6 overflow-y-scroll">
-               <SheetHeader className="text-left sm:px-6 space-y-1 bg-background  sticky top-0   p-4 border-b  ">
+               <SheetHeader className="text-left sm:px-7 space-y-1 bg-background  sticky top-0   p-4 border-b  ">
                        <SheetTitle className=" text-lg">Update<Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base">{task?.name}</Button> </SheetTitle>
                        <SheetDescription className=" sr-only">
                          Fill in the details below to update the task
@@ -101,7 +117,7 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
                           </SheetClose>
                           <Button disabled={isPending} className="w-fit dark:bg-primary  dark:text-primary-foreground  bg-primary text-primary-foreground " size={"sm"}>
                             {isPending && <Loader className="animate-spin" />}
-                            Add
+                            Update
                           </Button>
                           
                         </SheetFooter>
@@ -114,10 +130,10 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
 
 
       return(
-          <Drawer {...props} modal={true}>
+          <Drawer  {...props} modal={true}>
 
       <DrawerContent className="flex flex-col  ">
-        <DrawerHeader className="text-left sm:px-6 space-y-1 bg-background    p-4 border-b  ">
+        <DrawerHeader className="text-left sm:px-7 z-50  space-y-1 bg-background    p-4 border-b  ">
         <DrawerTitle className=" text-xl">Update<Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base">{task?.name}</Button> </DrawerTitle>
 
         
@@ -137,7 +153,7 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
                           </DrawerClose>
                           <Button disabled={isPending} className="w-fit dark:bg-primary  dark:text-primary-foreground  bg-primary text-primary-foreground " size={"sm"}>
                             {isPending && <Loader className="animate-spin" />}
-                            Add
+                            Update
                           </Button>
         </DrawerFooter>
           </TaskForm>

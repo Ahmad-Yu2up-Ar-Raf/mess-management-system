@@ -87,7 +87,7 @@ function DataTableToolbarFilter<TData>({
               placeholder={columnMeta.placeholder ?? columnMeta.label}
               value={(column.getFilterValue() as string) ?? ""}
               onChange={(event) => column.setFilterValue(event.target.value)}
-              className="max-w-[20em]  h-8 w-full  md:w-[250px]"
+              className="max-w-[20em]   h-8 w-full  "
             />
           );
 

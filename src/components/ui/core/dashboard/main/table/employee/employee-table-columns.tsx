@@ -1,6 +1,6 @@
 "use client";
 
-import { type Employes, employes} from "@/db/schema";
+import { type Employes, employes, Rooms} from "@/db/schema";
 import type { DataTableRowAction } from "@/types/data-table";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
@@ -8,7 +8,13 @@ import {
   CalendarIcon,
   CheckCircle2,
 
+  DoorClosed,
+
+  DoorOpen,
+
   Ellipsis,
+
+  Home,
 
   Phone,
   Settings,
@@ -52,13 +58,22 @@ interface GetTasksTableColumnsProps {
   >;
 }
 
+
+
+
+
+
+interface Colum extends Employes {
+  Rooms: Rooms
+}
+
 export function getTasksTableColumns({
   statusCounts,
   roleCounts,
   genderCounts,
  
   setRowAction,
-}: GetTasksTableColumnsProps): ColumnDef<Employes>[] {
+}: GetTasksTableColumnsProps): ColumnDef<Colum >[] {
   return [
     {
       id: "select",
@@ -70,7 +85,7 @@ export function getTasksTableColumns({
           }
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
           aria-label="Select all"
-          className="translate-y-0.5"
+          className="translate-y-0.5 mx-3 mr-4"
         />
       ),
       cell: ({ row }) => (
@@ -78,7 +93,7 @@ export function getTasksTableColumns({
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
           aria-label="Select row"
-          className="translate-y-0.5"
+          className="translate-y-0.5 mx-3   mr-4" 
         />
       ),
       enableSorting: false,
@@ -89,9 +104,9 @@ export function getTasksTableColumns({
       id: "name",
       accessorKey: "name",
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Name" />
+        <DataTableColumnHeader  column={column} title="Name" />
       ),
-      cell: ({ row }) => <div className="w-20">{row.getValue("name")}</div>,
+      cell: ({ row }) => <div className=" min-w-30 ">{row.getValue("name")}</div>,
     meta: {
         label: "Name",
         placeholder: "Search name...",
@@ -100,13 +115,14 @@ export function getTasksTableColumns({
       },
       enableColumnFilter: true,
     },
+
      {
       id: "nik",
       accessorKey: "nik",
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="Nik" />
       ),
-      cell: ({ row }) => <div className="w-20">{row.getValue("nik")}</div>,
+      cell: ({ row }) => <div  className=" min-w-40 ">{row.getValue("nik")}</div>,
           meta: {
         label: "Nik",
      
@@ -124,7 +140,7 @@ export function getTasksTableColumns({
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="Phone" />
       ),
-      cell: ({ row }) => <div className={cn("w-20", !row.getValue("phone") && 'text-muted-foreground' )}>{row.getValue("phone") ? row.getValue("phone") : 'empty'}</div>,
+      cell: ({ row }) => <div className={cn("min-w-25 ", !row.getValue("phone") && 'text-muted-foreground ' )}>{row.getValue("phone") ? row.getValue("phone") : 'N/A'}</div>,
           meta: {
         label: "Phone",
         // placeholder: "Search name...",
@@ -134,7 +150,38 @@ export function getTasksTableColumns({
       enableSorting: false,
       enableHiding: true,
     },
-
+     {
+      id: "room",
+      accessorKey: "room.name",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Room" />
+      ),
+      cell: ({ row }) => {
+        const room = row.original.Rooms;
+        
+        if (!room) {
+          return (
+            <div className="text-muted-foreground min-w-32">
+          N/A
+            </div>
+          );
+        }
+        
+        return (
+       <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
+            <DoorOpen />
+            <span className="capitalize">{room.name}</span>
+          </Badge>
+        );
+      },
+      meta: {
+        label: "Room",
+        variant: "text",
+        icon: DoorOpen,
+      },
+      enableSorting: false,
+      enableHiding: true,
+    },
     {
       id: "status",
       accessorKey: "status",

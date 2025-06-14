@@ -6,7 +6,7 @@ import {
   UserCircleIcon,
 } from "lucide-react"
 import { signOut } from "@/lib/action/auth-actions"
-
+import { useInitials } from "@/hooks/use-initials"
 import {
   Avatar,
   AvatarFallback,
@@ -37,8 +37,15 @@ export function NavUser({
     avatar: string
   }
 }) {
+
+
+
+
   const { isMobile } = useSidebar()
-  
+  const getInitials = useInitials()
+   if (!user) {
+    return null; // or return a loading state/placeholder
+  }
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -50,7 +57,7 @@ export function NavUser({
             >
               <Avatar className="h-8 w-8 rounded-lg ">
                 <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                <AvatarFallback className="rounded-lg">{getInitials(user.name)}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
@@ -71,7 +78,7 @@ export function NavUser({
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarImage src={user.avatar} alt={user.name} />
-                  <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                  <AvatarFallback className="rounded-lg">{getInitials(user.name)}</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user.name}</span>
@@ -87,14 +94,14 @@ export function NavUser({
                 <UserCircleIcon />
                 Account
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              {/* <DropdownMenuItem>
                 <CreditCardIcon />
                 Billing
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <BellIcon />
                 Notifications
-              </DropdownMenuItem>
+              </DropdownMenuItem> */}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem  onClick={() => signOut()}>

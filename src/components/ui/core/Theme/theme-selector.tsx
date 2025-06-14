@@ -33,6 +33,18 @@ const DEFAULT_THEMES = [
   {
     name: 'Amber',
     value: 'amber'
+  },
+  {
+    name: 'Spotify',
+    value: 'spotify'
+  },
+     {
+    name: 'Ghibli Studio',
+    value: 'ghibli'
+  },
+     {
+    name: 'Caffeine',
+    value: 'caffeine'
   }
 ];
 
@@ -51,7 +63,8 @@ const MONO_THEMES = [
   {
     name: 'Mono',
     value: 'mono-scaled'
-  }
+  },
+ 
 ];
 
 
@@ -63,21 +76,27 @@ export function ThemeSelector({ children }  :  type) {
   const { activeTheme, setActiveTheme } = useThemeConfig();
     const isMobile = useIsMobile();
   return (
-    <div className='flex items-center gap-2'>
+    <>
       <Label htmlFor='theme-selector' className='sr-only'>
         Theme
       </Label>
-      <Select value={activeTheme} onValueChange={setActiveTheme}>
+      <Select value={activeTheme} onValueChange={setActiveTheme} >
         
         <SelectTrigger
+          
           id='theme-selector'
-          className='justify-start *:data-[slot=select-value]:w-12'
+          className='justify-star  bg-none border-none *:data-[slot=select-value]:w-32'
         >
-     
+
           {children}
-        
+    
         </SelectTrigger> 
-        <SelectContent align='end'>
+        <SelectContent
+          className="w-[--radix-dropdown-menu-trigger-width]  min-w-56 rounded-lg"
+            side={isMobile ? "bottom" : "right"}
+            align="end"
+            sideOffset={4}
+        >
           <SelectGroup>
             <SelectLabel>Default</SelectLabel>
             {DEFAULT_THEMES.map((theme) => (
@@ -105,6 +124,6 @@ export function ThemeSelector({ children }  :  type) {
           </SelectGroup>
         </SelectContent>
       </Select>
-    </div>
+    </>
   );
 }
