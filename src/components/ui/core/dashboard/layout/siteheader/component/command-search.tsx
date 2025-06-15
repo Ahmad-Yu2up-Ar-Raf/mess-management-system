@@ -145,14 +145,14 @@ const searchData : type[] = [
   
   
 
-<CommandGroup  onClick={() => setOpen(false)} heading={section.title}>
+<CommandGroup  className=" " onClick={() => setOpen(false)} heading={section.title}>
 {section.items?.map((item, index: number) => (
 
             
 
-              <CommandItem onClick={() => setOpen(false)} key={index} asChild>
+              <CommandItem className="" onClick={() => setOpen(false)} key={index} asChild>
                 <Link href={item.url ?  item.url : '#'}>
-           <item.icon className=" size-1"/>
+           <item.icon className=" text-accent-foreground size-1"/>
               <span>{item.title}</span>
                 </Link>
             </CommandItem>

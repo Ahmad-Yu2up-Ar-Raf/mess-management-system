@@ -23,7 +23,7 @@ export default async function DashboardLayout({
     return(
         <SidebarProvider>
       
-            <AppSidebar />
+            <AppSidebar  user={user}/>
             <SidebarInset className="flex w-full flex-col flex-1 overflow-hidden">
               <DashboardLayoutHeader />
               <section className="flex-1 w-full overflow-y-auto">

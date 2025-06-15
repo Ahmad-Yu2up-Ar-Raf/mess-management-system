@@ -13,6 +13,19 @@ import { getErrorMessage } from "@/lib/handle-error";
 // import { findAvailableBed } from "@/queries/data-table-queries";
 
 import type {  CreateMessSchema,  UpdateMessSchema } from "../validations/mess-validations";
+import { exportmessData } from "@/queries/data-mess-queris";
+
+
+
+function revalidateEmployeeTags(userId: string) {
+   revalidateTag("mess");
+    revalidateTag("counts");
+    revalidateTag("mess-type-counts"); // FIX: Nama table yang benar
+    revalidateTag("mess-capacity-counts");
+    revalidateTag(`mess-status-counts`);
+    revalidateTag(`user-${userId}`); // FIX: Tambah user-specific tag
+}
+
 
 export async function createMess(input: CreateMessSchema) {
   unstable_noStore();  try {
@@ -37,12 +50,7 @@ export async function createMess(input: CreateMessSchema) {
       })
       .then(takeFirstOrThrow);
 
-    revalidateTag("mess");
-    revalidateTag("counts");
-    revalidateTag("mess-type-counts"); // FIX: Nama table yang benar
-    revalidateTag("mess-capacity-counts");
-    revalidateTag(`mess-status-counts`);
-    revalidateTag(`user-${user?.id}`); // FIX: Tambah user-specific tag
+    revalidateEmployeeTags(user?.id!);
     return {
       data: null,
       error: null,
@@ -174,12 +182,7 @@ export async function deleteMess(input: { id: number }) {
   
     });
 
-      revalidateTag("mess");
-    revalidateTag("counts");
-    revalidateTag("mess-type-counts"); // FIX: Nama table yang benar
-    revalidateTag("mess-capacity-counts");
-    revalidateTag(`mess-status-counts`);
-    revalidateTag(`user-${user?.id}`); // FIX: Tambah user-specific tag
+   revalidateEmployeeTags(user?.id!);
     return {
       data: null,
       error: null,
@@ -204,13 +207,8 @@ export async function deleteMesss(input: { ids: number[] }) {
       // Note: Removed the task creation part since we're working with employes table
     });
 
-    
-    revalidateTag("mess");
-    revalidateTag("counts");
-    revalidateTag("mess-type-counts"); // FIX: Nama table yang benar
-    revalidateTag("mess-capacity-counts");
-    revalidateTag(`mess-status-counts`);
-    revalidateTag(`user-${user?.id}`); // FIX: Tambah user-specific tag
+      revalidateEmployeeTags(user?.id!);
+ 
 
     return {
       data: null,
@@ -220,6 +218,64 @@ export async function deleteMesss(input: { ids: number[] }) {
     return {
       data: null,
       error: getErrorMessage(err),
+    };
+  }
+}
+
+
+
+export async function exportMessAction() {
+  unstable_noStore();
+  try {
+   
+
+          const user = await getUser();
+          if (!user) {
+            return {
+              success: false,
+              error: "User not authenticated"
+            };
+          }
+      
+          const result = await exportmessData(user);
+          
+          if (!result.success) {
+            return {
+              success: false,
+              error: result.error
+            };
+          }
+      
+          // Format data untuk CSV/Excel
+          const formattedData = result.data.map(emp => ({
+            ID: emp.id,
+            Name: emp.name ,
+            Location: emp.location || 'N/A',
+            'Capacity Room': emp.capacityRoom ,
+            Type: emp.type ,
+
+            Deskskripcion: emp.deskripcion,
+            'Status Capacity': emp.statusCapacity ,
+            Status: emp.status ,
+            
+            'Created At': emp.createdAt && new Date(emp.createdAt).toLocaleDateString('id-ID') 
+          }));
+          
+
+  revalidateEmployeeTags(user?.id!);
+
+          return {
+            success: true,
+            data: formattedData,
+            count: result.count
+          };
+   
+
+  } catch (error) {
+    console.error('Export Action Error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Export failed'
     };
   }
 }

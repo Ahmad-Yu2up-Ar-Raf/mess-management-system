@@ -58,7 +58,7 @@ export function TaskForm<T extends FieldValues>({
 
 
 
-console.log(currentEmployee)
+
 
 
   return (
@@ -96,7 +96,7 @@ console.log(currentEmployee)
             />
             
             <FormField
-               defaultValue={currentEmployee?.nik as any }
+               defaultValue={currentEmployee?.nik! as any }
               disabled={isPending}
               control={form.control}
               name={"nik" as FieldPath<T>}

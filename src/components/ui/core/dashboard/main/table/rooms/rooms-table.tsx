@@ -20,7 +20,7 @@ import { TasksTableActionBar } from "./rooms-table-action-bar";
 import { getTasksTableColumns } from "./rooms-table-columns";
 import { UpdateTaskSheet } from "./room-update-sheet";
 import { getRooms, getroomsCapacityCounts, getroomsTypeCounts,    getRoomsStatusCounts } from "@/queries/data-rooms-queris";
-
+import { TasksTableToolbarActions } from "./rooms-table-toolbar-actions";
 interface TasksTableProps {
   promises: Promise<
     [
@@ -102,6 +102,7 @@ export function TasksTable({ promises, availableMess }: TasksTableProps) {
           </DataTableAdvancedToolbar>
         ) : (
           <DataTableToolbar table={table}>
+            <TasksTableToolbarActions/>
             <DataTableSortList table={table} align="end" />
           </DataTableToolbar>
         )}

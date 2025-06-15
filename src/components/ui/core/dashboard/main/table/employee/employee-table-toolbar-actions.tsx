@@ -1,46 +1,86 @@
 "use client";
 
-import type { Employes } from "@/db/schema";
-import type { Table } from "@tanstack/react-table";
-import { Download } from "lucide-react";
+
+import { Download, Loader2 } from "lucide-react";
+import * as React from "react";
 
 import { Button } from "@/components/ui/fragments/button";
-import { exportTableToCSV } from "@/lib/export";
+import { exportDataToExcel } from "@/lib/export";
+import { exportEmployeeAction } from "@/lib/action/employee-actions";
+import { toast } from "sonner"; // Assuming you're using sonner for toasts
 
-import { CreateTaskSheet } from "./create-employee-sheet";
-import { DeleteTasksDialog } from "./delete-employee-dialog";
 
-interface TasksTableToolbarActionsProps {
-  table: Table<Employes>;
-}
+export function TasksTableToolbarActions() {
+  const [isExporting, setIsExporting] = React.useState(false);
 
-export function TasksTableToolbarActions({
-  table,
-}: TasksTableToolbarActionsProps) {
+  const handleExportEmployee = async () => {
+    try {
+      setIsExporting(true);
+      
+      // Show loading toast
+      toast.loading("Exporting employee data...", {
+        id: "export-loading"
+      });
+
+      // Fetch data from server
+      const result = await exportEmployeeAction();
+      
+      if (!result.success) {
+        toast.error(result.error || "Failed to export data", {
+          id: "export-loading"
+        });
+        return;
+      }
+
+      if (!result.data || result.data.length === 0) {
+        toast.warning("No employee data to export", {
+          id: "export-loading"
+        });
+        return;
+      }
+
+      // Export menggunakan function baru
+      exportDataToExcel(
+        result.data, 
+        `employee-data-${new Date().toISOString().split('T')[0]}`
+      );
+
+      // Success toast
+      toast.success(`Successfully exported ${result.count} employee records`, {
+        id: "export-loading"
+      });
+
+    } catch (error) {
+      console.error('Export error:', error);
+      toast.error("An error occurred while exporting", {
+        id: "export-loading"
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <div className="flex items-center gap-2">
-      {table.getFilteredSelectedRowModel().rows.length > 0 ? (
-        <DeleteTasksDialog
-          tasks={table
-            .getFilteredSelectedRowModel()
-            .rows.map((row) => row.original)}
-          onSuccess={() => table.toggleAllRowsSelected(false)}
-        />
-      ) : null}
-    
       <Button
         variant="outline"
         size="sm"
-        onClick={() =>
-          exportTableToCSV(table, {
-            filename: "tasks",
-            excludeColumns: ["select", "actions"],
-          })
-        }
+        onClick={handleExportEmployee}
+        disabled={isExporting}
       >
-        <Download />
-        Export
+        {isExporting ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+     <span className=" hidden md:inline-flex">Exporting...</span>       
+          </>
+        ) : (
+          <>
+            <Download className="h-4 w-4" />
+            <span className=" hidden md:inline-flex">Export  </span>
+          </>
+        )}
       </Button>
+      
       {/**
        * Other actions can be added here.
        * For example, import, view, etc.

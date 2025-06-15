@@ -99,7 +99,7 @@ export function DataTableFacetedFilter<TData, TValue>({
               />
               <Badge
                 variant="secondary"
-                className="rounded-sm px-1 font-normal lg:hidden"
+                className="rounded-sm px-1 text-primary font-normal lg:hidden"
               >
                 {selectedValues.size}
               </Badge>
@@ -107,7 +107,7 @@ export function DataTableFacetedFilter<TData, TValue>({
                 {selectedValues.size > 2 ? (
                   <Badge
                     variant="secondary"
-                    className="rounded-sm px-1 font-normal"
+                    className="rounded-sm px-1 text-primary font-normal"
                   >
                     {selectedValues.size} selected
                   </Badge>
@@ -118,7 +118,7 @@ export function DataTableFacetedFilter<TData, TValue>({
                       <Badge
                         variant="secondary"
                         key={option.value}
-                        className="rounded-sm px-1 font-normal"
+                        className="rounded-sm text-primary px-1 font-normal"
                       >
                         {option.label}
                       </Badge>
@@ -153,7 +153,7 @@ export function DataTableFacetedFilter<TData, TValue>({
                     >
                       {/* <Check /> */}
                     </div>
-                    {option.icon && <option.icon />}
+                    {option.icon && <option.icon  className=" text-primary"/>}
                     <span className="truncate">{option.label}</span>
                     {option.count! > 0 && (
                       <span className="ml-auto font-mono text-xs">

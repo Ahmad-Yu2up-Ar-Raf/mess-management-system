@@ -20,7 +20,7 @@ import type {
  getMess ,
 
 } from "@/queries/data-mess-queris";
-
+import { TasksTableToolbarActions } from "./mess-table-toolbar-actions";
 import { DeleteTasksDialog } from "./delete-mess-dialog";
 import { useFeatureFlags } from "../feature-flags-provider";
 import { TasksTableActionBar } from "./mess-table-action-bar";
@@ -104,6 +104,7 @@ export function TasksTable({ promises }: TasksTableProps) {
           </DataTableAdvancedToolbar>
         ) : (
           <DataTableToolbar table={table}>
+            <TasksTableToolbarActions/>
             <DataTableSortList table={table} align="end" />
           </DataTableToolbar>
         )}

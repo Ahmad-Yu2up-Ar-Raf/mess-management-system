@@ -100,7 +100,7 @@ React.useEffect(() => {
 
 
       const isDesktop = useMediaQuery("(min-width: 640px)");
-console.log(task)
+
       if (isDesktop) {
         
         return (
@@ -112,7 +112,7 @@ console.log(task)
                          Fill in the details below to update the task
                        </SheetDescription>
                      </SheetHeader>
-              <TaskForm<UpdateEmployeSchema>   form={form} onSubmit={onSubmit} isPending={isPending}  availableRooms={availableRooms} currentEmployee={task }>
+              <TaskForm<UpdateEmployeSchema>   form={form} onSubmit={onSubmit} isPending={isPending}  availableRooms={availableRooms} currentEmployee={task as any }>
                 <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
                           
               

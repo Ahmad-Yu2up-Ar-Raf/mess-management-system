@@ -19,6 +19,7 @@ import { filterColumns } from "@/lib/filter-columns";
 import { unstable_cache } from "@/lib/unstable-cache";
 import { User } from "@supabase/supabase-js";
 import type { GetEmployeSchema } from "../lib/validations/employee-validations";
+import { getUser } from "./user";
 
 
 
@@ -132,9 +133,9 @@ export async function getEmploye(input: GetEmployeSchema, user: User) {
             email: employee.email,
           address: employee.address,
         birth  : employee.birth,
-              Rooms: {
-                name: schema.rooms.name,
-              }
+              
+              room: schema.rooms.name,
+              
             })
             .from(employee)
             .limit(input.perPage)
@@ -152,7 +153,7 @@ export async function getEmploye(input: GetEmployeSchema, user: User) {
             .execute()
             .then((res) => res[0]?.count ?? 0);
 
-          console.log(data);
+ 
           return { data, total };
         });
 
@@ -306,6 +307,57 @@ export async function getEmployesGenderCounts(user: User) {
     {
       revalidate: 60,
       tags: [`user-${user.id}`, "employee", "employee-gender-counts", "counts"],
+    },
+  )();
+}
+
+
+
+export async function exportEmployeeData(user: User) {
+  return unstable_cache(
+    async () => {
+      try {
+        // Query semua data employee tanpa pagination
+        const employees = await db
+          .select({
+            id: employee.id,
+            name: employee.name,
+            nik: employee.nik,
+            phone: employee.phone,
+            email: employee.email,
+            address: employee.address,
+            birth: employee.birth,
+            gender: employee.gender,
+            role: employee.role,
+            status: employee.status,
+            roomName: schema.rooms.name, // Ini akan mengambil nama room dari join
+            createdAt: employee.createdAt,
+          })
+          .from(employee)
+          .leftJoin(schema.rooms, eq(employee.roomId, schema.rooms.id))
+          .where(eq(employee.userId, user.id))
+          .orderBy(asc(employee.createdAt));
+
+        return {
+          success: true,
+          data: employees,
+          count: employees.length
+        };
+
+      } catch (error) {
+        console.error('Export Employee Error:', error);
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : 'Export failed',
+          data: [],
+          count: 0
+        };
+      }
+    },
+    [`export-employee-data-${user.id}`],
+    {
+      revalidate: 1, // Cache 1 detik saja untuk data export
+      tags: [`user-${user.id}`, "employee", "export"],
     },
   )();
 }

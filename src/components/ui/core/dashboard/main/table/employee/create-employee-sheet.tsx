@@ -44,7 +44,13 @@ interface type    extends React.ComponentPropsWithRef<typeof Sheet> {
 }
 
 export function CreateTaskSheet({ trigger = false, availableRooms,  ...props }: type) {
-  const [open, setOpen] = React.useState(false);
+  const [internalOpen, setInternalOpen] = React.useState(false);
+
+
+  // Use controlled state if props are provided, otherwise use internal state
+  const isOpen = props.open ? open : internalOpen;
+  const setIsOpen = props.onOpenChange || setInternalOpen;
+  
   const [isPending, startTransition] = React.useTransition();
 
 
@@ -83,7 +89,7 @@ export function CreateTaskSheet({ trigger = false, availableRooms,  ...props }: 
       }
 
       form.reset();
- props.onOpenChange?.(false);
+setIsOpen(false)
       toast.success("Task created");
     });
   }
@@ -94,7 +100,7 @@ export function CreateTaskSheet({ trigger = false, availableRooms,  ...props }: 
       
         if (isDesktop) {
   return (
-    <Sheet open={props.open} onOpenChange={props.onOpenChange} modal={true} >
+    <Sheet open={isOpen as boolean} onOpenChange={setIsOpen} modal={true} >
       {!trigger && (
 
       <SheetTrigger asChild>
@@ -135,7 +141,7 @@ export function CreateTaskSheet({ trigger = false, availableRooms,  ...props }: 
 
 
 return(
-     <Drawer open={props.open} onOpenChange={props.onOpenChange} modal={true} >
+     <Drawer open={isOpen as boolean} onOpenChange={setIsOpen} modal={true} >
             {!trigger && (
 
    <DrawerTrigger asChild>

@@ -25,6 +25,7 @@ import { useFeatureFlags } from "../feature-flags-provider";
 import { TasksTableActionBar } from "./employee-table-action-bar";
 import { getTasksTableColumns } from "./employee-table-columns";
 import { UpdateTaskSheet } from "./employee-update-sheet";
+import { TasksTableToolbarActions } from "./employee-table-toolbar-actions";
 
 interface TasksTableProps {
   promises: Promise<
@@ -80,7 +81,7 @@ export function TasksTable({ promises, availableRooms, }: TasksTableProps) {
   });
 
 
-
+  console.log(table)
 
 
   return (
@@ -108,12 +109,15 @@ export function TasksTable({ promises, availableRooms, }: TasksTableProps) {
                 throttleMs={throttleMs}
               />
             )}
+             
           </DataTableAdvancedToolbar>
         ) : (
           <DataTableToolbar table={table}>
+             <TasksTableToolbarActions/>
             <DataTableSortList table={table} align="end" />
           </DataTableToolbar>
         )}
+         
       </DataTable>
       <UpdateTaskSheet
       availableRooms={availableRooms}

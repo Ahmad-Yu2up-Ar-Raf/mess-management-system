@@ -103,10 +103,9 @@ export async function getRooms(input: GetRoomsSchema,   user: User) {
                 status: room.status,
              meesId: room.meesId, 
                 statusCapacity: room.statusCapacity,
-              Mess: {
-                  name: mess.name,
-                 
-              }
+              
+                  mess: mess.name,
+               
             })
             .from(Room)
             .limit(input.perPage)
@@ -160,7 +159,7 @@ export async function checkUserHasrooms(user: User): Promise<boolean> {
         
         return (result[0]?.count ?? 0) > 0;
       } catch (err) {
-        console.error("[Check User Has Employees Error]:", err);
+        console.error("[Check User Has Rooms Error]:", err);
         return false;
       }
     },
@@ -347,6 +346,64 @@ export async function getroomsCapacityCounts(user: User) {
     {
       revalidate: 60,
       tags: [`user-${user.id}`, "rooms-capacity-counts", "counts",  "rooms"],
+    },
+  )();
+}
+
+
+
+
+export async function exportRoomData(user: User) {
+  return unstable_cache(
+    async () => {
+      try {
+        const room = Room
+        const mess = schema.mess
+        const Rooms = await db
+          .select({
+              id: room.id,
+            
+       
+                name: room.name,
+                 type: room.type,
+                capacity: room.capacity,
+                deskripcion: room.deskripcion,
+                createdAt: room.createdAt,
+                status: room.status,
+             meesId: room.meesId, 
+                statusCapacity: room.statusCapacity,
+            
+                  MessName: mess.name,
+                 
+              
+            })
+            .from(Room)    
+              .leftJoin(mess, eq(mess.id, room.meesId))
+
+
+            .orderBy(asc(room.createdAt));
+        
+
+        return {
+          success: true,
+          data: Rooms,
+          count: Rooms.length
+        };
+
+      } catch (error) {
+        console.error('Export Room Error:', error);
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : 'Export failed',
+          data: [],
+          count: 0
+        };
+      }
+    },
+    [`export-Room-data-${user.id}`],
+    {
+      revalidate: 1, // Cache 1 detik saja untuk data export
+      tags: [`user-${user.id}`, "Room", "export"],
     },
   )();
 }

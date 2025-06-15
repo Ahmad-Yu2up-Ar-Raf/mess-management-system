@@ -64,7 +64,7 @@ interface GetTasksTableColumnsProps {
 
 
 interface Colum extends Employes {
-  Rooms: Rooms
+  room: string
 }
 
 export function getTasksTableColumns({
@@ -74,6 +74,7 @@ export function getTasksTableColumns({
  
   setRowAction,
 }: GetTasksTableColumnsProps): ColumnDef<Colum >[] {
+ 
   return [
     {
       id: "select",
@@ -151,13 +152,14 @@ export function getTasksTableColumns({
       enableHiding: true,
     },
      {
+
       id: "room",
-      accessorKey: "room.name",
+      accessorKey: "room",
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="Room" />
       ),
       cell: ({ row }) => {
-        const room = row.original.Rooms;
+        const room = row.original.room;
         
         if (!room) {
           return (
@@ -170,12 +172,13 @@ export function getTasksTableColumns({
         return (
        <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
             <DoorOpen />
-            <span className="capitalize">{room.name}</span>
+            <span className="capitalize">{room}</span>
           </Badge>
         );
       },
-      meta: {
-        label: "Room",
+           meta: {
+        label: "Rooms",
+     
         variant: "text",
         icon: DoorOpen,
       },

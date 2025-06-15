@@ -13,6 +13,20 @@ import {  getErrorMessage } from "@/lib/handle-error";
 // import { findAvailableBed } from "@/queries/data-table-queries";
 
 import type { CreateRoomsSchema, UpdateRoomsSchema } from "../validations/rooms-validations";
+import { exportRoomData } from "@/queries/data-rooms-queris";
+
+
+
+function revalidateEmployeeTags(userId: string) {
+
+    revalidateTag("rooms");
+    revalidateTag("counts");
+    revalidateTag("rooms-type-counts"); // FIX: Nama table yang benar
+    revalidateTag("rooms-capacity-counts");
+    revalidateTag(`rooms-status-counts`);
+    revalidateTag(`user-${userId}`); // FIX: Tambah user-specific tag
+}
+
 
 export async function createRoom(input: CreateRoomsSchema) {
   unstable_noStore();  try {
@@ -37,12 +51,8 @@ export async function createRoom(input: CreateRoomsSchema) {
       })
       .then(takeFirstOrThrow);
 
-    revalidateTag("rooms");
-    revalidateTag("counts");
-    revalidateTag("rooms-type-counts"); // FIX: Nama table yang benar
-    revalidateTag("rooms-capacity-counts");
-    revalidateTag(`rooms-status-counts`);
-    revalidateTag(`user-${user?.id}`); // FIX: Tambah user-specific tag
+
+        revalidateEmployeeTags(user?.id!);
     return {
       data: null,
       error: null,
@@ -174,13 +184,7 @@ export async function deleteRoom(input: { id: number }) {
 
   
     });
-
-      revalidateTag("rooms");
-    revalidateTag("counts");
-    revalidateTag("rooms-type-counts"); // FIX: Nama table yang benar
-    revalidateTag("rooms-capacity-counts");
-    revalidateTag(`rooms-status-counts`);
-    revalidateTag(`user-${user?.id}`); // FIX: Tambah user-specific tag
+  revalidateEmployeeTags(user?.id!);
     return {
       data: null,
       error: null,
@@ -206,12 +210,7 @@ export async function deleteRooms(input: { ids: number[] }) {
     });
 
     
-    revalidateTag("rooms");
-    revalidateTag("counts");
-    revalidateTag("rooms-type-counts"); // FIX: Nama table yang benar
-    revalidateTag("rooms-capacity-counts");
-    revalidateTag(`rooms-status-counts`);
-    revalidateTag(`user-${user?.id}`); // FIX: Tambah user-specific tag
+   revalidateEmployeeTags(user?.id!);
 
     return {
       data: null,
@@ -221,6 +220,64 @@ export async function deleteRooms(input: { ids: number[] }) {
     return {
       data: null,
       error: getErrorMessage(err),
+    };
+  }
+}
+
+
+
+
+export async function exportRoomsAction() {
+  unstable_noStore();
+  try {
+   
+
+          const user = await getUser();
+          if (!user) {
+            return {
+              success: false,
+              error: "User not authenticated"
+            };
+          }
+      
+          const result = await exportRoomData(user);
+          
+          if (!result.success) {
+            return {
+              success: false,
+              error: result.error
+            };
+          }
+      
+          // Format data untuk CSV/Excel
+          const formattedData = result.data.map(emp => ({
+            ID: emp.id,
+            Name: emp.name ,
+            'Capacity Room': emp.capacity || 'N/A',
+             Type: emp.type,
+             Deskskripcion: emp.deskripcion  || 'N/A',
+                   'Status Capacity': emp.statusCapacity ,
+            
+            Status: emp.status  ,
+            'Mess Name': emp.MessName  , // Ini akan terisi karena dari join
+            'Created At': emp.createdAt ? new Date(emp.createdAt).toLocaleDateString('id-ID') : 'N/A'
+          }));
+          
+
+  revalidateEmployeeTags(user?.id!);
+
+          return {
+            success: true,
+            data: formattedData,
+            count: result.count
+          };
+   
+
+  } catch (error) {
+    console.error('Export Action Error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Export failed'
     };
   }
 }

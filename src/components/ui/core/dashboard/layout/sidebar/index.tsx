@@ -29,20 +29,23 @@ import {
 } from "@/components/ui/fragments/sidebar"
 import { NavSecondary } from "./components/NavSecondary"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { useUser } from "@/hooks/useUser"
+import { User } from "@supabase/supabase-js"
 
 
 
+interface type  extends React.ComponentProps<typeof Sidebar> {
+ user : User
+}
 
-export function AppSidebar({  ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { user, profile, loading, email } = useUser();
+export function AppSidebar({  user,  ...props }: type) {
+
 
 
   const data = {
     user: {
       name: user?.user_metadata?.name,
-      email:` ${email}`,
-      avatar: profile?.avatar_url,
+      email:` ${user.email}`,
+      avatar: user?.user_metadata?.avatar_url,
     },
   
     navMain: [

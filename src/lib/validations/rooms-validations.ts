@@ -55,7 +55,7 @@ export const updateRoomsSchema = z.object({
   status: z.enum(rooms.status.enumValues).optional(),
   type: z.enum(mess.type.enumValues).optional(),
   deskripcion: z.string().optional(), 
-    mess: z.coerce.number(),
+    mess: z.coerce.number().optional(),
   capacity_status: z.enum(rooms.statusCapacity.enumValues).optional(),
  
 });

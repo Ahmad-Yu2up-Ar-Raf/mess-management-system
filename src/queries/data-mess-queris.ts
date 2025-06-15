@@ -36,7 +36,7 @@ export async function checkUserHasMess(user: User): Promise<boolean> {
         
         return (result[0]?.count ?? 0) > 0;
       } catch (err) {
-        console.error("[Check User Has Employees Error]:", err);
+        console.error("[Check User Has messs Error]:", err);
         return false;
       }
     },
@@ -323,6 +323,47 @@ export async function getMessCapacityCounts(user: User) {
     {
       revalidate: 60,
       tags: [`user-${user.id}`, "mess-capacity-counts", "counts",  "mess"],
+    },
+  )();
+}
+
+
+
+
+
+
+
+export async function exportmessData(user: User) {
+  return unstable_cache(
+    async () => {
+      try {
+        // Query semua data mess tanpa pagination
+        const messs = await db
+          .select()
+          .from(mess)
+          .where(eq(mess.userId, user.id))
+          .orderBy(asc(mess.createdAt));
+
+        return {
+          success: true,
+          data: messs,
+          count: messs.length
+        };
+
+      } catch (error) {
+        console.error('Export mess Error:', error);
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : 'Export failed',
+          data: [],
+          count: 0
+        };
+      }
+    },
+    [`export-mess-data-${user.id}`],
+    {
+      revalidate: 1, // Cache 1 detik saja untuk data export
+      tags: [`user-${user.id}`, "mess", "export"],
     },
   )();
 }

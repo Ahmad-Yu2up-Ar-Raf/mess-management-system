@@ -57,7 +57,7 @@ interface GetTasksTableColumnsProps {
 
 
 interface type extends Rooms {
-   Mess: Mess
+   mess: string
 }
 
 export function getTasksTableColumns({
@@ -128,14 +128,14 @@ export function getTasksTableColumns({
 
      {
       id: "mess",
-      accessorKey: "mess.name",
+      accessorKey: "mess",
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="Mess" />
       ),
       cell: ({ row }) => {
-        const room = row.original.Mess;
+        const mess = row.original.mess;
         
-        if (!room) {
+        if (!mess) {
           return (
             <div className="text-muted-foreground min-w-32">
               No mess
@@ -146,7 +146,7 @@ export function getTasksTableColumns({
         return (
        <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
             <Building2 />
-            <span className="capitalize">{room.name}</span>
+            <span className="capitalize">{mess}</span>
           </Badge>
         );
       },
@@ -312,8 +312,7 @@ export function getTasksTableColumns({
                           updateRoom({
                             id: row.original.id,
                             capacity_status: value as Rooms["statusCapacity"],
-                 
-                         
+                           
                           }),
                           {
                             loading: "Updating...",

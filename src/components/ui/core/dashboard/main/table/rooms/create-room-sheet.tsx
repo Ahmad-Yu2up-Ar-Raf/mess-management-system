@@ -45,12 +45,15 @@ interface type  extends React.ComponentPropsWithRef<typeof Sheet>{
 }
 
 export function CreateTaskSheet({ trigger = false, availableMess, ...props}: type) {
-  const [open, setOpen] = React.useState(false);
+
   const [isPending, startTransition] = React.useTransition();
 
 
 
-
+const [internalOpen, setInternalOpen] = React.useState(false);
+  const isOpen = props.open ? open : internalOpen;
+  const setIsOpen = props.onOpenChange || setInternalOpen;
+  
 
        const isDesktop = useMediaQuery("(min-width: 640px)");
 
@@ -90,7 +93,7 @@ export function CreateTaskSheet({ trigger = false, availableMess, ...props}: typ
       }
 
       form.reset();
-      props.onOpenChange?.(false);
+    setIsOpen(false)
       toast.success("Room created");
     });
   }
@@ -101,7 +104,7 @@ export function CreateTaskSheet({ trigger = false, availableMess, ...props}: typ
       
         if (isDesktop) {
   return (
-    <Sheet open={props.open} onOpenChange={props.onOpenChange}  modal={true} >
+    <Sheet  open={isOpen as boolean} onOpenChange={setIsOpen}  modal={true} >
       {!trigger && (
 
       <SheetTrigger asChild>
@@ -142,7 +145,7 @@ export function CreateTaskSheet({ trigger = false, availableMess, ...props}: typ
 
 
 return(
-     <Drawer  open={props.open} onOpenChange={props.onOpenChange}  modal={true} >
+     <Drawer   open={isOpen as boolean} onOpenChange={setIsOpen} modal={true} >
         {!trigger && ( 
 
    <DrawerTrigger asChild>
