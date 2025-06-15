@@ -48,6 +48,20 @@ export function TasksTableActionBar({ table }: TasksTableActionBarProps) {
     [isPending, currentAction],
   );
 
+React.useEffect(() => {
+  if (isPending) {
+    toast.loading(currentAction, {
+      id: `${currentAction}`
+    })
+  }else if(!isPending && currentAction) {
+     toast.success(`${currentAction} succes`, {
+      id: `${currentAction}`
+    })
+  }
+},[isPending, currentAction])
+
+
+
   const onTaskUpdate = React.useCallback(
     ({
       field,
@@ -69,7 +83,7 @@ export function TasksTableActionBar({ table }: TasksTableActionBarProps) {
           toast.error(error);
           return;
         }
-        toast.success("Rooms updated");
+      
       });
     },
     [rows],
@@ -89,9 +103,6 @@ export function TasksTableActionBar({ table }: TasksTableActionBarProps) {
      console.error('Error fetching rooms:', error);
           toast.error(` ${error}`);
           return;
-      }finally{
-
-        toast.success("Export Succes");
       }
     });
   }, [table]);
@@ -110,7 +121,7 @@ export function TasksTableActionBar({ table }: TasksTableActionBarProps) {
 
 
       table.toggleAllRowsSelected(false);
-      toast.success("Rooms deleted");
+     
     });
   }, [rows, table]);
 
