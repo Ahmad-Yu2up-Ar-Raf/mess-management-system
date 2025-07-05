@@ -15,7 +15,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
+
 } from "@/components/ui/fragments/sheet";
 import { TaskForm as RoomForm } from "./room-form";
 
@@ -30,7 +30,7 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-  DrawerTrigger,
+
 } from "@/components/ui/fragments/drawer";
 
 import { createRoomschema, CreateRoomsSchema } from "@/lib/validations/rooms-validations";
@@ -47,13 +47,31 @@ interface type  extends React.ComponentPropsWithRef<typeof Sheet>{
 export function CreateTaskSheet({ trigger = false, availableMess, ...props}: type) {
 
   const [isPending, startTransition] = React.useTransition();
-
-
-
-const [internalOpen, setInternalOpen] = React.useState(false);
-  const isOpen = props.open ? open : internalOpen;
-  const setIsOpen = props.onOpenChange || setInternalOpen;
+   const [isSubmitting, setIsSubmitting] = React.useState(false);
+   const [internalOpen, setInternalOpen] = React.useState(false);
+   const isOpen = props.open ? open : internalOpen;
+   const setIsOpen = props.onOpenChange || setInternalOpen;
+   
   
+
+React.useEffect(() => {
+    if (isPending && isSubmitting) {
+      toast.loading("Create room data...", {
+        id: "room-created"
+      });
+    } else if (!isPending && isSubmitting) {
+      
+      toast.success("Mess created successfully", {
+        id: "room-created"
+      });
+      
+      setIsSubmitting(false);
+  setIsOpen(false)
+    form.reset();
+    }
+  }, [isPending, isSubmitting, props]);
+
+
 
        const isDesktop = useMediaQuery("(min-width: 640px)");
 
@@ -66,14 +84,14 @@ const [internalOpen, setInternalOpen] = React.useState(false);
 
 
   const form  =   useForm<CreateRoomsSchema>({
-      resolver: zodResolver(createRoomschema),
+      
     mode: "onSubmit",
     defaultValues: {
       name: "",
       capacityEmployee: 6,
-
+  
     },
-     
+     resolver: zodResolver(createRoomschema),
   }) 
 
 
@@ -82,19 +100,30 @@ const [internalOpen, setInternalOpen] = React.useState(false);
   
 
 
+
+
+
+
   function onSubmit(input: CreateRoomsSchema) {
+        setIsSubmitting(true);
     startTransition(async () => {
+    try { 
+       const { error } = await createRoom(input);
 
-      const { error } = await createRoom(input);
-
-      if (error) {
-        toast.error(error);
-        return;
-      }
-
-      form.reset();
-    setIsOpen(false)
-      toast.success("Room created");
+    if (error) {
+              toast.error(error, { id: "room-created" });
+              setIsSubmitting(false);
+              return;
+            }
+    
+ 
+    
+   
+     }catch (error) {
+                   toast.error("Failed to create room", { id: "room-created" });
+                   setIsSubmitting(false);
+                 }
+     
     });
   }
 
@@ -105,15 +134,7 @@ const [internalOpen, setInternalOpen] = React.useState(false);
         if (isDesktop) {
   return (
     <Sheet  open={isOpen as boolean} onOpenChange={setIsOpen}  modal={true} >
-      {!trigger && (
-
-      <SheetTrigger asChild>
-        <Button variant="outline" className=" bg-background" size="sm">
-          <Plus />
-          Add New 
-        </Button>
-      </SheetTrigger>
-      )}
+  
       <SheetContent className="flex flex-col gap-6 overflow-y-scroll ">
         <SheetHeader className="text-left sm:px-7 space-y-1 z-50  bg-background  sticky top-0   p-4 border-b  ">
           <SheetTitle className=" text-lg">Add New <Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base capitalize">Room</Button> </SheetTitle>
@@ -146,15 +167,7 @@ const [internalOpen, setInternalOpen] = React.useState(false);
 
 return(
      <Drawer   open={isOpen as boolean} onOpenChange={setIsOpen} modal={true} >
-        {!trigger && ( 
-
-   <DrawerTrigger asChild>
-        <Button variant="outline" className=" bg-background" size="sm">
-          <Plus  className=""/>
-         <span className=" sr-only">Add New </span> 
-        </Button>
-      </DrawerTrigger>
-        )}
+     
       <DrawerContent className="flex flex-col  ">
         <DrawerHeader className="text-left sm:px-7 space-y-1 bg-background z-50     p-4 border-b  ">
         <DrawerTitle className=" text-xl">Add New <Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base">Mess</Button> </DrawerTitle>

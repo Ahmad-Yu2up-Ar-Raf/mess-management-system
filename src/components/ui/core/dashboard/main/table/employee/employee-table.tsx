@@ -13,13 +13,14 @@ import { DataTableFilterMenu } from "@/components/ui/fragments/data-table/data-t
 import { DataTableSortList } from "@/components/ui/fragments/data-table/data-table-sort-list";
 import { DataTableToolbar } from "@/components/ui/fragments/data-table/data-table-toolbar";
 import type {
-
-   getEmployeeStatusCounts,
+ 
+ getEmployeeStatusCounts,
   getEmployesGenderCounts,
   getEmployesRoleCounts,
   getEmploye,
 
-} from "@/queries/data-employee-queries";
+RoomsAvailable
+  } from "@/queries/employee/data-table-employee-queries";
 import { DeleteTasksDialog } from "./delete-employee-dialog";
 import { useFeatureFlags } from "../feature-flags-provider";
 import { TasksTableActionBar } from "./employee-table-action-bar";
@@ -34,22 +35,24 @@ interface TasksTableProps {
       Awaited<ReturnType<typeof  getEmployeeStatusCounts>>,
       Awaited<ReturnType<typeof getEmployesRoleCounts>>,
       Awaited<ReturnType<typeof getEmployesGenderCounts>>,
+      Awaited<ReturnType<typeof RoomsAvailable>>,
 
 
   
     ]
   >;
-  availableRooms: Rooms[]
+
 }
 
-export function TasksTable({ promises, availableRooms, }: TasksTableProps) {
+export function TasksTable({ promises, }: TasksTableProps) {
   const { enableAdvancedFilter, filterFlag } = useFeatureFlags();
 
   const [
     { data, pageCount },
     statusCounts,
     roleCounts ,
-    genderCounts
+    genderCounts,
+    RoomsAvailable
   ] = React.use(promises);
 
   const [rowAction, setRowAction] =
@@ -81,7 +84,7 @@ export function TasksTable({ promises, availableRooms, }: TasksTableProps) {
   });
 
 
-  console.log(table)
+
 
 
   return (
@@ -120,7 +123,7 @@ export function TasksTable({ promises, availableRooms, }: TasksTableProps) {
          
       </DataTable>
       <UpdateTaskSheet
-      availableRooms={availableRooms}
+      availableRooms={RoomsAvailable}
    
         open={rowAction?.variant === "update"}
         onOpenChange={() => setRowAction(null)}

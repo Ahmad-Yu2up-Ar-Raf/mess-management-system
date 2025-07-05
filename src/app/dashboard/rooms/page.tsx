@@ -8,11 +8,10 @@ import { getValidFilters } from "@/lib/data-table";
 import { getUser } from "@/queries/user";
 
 
-import { getRooms, getroomsCapacityCounts, getroomsTypeCounts ,getRoomsStatusCounts, checkUserHasrooms} from "@/queries/data-rooms-queris";
+import { getRooms, messAvailable, getroomsCapacityCounts, getroomsTypeCounts ,getRoomsStatusCounts, checkUserHasrooms} from "@/queries/rooms/data-table-rooms-queris";
 import { searchParamsCacheRooms } from "@/lib/validations/rooms-validations";
 
-import { Mess } from "@/db/schema";
-import { messAvailable } from "@/queries/data-mess-queris";
+
 
 
 interface PageProps {
@@ -29,36 +28,43 @@ export default async function Page(props: PageProps) {
 
   const promises = Promise.all([
     getRooms({
+      input: {
       ...search,
       filters: validFilters,
-      
-    }, user!),
-  getRoomsStatusCounts(user!),
-   getroomsTypeCounts(user!),
-   getroomsCapacityCounts(user!),
-
+      },
+  user: user!
+    }),
+  getRoomsStatusCounts({ user : user!}),
+   getroomsTypeCounts({ user: user!}),
+   getroomsCapacityCounts({ user : user!}),
+messAvailable(user!)
   ]);
 
 
 
-  const userHasData = await checkUserHasrooms(user!);
+  const userHasData = await checkUserHasrooms({ user: user!});
 
-  const availableMess: Mess[] = await messAvailable(user!);
+ const availableMess = Promise.all([
+
+messAvailable(user!)
+  ]);
 
 
   return (
     <>
         <header className="flex items-center justify-between ">
-            <h2 className="text-2xl font-bold tracking-tight">Room Management</h2>
+            <h2 className="text-3xl  font-bold tracking-tight">Rooms Management</h2>
           </header>
           <main>
         <FeatureFlagsProvider 
+        key="rooms"
         data={userHasData}
        availableMess={availableMess}
         >
         
 
         <React.Suspense
+         key={JSON.stringify(searchParams)}
           fallback={
             <DataTableSkeleton
               columnCount={7}
@@ -76,7 +82,7 @@ export default async function Page(props: PageProps) {
             />
           }
         >
-          <TasksTable availableMess={availableMess} promises={promises} />
+          <TasksTable promises={promises} />
         </React.Suspense>
      </FeatureFlagsProvider>
      

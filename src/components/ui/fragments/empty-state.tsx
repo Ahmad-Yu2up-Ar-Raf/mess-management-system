@@ -24,7 +24,7 @@ export function EmptyState({
   return (
     <div className={cn(
       "bg-background   h-full border-border hover:border-border/80 text-center",
-      "border-2 border-dashed rounded-xl min-h-[70dvh] content-center p-14 w-full  m-auto",
+      "border-2 border-dashed rounded-xl min-h-[77dvh] content-center p-14 w-full  m-auto",
       "group hover:bg-muted/50 transition duration-500 hover:duration-200",
       className
     )}>

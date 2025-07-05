@@ -26,7 +26,7 @@ import { Textarea } from "@/components/ui/fragments/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/fragments/popover";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/fragments/button";
-import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
+import { Building2, Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/fragments/command";
 import { Skeleton } from "@/components/ui/fragments/skeleton";
 
@@ -112,7 +112,7 @@ export function TaskForm<T extends FieldValues>({
                       
                     />
                   </FormControl>
-                  <FormDescription >Capacity Room of the mess.</FormDescription>
+                  <FormDescription >Capacity Employee of the rooms.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -156,9 +156,9 @@ export function TaskForm<T extends FieldValues>({
                                  {field.value ? (
                                    availableMess.find(
                                      (mess) => mess.id === field.value
-                                   )?.name || "Room not found"
+                                   )?.name || "Mess not found"
                                  ) : (
-                                   "Select room"
+                                   "Select mess"
                                  )}
                          
                                </Button>
@@ -166,20 +166,27 @@ export function TaskForm<T extends FieldValues>({
                            </PopoverTrigger>
                            <PopoverContent className="w-full p-0">
                              <Command>
-                               <CommandInput placeholder="Search room..." />
+                               <CommandInput placeholder="Search mess..." />
                                <CommandList>
                                  <CommandEmpty>
-                                No room found
+                                No mess found
                                  </CommandEmpty>
-                                 <CommandGroup>
-                                   {availableMess.map((room) => (
+                                   {availableMess.map((room, i) => (
+                                  <React.Fragment key={i}>
+                            
+                                                        <CommandGroup >
                                      <CommandItem
-                                       value={room.name || `Room ${room.id}`}
+                                       value={room.name || `Mess ${room.id}`}
                                        key={room.id}
                                        onSelect={() => {
                                          form.setValue("mess" as FieldPath<T>,  room.id as any);
                                        }}
+                                        className=" flex justify-between items-center"
                                      >
+                                          <div className=" flex  gap-3 items-center">
+   <Building2 className=" size-4 text-accent-foreground" />
+                                  {room.name || `Mess ${room.id}`}
+                                </div>
                                        <Check
                                          className={cn(
                                            "mr-2 h-4 w-4",
@@ -188,18 +195,19 @@ export function TaskForm<T extends FieldValues>({
                                              : "opacity-0"
                                          )}
                                        />
-                                       {room.name || `Room ${room.id}`}
+                                     
                                      </CommandItem>
-                                   ))}
                                  </CommandGroup>
+                                 </React.Fragment>
+                                   ))}
                                </CommandList>
                              </Command>
                            </PopoverContent>
                          </Popover>
                          <FormDescription >
                            {availableMess.length > 0 
-                               ? "Select an available room for the employee." 
-                               : "No rooms available at the moment."}
+                               ? "In which mess is this room located?" 
+                               : "No mess available at the moment."}
                          </FormDescription>
                          <FormMessage />
                        </FormItem>
@@ -315,40 +323,7 @@ export function TaskForm<T extends FieldValues>({
                   </FormItem>
                 )}
               />
-              <FormField
-                disabled={isPending}
-                control={form.control}
-                  defaultValue={currentEmployee?.statusCapacity as any}
-                name={"capacity_status" as FieldPath<T>}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className={cn(isPending && "text-muted-foreground")}>Status Capacity</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger disabled={isPending} className="capitalize">
-                          <SelectValue placeholder="Select a mess type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectGroup>
-                          {rooms.statusCapacity.enumValues.map((item) => (
-                            <SelectItem
-                              key={item}
-                              value={item}
-                              className="capitalize"
-                            >
-                              {item}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                    <FormDescription className=" sr-only">The default value will be available</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
+    
       
             </section>
           </section>

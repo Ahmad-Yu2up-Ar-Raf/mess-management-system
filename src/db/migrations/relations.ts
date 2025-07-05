@@ -1,5 +1,19 @@
 import { relations } from "drizzle-orm/relations";
-import { rooms, employes, profiles, inventoryRoom, mess } from "./schema";
+import { profiles, mess, rooms, employes } from "./schema";
+
+export const messRelations = relations(mess, ({one, many}) => ({
+	profile: one(profiles, {
+		fields: [mess.userId],
+		references: [profiles.id]
+	}),
+	rooms: many(rooms),
+}));
+
+export const profilesRelations = relations(profiles, ({many}) => ({
+	messes: many(mess),
+	employes: many(employes),
+	rooms: many(rooms),
+}));
 
 export const employesRelations = relations(employes, ({one}) => ({
 	room: one(rooms, {
@@ -14,7 +28,6 @@ export const employesRelations = relations(employes, ({one}) => ({
 
 export const roomsRelations = relations(rooms, ({one, many}) => ({
 	employes: many(employes),
-	inventoryRooms: many(inventoryRoom),
 	mess: one(mess, {
 		fields: [rooms.meesId],
 		references: [mess.id]
@@ -23,30 +36,4 @@ export const roomsRelations = relations(rooms, ({one, many}) => ({
 		fields: [rooms.userId],
 		references: [profiles.id]
 	}),
-}));
-
-export const profilesRelations = relations(profiles, ({many}) => ({
-	employes: many(employes),
-	inventoryRooms: many(inventoryRoom),
-	messes: many(mess),
-	rooms: many(rooms),
-}));
-
-export const inventoryRoomRelations = relations(inventoryRoom, ({one}) => ({
-	room: one(rooms, {
-		fields: [inventoryRoom.roomId],
-		references: [rooms.id]
-	}),
-	profile: one(profiles, {
-		fields: [inventoryRoom.userId],
-		references: [profiles.id]
-	}),
-}));
-
-export const messRelations = relations(mess, ({one, many}) => ({
-	profile: one(profiles, {
-		fields: [mess.userId],
-		references: [profiles.id]
-	}),
-	rooms: many(rooms),
 }));

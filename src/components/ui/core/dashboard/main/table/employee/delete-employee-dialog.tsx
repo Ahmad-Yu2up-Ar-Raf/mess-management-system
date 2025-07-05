@@ -46,21 +46,38 @@ export function DeleteTasksDialog({
 }: DeleteTasksDialogProps) {
   const [isDeletePending, startDeleteTransition] = React.useTransition();
   const isDesktop = useMediaQuery("(min-width: 640px)");
+  
+
+
 
   function onDelete() {
+       toast.loading("Deleting employee data...", {
+        id: "employee-deleted-dialog"
+      });
     startDeleteTransition(async () => {
+         try {
       const { error } = await deleteEmployes({
         ids: tasks.map((task) => task.id),
       });
 
-      if (error) {
-        toast.error(error);
-        return;
-      }
-
+       if (error) {
+              toast.error(error, { id: "employee-deleted-dialog" });
+              ;
+              return;
+            }
+     toast.success("Employee deleted successfully", {
+        id: "employee-deleted-dialog"
+      });
+      
+      ;
       props.onOpenChange?.(false);
-      toast.success("Tasks deleted");
-      onSuccess?.();
+         onSuccess?.();
+          } catch (error) {
+                  toast.error("Failed to delete employee", { id: "employee-deleted-dialog" });
+                  ;
+                }
+
+   
     });
   }
 

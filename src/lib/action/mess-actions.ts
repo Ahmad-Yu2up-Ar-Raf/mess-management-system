@@ -13,8 +13,8 @@ import { getErrorMessage } from "@/lib/handle-error";
 // import { findAvailableBed } from "@/queries/data-table-queries";
 
 import type {  CreateMessSchema,  UpdateMessSchema } from "../validations/mess-validations";
-import { exportmessData } from "@/queries/data-mess-queris";
-
+import { exportData } from "@/queries/mess/export-mess-queris";
+import { querisType } from "@/types";
 
 
 function revalidateEmployeeTags(userId: string) {
@@ -43,7 +43,7 @@ export async function createMess(input: CreateMessSchema) {
         type: input.type,
          deskripcion: input.deskripcion,
         status: input.status,
-        statusCapacity: input.capacity_status,
+        
       }) 
       .returning({
         id: mess.id,
@@ -80,7 +80,7 @@ export async function updateMess(input: UpdateMessSchema & { id: number }) {
         capacityRoom: input.capacityRoom,
          deskripcion: input.deskripcion,
         status: input.status,
-        statusCapacity: input.capacity_status
+   
       })
       .where(eq(mess.id, input.id))
       .returning({
@@ -90,18 +90,7 @@ export async function updateMess(input: UpdateMessSchema & { id: number }) {
       })
       .then(takeFirstOrThrow);
 
-revalidateTag("mess");
-    revalidateTag("counts");
-          revalidateTag(`user-${user?.id}`); // FIX
-    if (data.type === input.type) {
- revalidateTag("mess-type-counts");
-    }
-    if (data.statusCapacity === input.capacity_status) {
-        revalidateTag("mess-capacity-counts");
-    }
-    if (data.status === input.status) {
-      revalidateTag(`mess-status-counts`);
-    }
+    revalidateEmployeeTags(user?.id!);
 
     return {
       data: null,
@@ -142,19 +131,7 @@ export async function updateMesss(input: {
         statusCapacity: mess.statusCapacity,
       })
       .then(takeFirstOrThrow);
-revalidateTag("mess");
-    revalidateTag("counts");
-          revalidateTag(`user-${user?.id}`); // FIX
-    if (data.type === input.type) {
- revalidateTag("mess-type-counts");
-    }
-    if (data.statusCapacity === input.statusCapacity) {
-        revalidateTag("mess-capacity-counts");
-    }
-    if (data.status === input.status) {
-      revalidateTag(`mess-status-counts`);
-    }
-
+    revalidateEmployeeTags(user?.id!);
 
 
     return {
@@ -224,52 +201,55 @@ export async function deleteMesss(input: { ids: number[] }) {
 
 
 
-export async function exportMessAction() {
+
+
+
+export async function exportDataAction({ messId }: querisType) {
   unstable_noStore();
   try {
-   
+    const user = await getUser();
+    if (!user) {
+      return {
+        success: false,
+        error: "User not authenticated"
+      };
+    }
 
-          const user = await getUser();
-          if (!user) {
-            return {
-              success: false,
-              error: "User not authenticated"
-            };
-          }
-      
-          const result = await exportmessData(user);
-          
-          if (!result.success) {
-            return {
-              success: false,
-              error: result.error
-            };
-          }
-      
-          // Format data untuk CSV/Excel
-          const formattedData = result.data.map(emp => ({
-            ID: emp.id,
-            Name: emp.name ,
-            Location: emp.location || 'N/A',
-            'Capacity Room': emp.capacityRoom ,
-            Type: emp.type ,
+    const result = messId ?  await exportData({ user: user, messId : messId}) : await exportData({ user: user})  ;
+    
+    if (!result.success) {
+      return {
+        success: false,
+        error: result.error
+      };
+    }
 
-            Deskskripcion: emp.deskripcion,
-            'Status Capacity': emp.statusCapacity ,
-            Status: emp.status ,
-            
-            'Created At': emp.createdAt && new Date(emp.createdAt).toLocaleDateString('id-ID') 
-          }));
-          
+    // Format data untuk CSV/Excel dengan struktur yang diinginkan client
+    const formattedData = result.data.map((messData: any) => ({
+      // "Mess ID": messData.id,
+      "Nama Mess": messData.name,
+      "Lokasi": messData.location,
+      "Kapasitas Mess": messData.capacity,
+      "Tipe Mess": messData.type,
+        Deskskripcion: messData.deskripcion || 'N/A',
+      "Status Mess": messData.status,
+      "Jumlah Ruangan": messData.rooms.length,
+      "Daftar Ruangan": messData.roomsList,
+      "Total Penghuni": messData.totalEmployees,
+      "Nama-nama Penghuni": messData.employeesNames,
+      // Detail per ruangan (jika diperlukan)
+      // "Detail Ruangan": messData.rooms.map((room: any) => 
+      //   `${room.name} (${room.employees.length} orang: ${room.employees.map((emp: any) => emp.name).join(", ") || "Kosong"})`
+      // ).join(" | "),
+    }));
 
-  revalidateEmployeeTags(user?.id!);
+    revalidateEmployeeTags(user?.id!);
 
-          return {
-            success: true,
-            data: formattedData,
-            count: result.count
-          };
-   
+    return {
+      success: true,
+      data: formattedData,
+      count: result.count
+    };
 
   } catch (error) {
     console.error('Export Action Error:', error);

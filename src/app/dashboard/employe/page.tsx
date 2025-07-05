@@ -15,10 +15,10 @@ import {
   getEmployesRoleCounts,
   getEmploye,
   checkUserHasEmployees,
+RoomsAvailable
+  } from "@/queries/employee/data-table-employee-queries";
 
-  } from "@/queries/data-employee-queries";
-import { RoomsAvailable } from "@/queries/data-rooms-queris";
-import { Rooms } from "@/db/schema";
+
 
 
 interface PageProps {
@@ -35,35 +35,44 @@ export default async function Page(props: PageProps) {
  
   const promises = Promise.all([
     getEmploye({
-      ...search,
-      filters: validFilters,
-      
-    }, user!),
-   getEmployeeStatusCounts(user!),
-   getEmployesRoleCounts(user!),
-  getEmployesGenderCounts(user!),
+      input: {
 
+        ...search,
+        filters: validFilters,
+      },
+      user : user!
+      
+    }),
+   getEmployeeStatusCounts({ user: user! }),
+   getEmployesRoleCounts({ user: user! }),
+  getEmployesGenderCounts({ user: user! }),
+RoomsAvailable(user!)
   ]);
 
   // Extract data untuk empty state check
 
 
-  const userHasData = await checkUserHasEmployees(user!);
-  const availableRooms: Rooms[] = await RoomsAvailable(user!);
-  
+
+   const userHasData = await checkUserHasEmployees({ user: user! });
+  const availableRooms = Promise.all([
+
+RoomsAvailable(user!)
+  ]);
+
 
 
   return (
     <>
    <header className="flex items-center justify-between ">
-            <h2 className="text-2xl font-bold tracking-tight">Employee Management</h2>
+            <h2 className="text-3xl  font-bold tracking-tight font-sans">Employee Management</h2>
           </header>
           <main>
 
-         <FeatureFlagsProvider availableRooms={availableRooms} data={userHasData}  >
+         <FeatureFlagsProvider key="employe" availableRooms={availableRooms} data={userHasData}  >
         
 
         <React.Suspense
+        key={JSON.stringify(searchParams)}
           fallback={
             <DataTableSkeleton
               columnCount={7}
@@ -81,7 +90,7 @@ export default async function Page(props: PageProps) {
             />
           }
         >
-          <TasksTable availableRooms={availableRooms} promises={promises} />
+          <TasksTable  promises={promises} />
         </React.Suspense>
      </FeatureFlagsProvider>
           </main>

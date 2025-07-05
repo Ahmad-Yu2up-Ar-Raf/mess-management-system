@@ -9,9 +9,11 @@ import {
   BriefcaseBusiness,
   Settings2,
   LucideIcon,
+  DoorOpen,
+  LayoutDashboardIcon,
   
 } from "lucide-react"
-import { Input } from "@/components/ui/fragments/input"
+
 import {
   CommandDialog,
   CommandEmpty,
@@ -23,23 +25,18 @@ import {
 
 } from "@/components/ui/fragments/command"
 import Link from "next/link"
-import { useIsMobile } from "@/hooks/use-mobile"
-import { Button } from "@/components/ui/fragments/button"
+interface type {
+  open: boolean
+   setOpen: (open: boolean) => void
+}
+export function CommandDialogDemo({ 
+  open = false,
+  setOpen
+}: type) {
+  
 
-export function CommandDialogDemo() {
-  const [open, setOpen] = React.useState(false)
 
-  React.useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
-        setOpen((open) => !open)
-      }
-    }
-
-    document.addEventListener("keydown", down)
-    return () => document.removeEventListener("keydown", down)
-  }, [])
+ 
 
 
 
@@ -62,6 +59,11 @@ const searchData : type[] = [
   title: "page",
   items: [
     {
+      title: "Dashboard",
+      url: "/dashboard/",
+      icon: LayoutDashboardIcon,
+    },
+    {
       title: "Mess",
       url: "/dashboard/mess",
       icon: Building2,
@@ -74,38 +76,38 @@ const searchData : type[] = [
     },
   
     {
-      title: "Settings",
-      url: "#",
-      icon: Settings2,
+      title: "Room",
+      url: "/dashboard/rooms",
+      icon: DoorOpen,
      
     },
   ],
 
 },
-{
-  title: "employee",
-  items: [
-    {
-      title: "Ahmad Yusuf",
-      url: "#",
-      icon: Building2,
-    },
-    {
-      title: "Udin",
-      url: "#",
-      icon: BriefcaseBusiness,
+// {
+//   title: "employee",
+//   items: [
+//     {
+//       title: "Ahmad Yusuf",
+//       url: "#",
+//       icon: Building2,
+//     },
+//     {
+//       title: "Udin",
+//       url: "#",
+//       icon: BriefcaseBusiness,
      
-    },
+//     },
   
-    {
-      title: "Asep",
-      url: "#",
-      icon: Settings2,
+//     {
+//       title: "Asep",
+//       url: "#",
+//       icon: Settings2,
      
-    },
-  ],
+//     },
+//   ],
 
-}
+// }
 ]
 
 
@@ -124,10 +126,7 @@ const searchData : type[] = [
     <>
   
    
-           <Button className=" cursor-pointer "  variant={"ghost"} size={"icon"} onClick={() => setOpen(true)}  >
-<Search className=" " />
-           </Button>
-           
+       
      
             
         
@@ -150,7 +149,7 @@ const searchData : type[] = [
 
             
 
-              <CommandItem className="" onClick={() => setOpen(false)} key={index} asChild>
+              <CommandItem   className=""  onClick={() => setOpen(false)} key={index} asChild>
                 <Link href={item.url ?  item.url : '#'}>
            <item.icon className=" text-accent-foreground size-1"/>
               <span>{item.title}</span>

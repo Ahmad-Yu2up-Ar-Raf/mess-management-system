@@ -17,7 +17,7 @@ import {
 } from "lucide-react"
 
 import { NavMain } from "@/components/ui/core/dashboard/layout/sidebar/components/nav-main"
-import { NavProjects } from "@/components/ui/core/dashboard/layout/sidebar/components/nav-projects"
+
 import { NavUser } from "@/components/ui/core/dashboard/layout/sidebar/components/nav-user"
 import { Logo } from "@/components/ui/core/dashboard/layout/sidebar/components/account"
 import {
@@ -83,30 +83,9 @@ export function AppSidebar({  user,  ...props }: type) {
         //   // },
         // ],
       },
-
-      {
-        title: "Employee",
-        url: "/dashboard/employe",
-        icon: BriefcaseBusiness,
-        // items: [
-        //   {
-        //     title: "Placement",
-        //     url: "/dashboard/employe/placement",
-        //   },
-        //   {
-        //     title: "Explorer",
-        //     url: "#",
-        //   },
-        //   {
-        //     title: "Quantum",
-        //     url: "#",
-        //   },
-        // ],
-      },
-    
-      {  
-        title: "Room",
-        url: "/dashboard/room",
+     {  
+        title: "Rooms",
+        url: "/dashboard/rooms",
         icon: DoorOpen,
         // items: [
         //   {
@@ -127,6 +106,27 @@ export function AppSidebar({  user,  ...props }: type) {
         //   },
         // ],
       },
+      {
+        title: "Employe",
+        url: "/dashboard/employe",
+        icon: BriefcaseBusiness,
+        // items: [
+        //   {
+        //     title: "Placement",
+        //     url: "/dashboard/employe/placement",
+        //   },
+        //   {
+        //     title: "Explorer",
+        //     url: "#",
+        //   },
+        //   {
+        //     title: "Quantum",
+        //     url: "#",
+        //   },
+        // ],
+      },
+    
+ 
     ],
     projects: [
       {
@@ -164,7 +164,7 @@ export function AppSidebar({  user,  ...props }: type) {
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
+   
         <NavSecondary isMobile={isMob} items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>

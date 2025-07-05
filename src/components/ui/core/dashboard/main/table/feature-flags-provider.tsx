@@ -15,10 +15,14 @@ import { CreateTaskSheet as CreateMessSheet } from "./mess/create-mess-sheet";
 import { CreateTaskSheet as CreateRoom } from "./rooms/create-room-sheet";
 import { usePathname } from "next/navigation";
 import { EmptyState } from "@/components/ui/fragments/empty-state";
-import { BriefcaseBusiness, Building, DoorOpen } from "lucide-react";
+import { BriefcaseBusiness, Building, DoorOpen, Plus } from "lucide-react";
 
-import { Mess, Rooms } from "@/db/schema";
-import { number } from "zod";
+
+import { Button } from "@/components/ui/fragments/button";
+import { useIsMobile } from "@/hooks/use-mobile";
+
+import { messAvailable } from "@/queries/rooms/data-table-rooms-queris";
+import { RoomsAvailable } from "@/queries/employee/data-table-employee-queries";
 
 type FilterFlag = FlagConfig["featureFlags"][number]["value"];
 
@@ -45,12 +49,30 @@ interface FeatureFlagsProviderProps {
   children: React.ReactNode;
    
 data?: boolean;
-   availableRooms?: Rooms[]
+TableName?: "rooms" | "mess" |  "employe"
+   availableRooms?:  Promise<
+       [
 
-   availableMess?:  Mess[]
+         Awaited<ReturnType<typeof RoomsAvailable>>,
+   
+   
+     
+       ]
+     >;
+   
+
+   availableMess?: Promise<
+       [
+
+         Awaited<ReturnType<typeof messAvailable>>,
+   
+   
+     
+       ]
+     >;
 }
 
-export function FeatureFlagsProvider({ children, availableRooms, data, availableMess}: FeatureFlagsProviderProps) {
+export function FeatureFlagsProvider({ children, TableName ,  availableRooms, data, availableMess}: FeatureFlagsProviderProps) {
   const [filterFlag, setFilterFlag] = useQueryState<FilterFlag | null>(
     "filterFlag",
     {
@@ -68,6 +90,11 @@ export function FeatureFlagsProvider({ children, availableRooms, data, available
       eq: (a, b) => (!a && !b) || a === b,
     },
   );
+
+  const availablerooms = availableRooms ? React.use(availableRooms)[0] : null;
+  const availablemess = availableMess ? React.use(availableMess)[0] : null;
+
+
 
   const onFilterFlagChange = React.useCallback(
     (value: FilterFlag) => {
@@ -91,16 +118,47 @@ export function FeatureFlagsProvider({ children, availableRooms, data, available
  const paths = usePathname()
        
     const pathNames = paths.split('/').filter( path => path )
-    const pathCurent = pathNames[pathNames.length - 1]
+    const pathCurent = TableName  ? TableName : pathNames[pathNames.length - 1]
   const [open, setOpen] = React.useState(false)
 
-
+const isMobile = useIsMobile()
  const isEmploye = pathCurent == "employe" 
  const isMess = pathCurent == "mess" 
 
+// console.log(TableName)
 
-
-
+ const renderSheetComponents = () => {
+    if (isEmploye  ) {
+      return (
+        <CreateEmployeeSheet 
+          availableRooms={availablerooms!} 
+          trigger={true} 
+          open={open} 
+          onOpenChange={setOpen}
+        />
+      );
+    }
+    
+    if (isMess) {
+      return (
+        <CreateMessSheet 
+          trigger={true} 
+          open={open} 
+          onOpenChange={setOpen}
+        />
+      );
+    }
+    
+    return (
+      <CreateRoom 
+      
+        availableMess={availablemess!} 
+        trigger={true} 
+        open={open} 
+        onOpenChange={setOpen}
+      />
+    );
+  };
 
 
 
@@ -110,7 +168,7 @@ if (!data) {
 <>
 <EmptyState
   icons={[Building, DoorOpen, BriefcaseBusiness]}
-   title={`No ${pathCurent} data yet`}
+   title={`   No ${pathCurent} data yet`}
           description={`Start by adding your first ${pathCurent}`}
             action={{
               label: `Add ${pathCurent}`,
@@ -118,14 +176,7 @@ if (!data) {
             }}
        
 />
-     {isEmploye ? (
-
-      <CreateEmployeeSheet availableRooms={availableRooms!} trigger={true} open={open} onOpenChange={setOpen}/>
-    ): isMess ? (
-      <CreateMessSheet trigger={true} open={open} onOpenChange={setOpen}/>
-    ) : ( 
-<CreateRoom availableMess={availableMess!} trigger={true} open={open} onOpenChange={setOpen}/>
-    )}
+    {renderSheetComponents()}
 </>
   )
 }
@@ -170,18 +221,18 @@ if (!data) {
             </Tooltip>
           ))}
         </ToggleGroup>
-        {isEmploye ? (
+           <Button onClick={() => setOpen(true)}  className=" bg-primary"  >
+          <Plus />
+          {!isMobile && 
 
-          <CreateEmployeeSheet  availableRooms={availableRooms!}/>
-        ): isMess ? (
-          <CreateMessSheet/>
-        ) : ( 
-  <CreateRoom availableMess={availableMess!} />
-        )}
+          "Add New" 
+          }
+        </Button>
+        
       </div>
       {children}
     </FeatureFlagsContext.Provider>
-          
+               {renderSheetComponents()}
     </>
   );
 }

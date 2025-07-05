@@ -83,16 +83,17 @@ export function ThemeSelector({ children }  :  type) {
       <Select value={activeTheme} onValueChange={setActiveTheme} >
         
         <SelectTrigger
-          
+          icon={false} 
+          defaultClass={false}
           id='theme-selector'
-          className='justify-star  bg-none border-none *:data-[slot=select-value]:w-32'
+          className='justify-star  bg-none border-none  w-full'
         >
 
           {children}
     
         </SelectTrigger> 
         <SelectContent
-          className="w-[--radix-dropdown-menu-trigger-width]  min-w-56 rounded-lg"
+          className="w-[--radix-select-trigger-width]  min-w-56 rounded-lg"
             side={isMobile ? "bottom" : "right"}
             align="end"
             sideOffset={4}

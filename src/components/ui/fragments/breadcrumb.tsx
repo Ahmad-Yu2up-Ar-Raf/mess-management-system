@@ -1,9 +1,9 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { ChevronRight, MoreHorizontal } from "lucide-react"
-import Link from "next/link"
-import { cn } from "@/lib/utils"
 
+import { cn } from "@/lib/utils"
+import Link from "next/link"
 function Breadcrumb({ ...props }: React.ComponentProps<"nav">) {
   return <nav aria-label="breadcrumb" data-slot="breadcrumb" {...props} />
 }
@@ -13,7 +13,7 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
     <ol
       data-slot="breadcrumb-list"
       className={cn(
-        "text-neutral-500 flex flex-wrap items-center gap-1.5 text-sm break-words sm:gap-2.5 dark:text-neutral-400",
+        "text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm break-words sm:gap-2.5",
         className
       )}
       {...props}
@@ -31,25 +31,24 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   )
 }
 
-
-interface type {
-  text? :string,
-  href? : string
-  className? :string
-}
-
 function BreadcrumbLink({
-  text,
-  href,
+ 
   className,
+    text,
+  href,
+
   ...props
-}: type 
-) {
-  const hrefs = href ?  href : "#"
+}: React.ComponentProps<"a"> & {
+
+   text? :string,
+  href? : string
+  
+}) {
+
 
   return (
-    <Link 
-    href={hrefs}
+   <Link 
+    href={href || '#'}
       data-slot="breadcrumb-link"
       className={cn("transition-colors text-muted-foreground dark:hover:text-accent-foreground", className)}
       {...props}
@@ -64,7 +63,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
       role="link"
       aria-disabled="true"
       aria-current="page"
-      className={cn(" font-normal text-accent-foreground ", className)}
+      className={cn("text-foreground font-normal", className)}
       {...props}
     />
   )

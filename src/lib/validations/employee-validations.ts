@@ -40,10 +40,10 @@ export const searchParamsCacheEmployee = createSearchParamsCache({
 
 export const createEmployeSchema = z.object({
  
-  name: z.string().min(1),
+  name: z.string().min(1, ('required to fill in the name')),
   birth: z.coerce.date().optional(),
   phone: z.string().optional(),
-  nik: z.coerce.number().min(1000000000000000).max(9999999999999999), 
+  nik: z.coerce.number().optional(), 
   status: z.enum(employes.status.enumValues).optional(),
   address: z.string().optional(),  email: z.string().optional(),
   role: z.enum(employes.role.enumValues).optional(),
@@ -56,10 +56,10 @@ export const createEmployeSchema = z.object({
 
 
 export const updateEmployeSchema = z.object({
-   name: z.string(),
+   name: z.string().optional(),
   birth: z.coerce.date().optional(),
   phone: z.string().optional(),
-  nik: z.coerce.number().min(1000000000000000).max(9999999999999999) ,
+  nik: z.coerce.number().optional() ,
   status: z.enum(employes.status.enumValues).optional(),
   address: z.string().optional(),  
   email: z.string().optional(),

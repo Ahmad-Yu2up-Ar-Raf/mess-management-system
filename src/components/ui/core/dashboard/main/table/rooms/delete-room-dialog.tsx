@@ -1,6 +1,6 @@
 "use client";
 
-import type { Mess, Rooms } from "@/db/schema";
+import type {  Rooms } from "@/db/schema";
 import type { Row } from "@tanstack/react-table";
 import { Loader, Trash } from "lucide-react";
 import * as React from "react";
@@ -46,22 +46,38 @@ export function DeleteTasksDialog({
   ...props
 }: DeleteTasksDialogProps) {
   const [isDeletePending, startDeleteTransition] = React.useTransition();
+   
+
   const isDesktop = useMediaQuery("(min-width: 640px)");
   
   function onDelete() {
+            
+            toast.loading("Deleting room data...", {
+            id: "room-deleted-dialog"
+          });
     startDeleteTransition(async () => {
+      try {
       const { error } = await deleteRooms({
         ids: tasks.map((task) => task.id),
       });
+  if (error) {
+                          toast.error(error, { id: "room-deleted-dialog" });
+                          ;
+                          return;
+                        }
 
-      if (error) {
-        toast.error(error);
-        return;
-      }
 
-      props.onOpenChange?.(false);
-      toast.success("Tasks deleted");
-      onSuccess?.();
+                          toast.success("room deleted successfully", {
+            id: "room-deleted-dialog"
+          });
+          
+          ;
+          props.onOpenChange?.(false);
+             onSuccess?.();
+    }catch (error) {
+                                 toast.error("Failed to delete room", { id: "room-deleted-dialog" });
+                                 ;
+                               }
     });
   }
 
@@ -82,7 +98,7 @@ export function DeleteTasksDialog({
             <DialogDescription>
               This action cannot be undone. This will permanently delete your{" "}
               <span className="font-medium">{tasks.length}</span>
-              {tasks.length === 1 ? " task" : " tasks"} from our servers. along with room data in the mess
+              {tasks.length === 1 ? " task" : " tasks"} from our servers. along with room data in the room
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:space-x-0">

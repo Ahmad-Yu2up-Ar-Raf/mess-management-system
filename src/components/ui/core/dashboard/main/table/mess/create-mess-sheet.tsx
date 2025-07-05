@@ -15,7 +15,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
+
 } from "@/components/ui/fragments/sheet";
 import { TaskForm as MessForm } from "./mess-form";
 
@@ -31,7 +31,7 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-  DrawerTrigger,
+
 } from "@/components/ui/fragments/drawer";
 import { createMess } from "@/lib/action/mess-actions";
 
@@ -41,17 +41,35 @@ interface type extends React.ComponentPropsWithRef<typeof Sheet> {
 
 export function CreateTaskSheet({trigger = false, ...props}: type) {
   const [isPending, startTransition] = React.useTransition();
-  
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [internalOpen, setInternalOpen] = React.useState(false);
   const isOpen = props.open ? open : internalOpen;
   const setIsOpen = props.onOpenChange || setInternalOpen;
+
+
+
+    React.useEffect(() => {
   
+    if (isPending && isSubmitting) {
+      toast.loading("Create mess data...", {
+        id: "mess-created"
+      });
+    } else if (!isPending && isSubmitting) {
+      // This means transition completed successfully
+      toast.success("Mess created successfully", {
+        id: "mess-created"
+      });
+      
+      setIsSubmitting(false);
+  setIsOpen(false)
+   form.reset();
+    }
+  }, [isPending, isSubmitting, props]);
 
 
+      
 
-
-       const isDesktop = useMediaQuery("(min-width: 640px)");
-
+   const isDesktop = useMediaQuery("(min-width: 640px)");
 
 
 
@@ -60,7 +78,9 @@ export function CreateTaskSheet({trigger = false, ...props}: type) {
      mode: "onSubmit",
     defaultValues: {
       name: "",
-      capacityRoom: 30,},
+      capacityRoom: 30,
+     
+    },
     resolver: zodResolver(createMesschema),
   }) 
 
@@ -71,17 +91,28 @@ export function CreateTaskSheet({trigger = false, ...props}: type) {
 
 
   function onSubmit(input: CreateMessSchema) {
+    
+    setIsSubmitting(true);
+    
     startTransition(async () => {
-      const { error } = await createMess(input);
+      try { 
+  const { error } = await createMess(input);
 
       if (error) {
-        toast.error(error);
-        return;
-      }
+             toast.error(error, { id: "mess-created" });
+             setIsSubmitting(false);
+             return;
+           }
+   
 
-      form.reset();
-setIsOpen(false)
-      toast.success("Mess created");
+     
+
+
+      } catch (error) {
+              toast.error("Failed to create mess", { id: "mess-created" });
+              setIsSubmitting(false);
+            }
+    
     });
   }
 
@@ -92,15 +123,7 @@ setIsOpen(false)
         if (isDesktop) {
   return (
     <Sheet  open={isOpen as boolean} onOpenChange={setIsOpen}   modal={true} >
-      {!trigger && (
-
-      <SheetTrigger asChild>
-        <Button variant="outline" className=" bg-background" size="sm">
-          <Plus />
-          Add New 
-        </Button>
-      </SheetTrigger>
-      )}
+   
       <SheetContent className="flex flex-col gap-6 overflow-y-scroll ">
         <SheetHeader className="text-left sm:px-7 space-y-1 z-50  bg-background  sticky top-0   p-4 border-b  ">
           <SheetTitle className=" text-lg">Add New <Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base capitalize">Mess</Button> </SheetTitle>
@@ -133,15 +156,7 @@ setIsOpen(false)
 
 return(
      <Drawer open={isOpen as boolean} onOpenChange={setIsOpen} modal={true} >
-            {!trigger && ( 
-
-   <DrawerTrigger asChild>
-        <Button variant="outline" className=" bg-background" size="sm">
-          <Plus  className=""/>
-         <span className=" sr-only">Add New </span> 
-        </Button>
-      </DrawerTrigger>
-            )}
+          
       <DrawerContent className="flex flex-col  ">
         <DrawerHeader className="text-left sm:px-7 space-y-1 bg-background    p-4 border-b  ">
         <DrawerTitle className=" text-xl">Add New <Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base">Mess</Button> </DrawerTitle>

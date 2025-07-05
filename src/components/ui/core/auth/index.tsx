@@ -5,7 +5,7 @@
 import * as React from "react"
 import Image from "next/image";
 import { useSearchParams} from "next/navigation";
-import { DoorOpen } from "lucide-react"
+import { Activity, BedSingle, DoorOpen, LucideScanFace } from "lucide-react"
 import He from "./component/auth";
 import Verifiy from "./component/verifiy";
 import { signInWithMagicLink, signInWithGoogle } from "@/lib/action/auth-actions";
@@ -98,6 +98,18 @@ export default function AuthView({
         
         const result = await signInWithGoogle(formState, formData);
         setFormState(result as ActionState);
+
+
+        if (result.error ) {
+      
+                       toast.error(result.error, { id: "Auth" });
+                     
+                       return;
+                
+             
+        }
+
+        
       } catch (error) {
         console.error("Google sign in error:", error);
         setFormState({ error: "Failed to sign in with Google. Please try again." });
@@ -119,6 +131,17 @@ export default function AuthView({
       try {
         const result = await signInWithMagicLink(formState, formData);
         setFormState(result as ActionState);
+
+
+          if (result.error ) {
+      
+                       toast.error(result.error, { id: "Auth" });
+                     
+                       return;
+                
+             
+        }
+
       } catch (error) {
         console.error("Magic link error:", error);
         setFormState({ error: "Failed to send magic link. Please try again." });
@@ -138,7 +161,7 @@ export default function AuthView({
       <div className="flex justify-center gap-2 md:justify-start">
           <div  className="flex   cursor-none items-center gap-2 font-medium">
             <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <DoorOpen className="size-4" />
+              <Activity className="size-4" />
             </div>
             <span className="  ">Acme Inc.</span>
           </div>

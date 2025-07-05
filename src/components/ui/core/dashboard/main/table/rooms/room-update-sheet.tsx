@@ -42,7 +42,8 @@ interface UpdateTaskSheetProps
 }
 
 export function UpdateTaskSheet({ task, availableMess, ...props }: UpdateTaskSheetProps) {
-  const [isPending, startTransition] = React.useTransition();
+   const [isPending, startTransition] = React.useTransition();
+   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<UpdateRoomsSchema>({
     mode: "onSubmit",
@@ -52,8 +53,8 @@ export function UpdateTaskSheet({ task, availableMess, ...props }: UpdateTaskShe
       capacityEmployee: task?.capacity!,
       status: task?.status!,
       type: task?.type!,
-      capacity_status: task?.statusCapacity,
-      deskripcion: task?.deskripcion!,
+    
+      deskripcion: task?.deskripcion! || "",
     mess: task?.meesId
     },
   });
@@ -66,31 +67,60 @@ React.useEffect(() => {
       capacityEmployee: task?.capacity!,
       status: task?.status!,
       type: task?.type!,
-      capacity_status: task?.statusCapacity,
-      deskripcion: task?.deskripcion!,
+      deskripcion: task?.deskripcion! || "",
           mess: task?.meesId
       });
     }
   }, [task, form]);
 
 
-  function onSubmit(input: UpdateRoomsSchema) {
-    startTransition(async () => {
-      if (!task) return;
 
+  React.useEffect(() => {
+    if (isPending && isSubmitting) {
+      toast.loading("Updating  room data...", {
+        id: "room-updated"
+      });
+    } else if (!isPending && isSubmitting) {
+      // This means transition completed successfully
+      toast.success("Room updated successfully", {
+        id: "room-updated"
+      });
+      
+      setIsSubmitting(false);
+      props.onOpenChange?.(false);
+    }
+  }, [isPending, isSubmitting, props]);
+
+  function onSubmit(input: UpdateRoomsSchema) {
+        if (!task) {
+          toast.error("Task data not found");
+          return;
+        }
+    
+        setIsSubmitting(true);
+    startTransition(async () => {
+
+  try {
       const { error } = await updateRoom({
         id: task.id,
         ...input,
       });
 
-      if (error) {
-        toast.error(error);
-        return;
-      }
-
-      form.reset(input);
-      props.onOpenChange?.(false);
-      toast.success("Room updated");
+ 
+         if (error) {
+           toast.error(error, { id: "room-updated" });
+           setIsSubmitting(false);
+           return;
+         }
+ 
+         // Reset form only on success
+         form.reset(input);
+         // Success toast and modal close will be handled by useEffect
+         
+     }catch (error) {
+             toast.error("Failed to update room", { id: "room-updated" });
+             setIsSubmitting(false);
+           }
     });
   }
 

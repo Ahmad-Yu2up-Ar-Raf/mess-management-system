@@ -10,7 +10,8 @@ import { getUser } from "@/queries/user";
 import { getErrorMessage } from "@/lib/handle-error";
 
 import type { CreateEmployeSchema, UpdateEmployeSchema } from "../validations/employee-validations";
-import { exportEmployeeData } from "@/queries/data-employee-queries";
+import { exportEmployeeData } from "@/queries/employee/export-employee-queris";
+import { querisType } from "@/types";
 
 // Helper function untuk revalidate semua tags terkait
 function revalidateEmployeeTags(userId: string) {
@@ -194,7 +195,7 @@ export async function deleteEmployes(input: { ids: number[] }) {
 
 
 
-export async function exportEmployeeAction() {
+export async function exportEmployeeAction({ employeId }: querisType) {
   unstable_noStore();
   try {
    
@@ -207,7 +208,7 @@ export async function exportEmployeeAction() {
             };
           }
       
-          const result = await exportEmployeeData(user);
+          const result = employeId ?  await exportEmployeeData({ user: user, employeId: employeId}) : await exportEmployeeData({ user: user})  ;
           
           if (!result.success) {
             return {
@@ -218,18 +219,22 @@ export async function exportEmployeeAction() {
       
           // Format data untuk CSV/Excel
           const formattedData = result.data.map(emp => ({
-            ID: emp.id,
-            Name: emp.name || 'N/A',
+        
+            "Employe Name": emp.name || 'N/A',
             NIK: emp.nik || 'N/A',
             Phone: emp.phone || 'N/A',
+            'Room Name': emp.roomName || 'N/A',
+            'Mess Name': emp.mess || 'N/A',
+                        Status: emp.status || 'N/A',
+                            Role: emp.role || 'N/A',
             Email: emp.email || 'N/A',
             Address: emp.address || 'N/A',
-            'Birth Date': emp.birth ? new Date(emp.birth).toLocaleDateString('id-ID') : 'N/A',
+            'Birth Date': emp.birth ? new Date(emp.birth).toLocaleDateString('en-US') : 'N/A',
             Gender: emp.gender || 'N/A',
-            Role: emp.role || 'N/A',
-            Status: emp.status || 'N/A',
-            'Room Name': emp.roomName || 'N/A', // Ini akan terisi karena dari join
-            'Created At': emp.createdAt ? new Date(emp.createdAt).toLocaleDateString('id-ID') : 'N/A'
+        
+
+        
+            // 'Created At': emp.createdAt ? new Date(emp.createdAt).toLocaleDateString('en-US') : 'N/A'
           }));
           
 

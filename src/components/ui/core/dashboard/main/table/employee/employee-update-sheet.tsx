@@ -41,15 +41,16 @@ interface UpdateTaskSheetProps
 }
 
 export function UpdateTaskSheet({ task, availableRooms, ...props }: UpdateTaskSheetProps) {
-  const [isPending, startTransition] = React.useTransition();
+const [isPending, startTransition] = React.useTransition();
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const form = useForm<UpdateEmployeSchema>({
          mode: "onSubmit",
     resolver: zodResolver(updateEmployeSchema),
     defaultValues: {
         birth: task?.birth ? new Date(task?.birth) : undefined,
-      address: task?.address ? task.address :  undefined,
-      email: task?.email ? task.email : undefined,
+      address: task?.address ? task.address :  "",
+      email: task?.email ? task.email : "",
       phone: task?.phone ? task.phone  : undefined ,
       room: task?.roomId ? task.roomId : undefined,
       name: task?.name ?? task?.name,
@@ -64,8 +65,8 @@ React.useEffect(() => {
     if (task) {
       form.reset({
             birth: task?.birth ? new Date(task?.birth) : undefined,
-      address: task?.address ? task.address :  undefined,
-      email: task?.email ? task.email : undefined,
+      address: task?.address ? task.address :  "",
+      email: task?.email ? task.email :  "",
       phone: task?.phone ? task.phone  : undefined ,
       room: task?.roomId ? task.roomId : undefined,
     name: task?.name ?? task?.name,
@@ -77,23 +78,52 @@ React.useEffect(() => {
     }
   }, [task, form]);
 
-  function onSubmit(input: UpdateEmployeSchema) {
-    startTransition(async () => {
-      if (!task) return;
 
-      const { error } = await updateEmploye({
-        id: task.id,
-        ...input,
+  React.useEffect(() => {
+    
+    if (isPending && isSubmitting) {
+      toast.loading("Updating employee data...", {
+        id: "employee-updated"
       });
-
-      if (error) {
-        toast.error(error);
-        return;
-      }
-
-      form.reset(input);
+    } else if (!isPending && isSubmitting) {
+      // This means transition completed successfully
+      toast.success("employee updated successfully", {
+        id: "employee-updated"
+      });
+      
+      setIsSubmitting(false);
       props.onOpenChange?.(false);
-      toast.success("Task updated");
+    }
+  }, [isPending, isSubmitting, props]);
+
+  function onSubmit(input: UpdateEmployeSchema) {
+       if (!task) {
+          toast.error("Task data not found");
+          return;
+        }
+    
+        setIsSubmitting(true);
+    startTransition(async () => {
+         try {
+
+      
+           const { error } = await updateEmploye({
+             id: task.id,
+             ...input,
+           });
+     
+           if (error) {
+                    toast.error(error, { id: "employee-updated" });
+                    setIsSubmitting(false);
+                    return;
+                  }
+     
+           form.reset(input);
+      
+         } catch (error) {
+                 toast.error("Failed to update employee", { id: "employee-updated" });
+                 setIsSubmitting(false);
+               }
     });
   }
 

@@ -13,12 +13,13 @@ import {
 import { getCommonPinningStyles } from "@/lib/data-table";
 import { cn } from "@/lib/utils";
 
+
 interface DataTableProps<TData> extends React.ComponentProps<"div"> {
   table: TanstackTable<TData>;
   actionBar?: React.ReactNode;
 }
 
-export function DataTable<TData>({
+export function DataTable<TData >({
   table,
   actionBar,
   children,
@@ -58,12 +59,16 @@ export function DataTable<TData>({
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
+        
                 <TableRow
+                 
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
                 >
+             
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
+                    
                       key={cell.id}
                       style={{
                         ...getCommonPinningStyles({ column: cell.column }),
@@ -75,6 +80,8 @@ export function DataTable<TData>({
                       )}
                     </TableCell>
                   ))}
+          
+                       
                 </TableRow>
               ))
             ) : (

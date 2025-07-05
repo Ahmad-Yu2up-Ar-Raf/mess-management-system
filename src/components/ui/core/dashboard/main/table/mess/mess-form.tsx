@@ -236,39 +236,7 @@ export function TaskForm<T extends FieldValues>({
                   </FormItem>
                 )}
               />
-              <FormField
-                disabled={isPending}
-                control={form.control}
-                  defaultValue={currentEmployee?.capacity_status || undefined as any}
-                name={"capacity_status" as FieldPath<T>}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className={cn(isPending && "text-muted-foreground")}>Status Capacity</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger disabled={isPending} className="capitalize">
-                          <SelectValue placeholder="Select a mess type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectGroup>
-                          {mess.statusCapacity.enumValues.map((item) => (
-                            <SelectItem
-                              key={item}
-                              value={item}
-                              className="capitalize"
-                            >
-                              {item}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                    <FormDescription className=" sr-only">The default value will be available</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+        
 
       
             </section>

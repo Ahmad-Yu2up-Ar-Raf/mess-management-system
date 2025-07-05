@@ -5,7 +5,7 @@ import {
     Inter,
     Mulish,
     Nunito,
-
+   Delius_Swash_Caps,
     Noto_Sans_Mono
   } from 'next/font/google';
   
@@ -14,6 +14,11 @@ import {
   const fontSans = Geist({
     subsets: ['latin'],
     variable: '--font-sans'
+  });
+  const fontDelius = Delius_Swash_Caps({
+    subsets: ['latin'],
+    variable: '--font-delius',
+    weight: '400'
   });
   
   const fontMono = Geist_Mono({
@@ -53,5 +58,6 @@ import {
     fontNotoMono.variable,
     fontMullish.variable,
     fontInter.variable,
-    fontNunito.variable
+    fontNunito.variable,
+    fontDelius.variable
   );

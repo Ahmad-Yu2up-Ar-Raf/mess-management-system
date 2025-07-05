@@ -23,7 +23,7 @@ import {
 
     capitalizeLinks?: boolean
 }
-import { CommandDialogDemo } from "./component/command-search"
+
 
 export default function DashboardLayoutHeader({ capitalizeLinks = true}: TBreadCrumbProps){
 
@@ -38,7 +38,7 @@ export default function DashboardLayoutHeader({ capitalizeLinks = true}: TBreadC
 
 <header 
  
-className="flex h-16 sticky md:relative top-0 z-40 w-full items-center gap-2 border-b lg:border-b-foreground/10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60
+className="flex h-15 sticky md:relative top-0 z-40 w-full items-center gap-2 border-b lg:border-b-foreground/10 bg-background/90
 px-4 justify-between">
           <div className="flex   bg-none   md:w-max items-center gap-2  ">
             <SidebarTrigger className="-ml-1" />
@@ -48,7 +48,7 @@ px-4 justify-between">
             />
            
 
-            <Breadcrumb className="hidden  md:inline-flex">
+            <Breadcrumb className="inline-flex">
               <BreadcrumbList>
        
               
@@ -85,7 +85,7 @@ px-4 justify-between">
  
           </div>
      
-            <CommandDialogDemo />
+
       
        
        

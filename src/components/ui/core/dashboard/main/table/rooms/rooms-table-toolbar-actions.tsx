@@ -1,7 +1,7 @@
 "use client";
 
 
-import { Download, Loader2 } from "lucide-react";
+import { Download, Loader2, LoaderIcon } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/fragments/button";
@@ -25,7 +25,7 @@ export function TasksTableToolbarActions() {
       });
 
       // Fetch data from server
-      const result = await  exportRoomsAction();
+      const result = await  exportRoomsAction({});
       
       if (!result.success) {
         toast.error(result.error || "Failed to export data", {
@@ -72,7 +72,7 @@ export function TasksTableToolbarActions() {
       >
         {isExporting ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <LoaderIcon className="h-4 w-4 animate-spin" />
      <span className=" hidden md:inline-flex">Exporting...</span>       
           </>
         ) : (

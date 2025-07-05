@@ -26,11 +26,15 @@ export const searchParamsCacheMess = createSearchParamsCache({
 
   status: parseAsArrayOf(z.enum(mess.status.enumValues)).withDefault([]),
   type: parseAsArrayOf(z.enum(mess.type.enumValues)).withDefault([]),
-   statusCapacity: parseAsArrayOf(z.enum(mess.statusCapacity.enumValues)).withDefault([]),
+  statusCapacity: parseAsArrayOf(z.enum(mess.statusCapacity.enumValues)).withDefault([]),
   createdAt: parseAsArrayOf(z.coerce.number()).withDefault([]),
   filters: getFiltersStateParser().withDefault([]),
   joinOperator: parseAsStringEnum(["and", "or"]).withDefault("and"),
 });
+
+
+
+
 
 
 
@@ -47,7 +51,7 @@ export const createMesschema = z.object({
   location: z.string().optional(), 
   deskripcion: z.string().optional(), 
   type: z.enum(mess.type.enumValues).optional(),
-   capacity_status: z.enum(mess.statusCapacity.enumValues).optional().default("available"),
+
 });
 export const updateMessSchema = z.object({
  
@@ -57,7 +61,7 @@ export const updateMessSchema = z.object({
   location: z.string().optional(), 
   deskripcion: z.string().optional(), 
   type: z.enum(mess.type.enumValues).optional(),
-  capacity_status: z.enum(mess.statusCapacity.enumValues).optional(),
+  
  
 });
 
@@ -67,6 +71,16 @@ export const updateMessSchema = z.object({
 
 export type GetMessSchema = Awaited<
   ReturnType<typeof searchParamsCacheMess.parse>
+>;
+
+export const searchParamsCacheMessCounts = createSearchParamsCache({
+  createdAt: parseAsArrayOf(z.coerce.number()).withDefault([]),
+});
+
+
+
+export type GetCountsSchema = Awaited<
+  ReturnType<typeof searchParamsCacheMessCounts.parse>
 >;
 
 

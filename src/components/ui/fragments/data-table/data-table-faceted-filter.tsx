@@ -153,7 +153,7 @@ export function DataTableFacetedFilter<TData, TValue>({
                     >
                       {/* <Check /> */}
                     </div>
-                    {option.icon && <option.icon  className=" text-primary"/>}
+                    {option.icon && <option.icon  className=" text-accent-foreground"/>}
                     <span className="truncate">{option.label}</span>
                     {option.count! > 0 && (
                       <span className="ml-auto font-mono text-xs">

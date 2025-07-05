@@ -1,6 +1,6 @@
 "use client";
 
-import type {   Mess, Rooms } from "@/db/schema";
+import type {  Rooms } from "@/db/schema";
 import type { DataTableRowAction } from "@/types/data-table";
 import * as React from "react";
 
@@ -19,7 +19,7 @@ import { useFeatureFlags } from "../feature-flags-provider";
 import { TasksTableActionBar } from "./rooms-table-action-bar";
 import { getTasksTableColumns } from "./rooms-table-columns";
 import { UpdateTaskSheet } from "./room-update-sheet";
-import { getRooms, getroomsCapacityCounts, getroomsTypeCounts,    getRoomsStatusCounts } from "@/queries/data-rooms-queris";
+import { getRooms, getroomsCapacityCounts, getroomsTypeCounts,    getRoomsStatusCounts, messAvailable } from "@/queries/rooms/data-table-rooms-queris";
 import { TasksTableToolbarActions } from "./rooms-table-toolbar-actions";
 interface TasksTableProps {
   promises: Promise<
@@ -28,19 +28,22 @@ interface TasksTableProps {
       Awaited<ReturnType<typeof  getRoomsStatusCounts>>,
       Awaited<ReturnType<typeof getroomsTypeCounts>>,
       Awaited<ReturnType<typeof getroomsCapacityCounts>>,
+      Awaited<ReturnType<typeof messAvailable>>,
+
     ]
   >;
-  availableMess: Mess[]
+
 }
 
-export function TasksTable({ promises, availableMess }: TasksTableProps) {
+export function TasksTable({ promises }: TasksTableProps) {
   const { enableAdvancedFilter, filterFlag } = useFeatureFlags();
 
   const [
     { data, pageCount },
     statusCounts,
    typeCounts ,
-    capacityCounts
+    capacityCounts,
+    messAvailable
   ] = React.use(promises);
 
   const [rowAction, setRowAction] =
@@ -108,7 +111,7 @@ export function TasksTable({ promises, availableMess }: TasksTableProps) {
         )}
       </DataTable>
       <UpdateTaskSheet
-      availableMess={availableMess}
+      availableMess={messAvailable}
         open={rowAction?.variant === "update"}
         onOpenChange={() => setRowAction(null)}
         task={rowAction?.row.original ?? null}

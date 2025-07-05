@@ -14,6 +14,7 @@ import {
 
   Settings,
   Text,
+  Users2Icon,
   VenusAndMars,
 } from "lucide-react";
 import * as React from "react";
@@ -45,6 +46,7 @@ import { getType, getStatusCapacity } from "@/lib/utils/mess-utils";
 
 
 import { updateRoom } from "@/lib/action/rooms-actions";
+import Link from "next/link";
 
 interface GetTasksTableColumnsProps {
   statusCounts: Record<Rooms["status"] , number>;
@@ -57,7 +59,10 @@ interface GetTasksTableColumnsProps {
 
 
 interface type extends Rooms {
-   mess: string
+   mess: {
+    id:number,
+    name:string}
+   employeeCount: number
 }
 
 export function getTasksTableColumns({
@@ -99,7 +104,15 @@ export function getTasksTableColumns({
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="Name" />
       ),
-      cell: ({ row }) => <div className="min-w-30">{row.getValue("name")}</div>,
+         cell: ({ row }) =>    (
+<div className="min-w-30 ">
+
+      <Link href={`/dashboard/rooms/${row.original.id}`}>
+        
+        <span className=" underline-offset-4  hover:underline">{row.getValue("name")}</span>
+        </Link>
+</div>
+      ),
     meta: {
         label: "Name",
         placeholder: "Search name...",
@@ -114,8 +127,8 @@ export function getTasksTableColumns({
   header: ({ column }) => (
     <DataTableColumnHeader column={column} title="Capacity" />
   ),
-  cell: ({ row }) => <div className="w-20">{row.getValue("capacity")}</div>,
-  meta: {
+  cell: ({ row }) => <div className="w-10 font-mono!">{row.getValue("capacity")}</div>
+  ,meta: {
     label: "Capacity Employee",
     variant: "number",
     icon: Text,
@@ -123,31 +136,71 @@ export function getTasksTableColumns({
   enableSorting: false,
   enableHiding: true,
 },
+     {
+      id: "employeeCount",
+      accessorKey: "employeeCount",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Total Employe" />
+      ),
+      cell: ({ row }) => {
+        const  employeeCount = row.original.employeeCount;
+        
+        if (!employeeCount) {
+          return (
+          <Badge variant="outline" className="py-1 [&>svg]:size-3.5 ">
+            <Users2Icon />
+            <span className="capitalize font-mono!">0</span>
+          </Badge>
+          );
+        }
+        
+        return (
+            
 
-   
-
+       <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
+            <Users2Icon />
+            <span className="capitalize font-mono! ">{employeeCount}</span>
+          </Badge>
+           
+        );
+      },
+      meta: {
+        label: "employeeCount",
+        variant: "number",
+        icon: Users2Icon,
+      },
+      enableSorting: false,
+      enableHiding: true,
+    },
      {
       id: "mess",
       accessorKey: "mess",
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Mess" />
+        <DataTableColumnHeader column={column} title="Mess Location" />
       ),
       cell: ({ row }) => {
         const mess = row.original.mess;
         
         if (!mess) {
           return (
-            <div className="text-muted-foreground min-w-32">
-              No mess
+            <div className="text-muted-foreground min-w-36">
+            N\A
             </div>
           );
         }
         
         return (
+          <div className=" min-w-40 ">
+
        <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
+        
             <Building2 />
-            <span className="capitalize">{mess}</span>
+              <Link href={`/dashboard/mess/${mess.id}`}>
+                <span className="capitalize underline-offset-4 hover:underline">{mess.name}</span>
+          </Link>
+          
           </Badge>
+          </div>
         );
       },
       meta: {
@@ -296,22 +349,33 @@ export function getTasksTableColumns({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-40">
+                   
               <DropdownMenuItem
                 onSelect={() => setRowAction({ row, variant: "update" })}
               >
                 Edit
               </DropdownMenuItem>
+                <Link className="w-full " href={`/dashboard/rooms/${row.original.id}`}>
+                 <DropdownMenuItem
+                       className=" cursor-pointer"
+                            >
+                              
+                      view 
+                     
+                            
+                            </DropdownMenuItem>
+                                     </Link>
                  <DropdownMenuSub>
-                <DropdownMenuSubTrigger>Capacity</DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger>Status</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
                   <DropdownMenuRadioGroup
-                        value={`${row.original.statusCapacity}`}
+                        value={`${row.original.status}`}
                     onValueChange={(value) => {
                       startUpdateTransition(() => {
                         toast.promise(
                           updateRoom({
                             id: row.original.id,
-                            capacity_status: value as Rooms["statusCapacity"],
+                            status: value as Rooms["status"],
                            
                           }),
                           {
@@ -323,7 +387,7 @@ export function getTasksTableColumns({
                       });
                     }}
                   >
-                    {rooms.statusCapacity.enumValues.map((label) => (
+                    {rooms.status.enumValues.map((label) => (
                       <DropdownMenuRadioItem
                         key={label}
                         value={label}

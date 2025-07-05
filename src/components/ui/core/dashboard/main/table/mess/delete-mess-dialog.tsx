@@ -45,24 +45,52 @@ export function DeleteTasksDialog({
   ...props
 }: DeleteTasksDialogProps) {
   const [isDeletePending, startDeleteTransition] = React.useTransition();
+
   const isDesktop = useMediaQuery("(min-width: 640px)");
+
   
+  
+
+
+
   function onDelete() {
+      
+           toast.loading("Deleting mess data...", {
+          id: "mess-deleted-dialog"
+        });
     startDeleteTransition(async () => {
-      const { error } = await deleteMesss({
-        ids: tasks.map((task) => task.id),
-      });
+           try { 
 
-      if (error) {
-        toast.error(error);
-        return;
-      }
+             const { error } = await deleteMesss({
+               ids: tasks.map((task) => task.id),
+             });
+       
+                 if (error) {
+                          toast.error(error, { id: "mess-deleted-dialog" });
+                          
+                          return;
+                        }
 
-      props.onOpenChange?.(false);
-      toast.success("Tasks deleted");
-      onSuccess?.();
+
+                         toast.success("mess deleted successfully", {
+          id: "mess-deleted-dialog"
+        });
+        
+      
+        props.onOpenChange?.(false);
+           onSuccess?.();
+           }catch (error) {
+                             toast.error("Failed to delete mess", { id: "mess-deleted-dialog" });
+                          
+                           }
+
+
     });
   }
+
+
+
+
 
   if (isDesktop) {
     return (

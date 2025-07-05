@@ -19,7 +19,7 @@ import type {
  getMessTypeCounts ,
  getMess ,
 
-} from "@/queries/data-mess-queris";
+} from "@/queries/mess/data-table-mess-queris";
 import { TasksTableToolbarActions } from "./mess-table-toolbar-actions";
 import { DeleteTasksDialog } from "./delete-mess-dialog";
 import { useFeatureFlags } from "../feature-flags-provider";

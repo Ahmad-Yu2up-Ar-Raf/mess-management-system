@@ -26,12 +26,13 @@ import { Textarea } from "@/components/ui/fragments/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/fragments/popover";
 import { Button } from "@/components/ui/fragments/button";
 import { cn } from "@/lib/utils";
-import { CalendarIcon, Check, ChevronsUpDown, Loader2 } from "lucide-react";
+import { CalendarIcon, Check, ChevronsUpDown, DoorOpen, Loader2 } from "lucide-react";
 import { Calendar } from "@/components/ui/fragments/calendar";
 import { format } from "date-fns";
 import { PhoneInput } from "@/components/ui/fragments/phone-input";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/fragments/command";
 import { Skeleton } from "@/components/ui/fragments/skeleton";
+import { ScrollArea } from "@/components/ui/fragments/scroll-area";
 
 
 
@@ -95,31 +96,21 @@ export function TaskForm<T extends FieldValues>({
               )}
             />
             
-            <FormField
-               defaultValue={currentEmployee?.nik! as any }
-              disabled={isPending}
-              control={form.control}
-              name={"nik" as FieldPath<T>}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className={cn(isPending && "text-muted-foreground")}>NIK</FormLabel>
-                  <FormControl>
-                    <Input 
-                      placeholder="Employee NIK"
-                      type="number"
-              
+      
             
-                            {...field}
-                    />
-                  </FormControl>
-                  <FormDescription >Your employee's NIK.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+             
+          </section>
+          
+          <section className="space-y-10 px-4 sm:px-7">
+            <header>
+              <h1 className="text-lg font-semibold">Optional Fields</h1>
+              <p className="text-sm text-muted-foreground">These are columns that do not need any value</p>
+            </header>
+            
+            <section className="space-y-10">
 
 
-              { availableRooms.length > 0 &&  
+     { availableRooms.length > 0 &&  
        
               (
         <React.Suspense
@@ -134,11 +125,7 @@ export function TaskForm<T extends FieldValues>({
      <FormField
       disabled={isPending }
       control={form.control}
-      defaultValue={
-        currentEmployee?.roomId 
-          ? currentEmployee.roomId 
-          : (availableRooms.length > 0 ? availableRooms[0].id : undefined) as any
-      }
+      defaultValue={ currentEmployee?.roomId && currentEmployee.roomId as any }
       name={"room" as FieldPath<T>}
       render={({ field }) => (
                   <FormItem className="flex flex-col">
@@ -169,19 +156,29 @@ export function TaskForm<T extends FieldValues>({
                       <PopoverContent className="w-full p-0">
                         <Command>
                           <CommandInput placeholder="Search room..." />
-                          <CommandList>
+                          <CommandList className="  overflow-y-scroll">
+                          
+
+                          
                             <CommandEmpty>
                              No room found
                             </CommandEmpty>
-                            <CommandGroup>
-                              {availableRooms.map((room) => (
+                              {availableRooms.map((room, i) => (
+                                  <React.Fragment key={i}>
+
+                            <CommandGroup >
                                 <CommandItem
                                   value={room.name || `Room ${room.id}`}
                                   key={room.id}
                                   onSelect={() => {
                                     form.setValue("room" as FieldPath<T>,  room.id as any);
                                   }}
+                                  className=" flex justify-between items-center"
                                 >
+                                <div className=" flex  gap-3 items-center">
+   <DoorOpen className=" size-4 text-accent-foreground" />
+                                  {room.name || `Room ${room.id}`}
+                                </div>
                                   <Check
                                     className={cn(
                                       "mr-2 h-4 w-4",
@@ -190,10 +187,11 @@ export function TaskForm<T extends FieldValues>({
                                         : "opacity-0"
                                     )}
                                   />
-                                  {room.name || `Room ${room.id}`}
                                 </CommandItem>
-                              ))}
                             </CommandGroup>
+                                  </React.Fragment>
+                              ))}
+                      
                           </CommandList>
                         </Command>
                       </PopoverContent>
@@ -212,16 +210,34 @@ export function TaskForm<T extends FieldValues>({
               
       
             }
-             
-          </section>
-          
-          <section className="space-y-10 px-4 sm:px-7">
-            <header>
-              <h1 className="text-lg font-semibold">Optional Fields</h1>
-              <p className="text-sm text-muted-foreground">These are columns that do not need any value</p>
-            </header>
+
+
+      <FormField
+               defaultValue={currentEmployee?.nik! as any }
+              disabled={isPending}
+              control={form.control}
+              name={"nik" as FieldPath<T>}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className={cn(isPending && "text-muted-foreground")}>NIK</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Employee NIK"
+                      type="number"
+              
             
-            <section className="space-y-10">
+                            {...field}
+                    />
+                  </FormControl>
+                  <FormDescription >Your employee's NIK.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+
+
+           
                       <FormField 
                 disabled={isPending}
                 control={form.control}

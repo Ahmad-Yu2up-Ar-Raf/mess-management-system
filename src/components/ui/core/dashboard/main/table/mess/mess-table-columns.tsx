@@ -8,11 +8,14 @@ import {
   CalendarIcon,
   CheckCircle2,
 
+  DoorOpen,
+
   Ellipsis,
 
   Phone,
   Settings,
   Text,
+  Users2Icon,
   VenusAndMars,
 } from "lucide-react";
 import * as React from "react";
@@ -43,6 +46,7 @@ import {  getStatusIcon } from "@/lib/utils/employee-utils";
 import { getType, getStatusCapacity } from "@/lib/utils/mess-utils";
 
 import { updateMess } from "@/lib/action/mess-actions";
+import Link from "next/link";
 
 interface GetTasksTableColumnsProps {
   statusCounts: Record<Mess["status"] , number>;
@@ -54,13 +58,20 @@ interface GetTasksTableColumnsProps {
   >;
 }
 
+
+interface type extends Mess {
+
+   roomCount: number
+      employeeCount: number
+}
+
 export function getTasksTableColumns({
   statusCounts,
   typeCounts,
    capacityCounts,
  
   setRowAction,
-}: GetTasksTableColumnsProps): ColumnDef<Mess>[] {
+}: GetTasksTableColumnsProps): ColumnDef<type>[] {
   return [
       {
         id: "select",
@@ -93,7 +104,15 @@ export function getTasksTableColumns({
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="Name" />
       ),
-      cell: ({ row }) => <div className="min-w-30">{row.getValue("name")}</div>,
+         cell: ({ row }) =>    (
+<div className="min-w-30 ">
+
+      <Link href={`/dashboard/mess/${row.original.id}`}>
+        
+        <span className=" underline-offset-4  hover:underline">{row.getValue("name")}</span>
+        </Link>
+</div>
+      ),
     meta: {
         label: "Name",
         placeholder: "Search name...",
@@ -107,9 +126,9 @@ export function getTasksTableColumns({
   id: "capacityRoom",
   accessorKey: "capacityRoom", // Ubah dari "Capacity_Room" ke "capacityRoom"
   header: ({ column }) => (
-    <DataTableColumnHeader column={column} title="Capacity" />
+    <DataTableColumnHeader column={column} title="Capacity Room" />
   ),
-  cell: ({ row }) => <div className="min-w-20">{row.getValue("capacityRoom")}</div>,
+  cell: ({ row }) => <div className="min-w-20 font-mono!">{row.getValue("capacityRoom")}</div>,
   meta: {
     label: "Capacity Room",
     variant: "number",
@@ -120,8 +139,75 @@ export function getTasksTableColumns({
 },
 
    
+ {
+      id: "roomCount",
+      accessorKey: "roomCount",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Total Rooms" />
+      ),
+      cell: ({ row }) => {
+        const  roomCount = row.original.roomCount;
+        
+        if (!roomCount) {
+          return (
+          <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
+            <DoorOpen />
+            <span className="capitalize font-mono!">0</span>
+          </Badge>
+          );
+        }
+        
+        return (
+       <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
+            <DoorOpen />
+            <span className="capitalize">{roomCount}</span>
+          </Badge>
+        );
+      },
+      meta: {
+        label: "roomCount",
+        variant: "number",
+        icon: DoorOpen,
+      },
+      enableSorting: false,
+      enableHiding: true,
+    },
+     {
+      id: "employeeCount",
+      accessorKey: "employeeCount",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Total Employe" />
+      ),
+      cell: ({ row }) => {
+        const  employeeCount = row.original.employeeCount;
+        
+        if (!employeeCount) {
+          return (
+          <Badge variant="outline" className="py-1 [&>svg]:size-3.5 ">
+            <Users2Icon />
+            <span className="capitalize font-mono!">0</span>
+          </Badge>
+          );
+        }
+        
+        return (
+            
 
-
+       <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
+            <Users2Icon />
+            <span className="capitalize font-mono!">{employeeCount}</span>
+          </Badge>
+           
+        );
+      },
+      meta: {
+        label: "employeeCount",
+        variant: "number",
+        icon: Users2Icon,
+      },
+      enableSorting: false,
+      enableHiding: true,
+    },
     {
       id: "status",
       accessorKey: "status",
@@ -260,22 +346,33 @@ export function getTasksTableColumns({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-40">
+        
               <DropdownMenuItem
                 onSelect={() => setRowAction({ row, variant: "update" })}
               >
                 Edit
               </DropdownMenuItem>
+                    <Link className="w-full " href={`/dashboard/mess/${row.original.id}`}>
+                 <DropdownMenuItem
+                       className=" cursor-pointer"
+                            >
+                              
+                      view 
+                     
+                            
+                            </DropdownMenuItem>
+                                     </Link>
                  <DropdownMenuSub>
-                <DropdownMenuSubTrigger>Capacity</DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger>Status</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
                   <DropdownMenuRadioGroup
-                    value={`${row.original.statusCapacity}`}
+                    value={`${row.original.status}`}
                     onValueChange={(value) => {
                       startUpdateTransition(() => {
                         toast.promise(
                           updateMess({
                             id: row.original.id,
-                            capacity_status: value as Mess["statusCapacity"],
+                            status: value as Mess["status"],
                  
                          
                           }),
@@ -288,7 +385,7 @@ export function getTasksTableColumns({
                       });
                     }}
                   >
-                    {mess.statusCapacity.enumValues.map((label) => (
+                    {mess.status.enumValues.map((label) => (
                       <DropdownMenuRadioItem
                         key={label}
                         value={label}
@@ -308,6 +405,8 @@ export function getTasksTableColumns({
                 Delete
                 <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
               </DropdownMenuItem>
+       
+                         
             </DropdownMenuContent>
           </DropdownMenu>
         );

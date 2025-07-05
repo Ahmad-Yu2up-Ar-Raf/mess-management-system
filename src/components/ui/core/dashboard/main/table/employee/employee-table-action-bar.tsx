@@ -40,89 +40,148 @@ export function TasksTableActionBar({ table }: TasksTableActionBarProps) {
   const rows = table.getFilteredSelectedRowModel().rows;
   const [isPending, startTransition] = React.useTransition();
   const [currentAction, setCurrentAction] = React.useState<Action | null>(null);
-
+  const [lastAction, setLastAction] = React.useState<Action | null>(null);
   const getIsActionPending = React.useCallback(
     (action: Action) => isPending && currentAction === action,
     [isPending, currentAction],
   );
 
 
-React.useEffect(() => {
-  if (isPending) {
-    toast.loading(currentAction, {
-      id: `${currentAction}`
-    })
-  }else if(!isPending && currentAction) {
-     toast.success(`${currentAction} succes`, {
-      id: `${currentAction}`
-    })
-  }
-},[isPending, currentAction])
+  // Better approach: Monitor isPending state changes
+  React.useEffect(() => {
 
+const actionDelete = currentAction == "delete"
 
-  const onTaskUpdate = React.useCallback(
-    ({
-      field,
-      value,
-    }: {
-      field: "status" | "role" | "gender";
-      value: string;
-    }) => {
-      setCurrentAction(
-        field === "status" ? "update-status" : field === "role"  ? "update-role" : "update-gender",
-      );
-      startTransition(async () => {
-        const { error } = await updateEmployes({
-          ids: rows.map((row) => row.original.id),
-          [field]: value as Employes[typeof field],
-        });
-
-        if (error) {
-          toast.error(error);
-          return;
-        }
-       
+    if (isPending && currentAction && !actionDelete) {
+      // Show loading toast when action starts
+      const actionLabels = {
+        "update-status": "Updating status",
+        "update-role": "Updating role", 
+        "update-gender": "Updating gender",
+        "export": "Exporting data",
+        "delete": "Deleting items"
+      };
+      
+      toast.loading(actionLabels[currentAction] + "...", {
+        id: currentAction
       });
-    },
-    [rows],
-  );
+      setLastAction(currentAction);
+    } else if (!isPending && lastAction &&  !actionDelete) {
+      // Show success toast when action completes (isPending becomes false)
+      const successLabels = {
+        "update-status": "Status updated successfully",
+        "update-role": "Role updated successfully", 
+        "update-gender": "Gender updated successfully",
+        "export": "Data exported successfully",
+        "delete": "Items deleted successfully"
+      };
+      
+      toast.success(successLabels[lastAction], {
+        id: lastAction
+      });
+      setLastAction(null);
+      setCurrentAction(null);
+    }
+  }, [isPending, currentAction, lastAction]);
 
-  const onTaskExport = React.useCallback(() => {
-    setCurrentAction("export");
-    startTransition(() => {
-      try {
-        exportTableToCSV(table, {
-          excludeColumns: ["select", "actions"],
-          onlySelected: true,
-        });
+
+   const onTaskUpdate = React.useCallback(
+      ({
+        field,
+        value,
+      }: {
+     field: "status" | "role" | "gender";
+        value: string;
+      }) => {
+        const actionType : Action = 
+          field === "status" ? "update-status" : 
+          field === "role"  ? "update-role" : 
+          "update-gender";
         
+        setCurrentAction(actionType);
+  
+        startTransition(async () => {
+          try {
+            const { error } = await updateEmployes({
+              ids: rows.map((row) => row.original.id),
+              [field]: value as Employes[typeof field],
+            });
+  
+            if (error) {
+              toast.error(error, { id: actionType });
+              setCurrentAction(null);
+              setLastAction(null);
+              return;
+            }
+            // Success will be handled by useEffect when isPending becomes false
+          } catch (error) {
+            toast.error(`Failed to update ${field}`, { id: actionType });
+            setCurrentAction(null);
+            setLastAction(null);
+          }
+        });
+      },
+      [rows],
+    );
+  
 
-      }catch(error){
-     console.error('Error fetching rooms:', error);
-          toast.error(` ${error}`);
-          return;
-      }
-    });
-  }, [table]);
+   const onTaskExport = React.useCallback(() => {
+     setCurrentAction("export");
+ 
+     startTransition(() => {
+       try {
+         exportTableToCSV(table, {
+           excludeColumns: ["select", "actions"],
+           onlySelected: true,
+         });
+         // Success will be handled by useEffect
+       } catch(error) {
+         console.error('Error exporting data:', error);
+         toast.error(`Export failed: ${error}`, {
+           id: "export"
+         });
+         setCurrentAction(null);
+         setLastAction(null);
+       }
+     });
+   }, [table]);
+ 
+   const onTaskDelete = React.useCallback(() => {
+     setCurrentAction("delete");
+    toast.loading("Deleting items" + "...", {
+         id: "delete"
+       });
+     startTransition(async () => {
+       try {
+         const { error } = await deleteEmployes({
+           ids: rows.map((row) => row.original.id),
+         });
+ 
+         if (error) {
+           toast.error(error, { id: "delete" });
+           setCurrentAction(null);
+           setLastAction(null);
+           return;
+         }
+ 
+         table.toggleAllRowsSelected(false);
+  
 
-  const onTaskDelete = React.useCallback(() => {
-    setCurrentAction("delete");
-    startTransition(async () => {
-      const { error } = await deleteEmployes({
-        ids: rows.map((row) => row.original.id),
-      });
+           toast.success("Items deleted successfully" , {
+         id: "delete"
+       });
+       
+       } catch (error) {
+         toast.error("Failed to delete items", { id: "delete" });
+         setCurrentAction(null);
+         setLastAction(null);
+       }
+     });
+   }, [rows, table]);
 
-      if (error) {
-        toast.error(error);
-        return;
-      }
 
 
-      table.toggleAllRowsSelected(false);
-    
-    });
-  }, [rows, table]);
-
+   
   return (
     <DataTableActionBar table={table} visible={rows.length > 0}>
       <DataTableActionBarSelection table={table} />

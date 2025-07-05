@@ -13,7 +13,9 @@ import {  getErrorMessage } from "@/lib/handle-error";
 // import { findAvailableBed } from "@/queries/data-table-queries";
 
 import type { CreateRoomsSchema, UpdateRoomsSchema } from "../validations/rooms-validations";
-import { exportRoomData } from "@/queries/data-rooms-queris";
+import { exportRoomData } from "@/queries/rooms/export-rooms-queris";
+import { querisType } from "@/types";
+import { number } from "zod";
 
 
 
@@ -21,10 +23,10 @@ function revalidateEmployeeTags(userId: string) {
 
     revalidateTag("rooms");
     revalidateTag("counts");
-    revalidateTag("rooms-type-counts"); // FIX: Nama table yang benar
+    revalidateTag("rooms-type-counts"); 
     revalidateTag("rooms-capacity-counts");
     revalidateTag(`rooms-status-counts`);
-    revalidateTag(`user-${userId}`); // FIX: Tambah user-specific tag
+    revalidateTag(`user-${userId}`); 
 }
 
 
@@ -43,7 +45,7 @@ export async function createRoom(input: CreateRoomsSchema) {
         type: input.type,
          deskripcion: input.deskripcion,
         status: input.status,
-        statusCapacity: input.capacity_status,
+      
        meesId: input.mess
       })
       .returning({
@@ -83,7 +85,7 @@ export async function updateRoom(input: UpdateRoomsSchema & { id: number }) {
        meesId: input.mess,
          deskripcion: input.deskripcion,
         status: input.status,
-        statusCapacity: input.capacity_status
+      
       })
       .where(eq(rooms.id, input.id))
       .returning({
@@ -93,18 +95,7 @@ export async function updateRoom(input: UpdateRoomsSchema & { id: number }) {
       })
       .then(takeFirstOrThrow);
 
-revalidateTag("rooms");
-    revalidateTag("counts");
-          revalidateTag(`user-${user?.id}`); // FIX
-    if (data.type === input.type) {
- revalidateTag("rooms-type-counts");
-    }
-    if (data.statusCapacity === input.capacity_status) {
-        revalidateTag("rooms-capacity-counts");
-    }
-    if (data.status === input.status) {
-      revalidateTag(`rooms-status-counts`);
-    }
+revalidateEmployeeTags(user?.id!);
 
     return {
       data: null,
@@ -145,20 +136,7 @@ export async function updateRooms(input: {
         statusCapacity: rooms.statusCapacity,
       })
       .then(takeFirstOrThrow);
-revalidateTag("rooms");
-    revalidateTag("counts");
-          revalidateTag(`user-${user?.id}`); // FIX
-    if (data.type === input.type) {
- revalidateTag("rooms-type-counts");
-    }
-    if (data.statusCapacity === input.statusCapacity) {
-        revalidateTag("rooms-capacity-counts");
-    }
-    if (data.status === input.status) {
-      revalidateTag(`rooms-status-counts`);
-    }
-
-
+revalidateEmployeeTags(user?.id!);
 
     return {
       data: null,
@@ -227,7 +205,7 @@ export async function deleteRooms(input: { ids: number[] }) {
 
 
 
-export async function exportRoomsAction() {
+export async function exportRoomsAction({ roomId }:  querisType) {
   unstable_noStore();
   try {
    
@@ -240,8 +218,8 @@ export async function exportRoomsAction() {
             };
           }
       
-          const result = await exportRoomData(user);
-          
+          const result = roomId ? await exportRoomData({user : user, roomId:  roomId}) : await exportRoomData({user : user}) ;
+           
           if (!result.success) {
             return {
               success: false,
@@ -251,16 +229,19 @@ export async function exportRoomsAction() {
       
           // Format data untuk CSV/Excel
           const formattedData = result.data.map(emp => ({
-            ID: emp.id,
-            Name: emp.name ,
-            'Capacity Room': emp.capacity || 'N/A',
-             Type: emp.type,
-             Deskskripcion: emp.deskripcion  || 'N/A',
-                   'Status Capacity': emp.statusCapacity ,
+            // ID: emp.id,
+            "Nama Ruangan": emp.name ,
             
+            'Capacity Room': emp.capacity || 'N/A',
+            Type: emp.type,
+            Deskskripcion: emp.deskripcion  || 'N/A',
+            'Status Capacity': emp.statusCapacity ,
             Status: emp.status  ,
-            'Mess Name': emp.MessName  , // Ini akan terisi karena dari join
-            'Created At': emp.createdAt ? new Date(emp.createdAt).toLocaleDateString('id-ID') : 'N/A'
+            'Lokasi Mess': emp.MessName  , // Ini akan terisi karena dari join
+            'Total Penghuni': emp.totalEmployees,
+            'Daftar Penghuni':  emp.employeesNames,
+          
+           
           }));
           
 

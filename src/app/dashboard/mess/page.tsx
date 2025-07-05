@@ -15,7 +15,7 @@ import {
  getMess, 
  checkUserHasMess,
 
-} from "@/queries/data-mess-queris";
+} from "@/queries/mess/data-table-mess-queris";
 
 
 
@@ -39,7 +39,7 @@ export default async function Page(props: PageProps) {
     }, user!),
    getMessStatusCounts(user!),
    getMessTypeCounts(user!),
-   getMessCapacityCounts(user!),
+   getMessCapacityCounts({ user : user!}),
 
   ]);
 
@@ -47,14 +47,15 @@ export default async function Page(props: PageProps) {
   return (
     <>
   <header className="flex items-center justify-between ">
-            <h2 className="text-2xl font-bold tracking-tight">Mess Management</h2>
+            <h2 className="text-3xl  font-bold tracking-tight">Mess Management</h2>
           </header>
           <main>
 
-         <FeatureFlagsProvider data={userHasData}>
+         <FeatureFlagsProvider key="mess" data={userHasData}>
         
 
         <React.Suspense
+        key={JSON.stringify(searchParams)}
           fallback={
             <DataTableSkeleton
               columnCount={7}

@@ -2,7 +2,7 @@
 
 import { ThemeProvider } from '@/components/provider/theme-provider';
 import { ProgressProvider } from '@bprogress/next/app';
-import { Toaster } from 'sonner';
+import { Toaster } from "@/components/ui/fragments/sonner";
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { ActiveThemeProvider } from '@/components/provider/active-theme';
 const Providers = ({  activeThemeValue, children }:
@@ -25,7 +25,9 @@ const Providers = ({  activeThemeValue, children }:
       >
         <ProgressProvider 
             height="1.5px"
-            color={'var(--accent-foreground)'}
+color={'var(--accent-foreground)'}
+
+     
             options={{ 
                 showSpinner: false,
                 minimum: 0.3,
@@ -36,8 +38,8 @@ const Providers = ({  activeThemeValue, children }:
         >
     <NuqsAdapter>{children}</NuqsAdapter>
         </ProgressProvider>
-   </ThemeProvider>
    <Toaster />
+   </ThemeProvider>
   </ActiveThemeProvider>
 
     );

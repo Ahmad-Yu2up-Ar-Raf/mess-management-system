@@ -5,6 +5,7 @@ import type { DataTableRowAction } from "@/types/data-table";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
  
+  Building2,
   CalendarIcon,
   CheckCircle2,
 
@@ -47,6 +48,7 @@ import { getErrorMessage } from "@/lib/handle-error";
 import { updateEmploye } from "@/lib/action/employee-actions";
 import { getGenderIcon, getRoleIcon, getStatusIcon } from "@/lib/utils/employee-utils";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 interface GetTasksTableColumnsProps {
   statusCounts: Record<Employes["status"], number>;
@@ -64,7 +66,14 @@ interface GetTasksTableColumnsProps {
 
 
 interface Colum extends Employes {
-  room: string
+  room: {
+    id:number,
+  name:  string
+  }
+  mess:  {
+    id:number,
+  name:  string
+  }
 }
 
 export function getTasksTableColumns({
@@ -107,7 +116,15 @@ export function getTasksTableColumns({
       header: ({ column }) => (
         <DataTableColumnHeader  column={column} title="Name" />
       ),
-      cell: ({ row }) => <div className=" min-w-30 ">{row.getValue("name")}</div>,
+      cell: ({ row }) =>    (
+<div className="min-w-30 ">
+
+      <Link href={`/dashboard/employe/${row.original.id}`}>
+        
+        <span className=" underline-offset-4  hover:underline">{row.getValue("name")}</span>
+        </Link>
+</div>
+      ),
     meta: {
         label: "Name",
         placeholder: "Search name...",
@@ -123,7 +140,7 @@ export function getTasksTableColumns({
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="Nik" />
       ),
-      cell: ({ row }) => <div  className=" min-w-40 ">{row.getValue("nik")}</div>,
+      cell: ({ row }) => <div  className={cn("min-w-25 ", !row.getValue("nik") ? 'text-muted-foreground ' : 'font-mono!' )}>{row.getValue("nik") ? row.getValue("nik") : 'N/A'}</div>,
           meta: {
         label: "Nik",
      
@@ -141,12 +158,49 @@ export function getTasksTableColumns({
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="Phone" />
       ),
-      cell: ({ row }) => <div className={cn("min-w-25 ", !row.getValue("phone") && 'text-muted-foreground ' )}>{row.getValue("phone") ? row.getValue("phone") : 'N/A'}</div>,
+      cell: ({ row }) => <div className={cn("min-w-25  ", !row.getValue("phone") ? 'text-muted-foreground ' : 'font-mono!' )}>{row.getValue("phone") ? row.getValue("phone") : 'N/A'}</div>,
           meta: {
         label: "Phone",
         // placeholder: "Search name...",
         variant: "text",
         icon: Phone,
+      },
+      enableSorting: false,
+      enableHiding: true,
+    },
+         {
+      id: "mess",
+      accessorKey: "mess",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Mess" />
+      ),
+      cell: ({ row }) => {
+        const mess = row.original.mess;
+        
+        if (!mess) {
+          return (
+            <div className="text-muted-foreground min-w-36">
+            N\A
+            </div>
+          );
+        }
+        
+        return (
+          <div className=" min-w-40 ">
+
+       <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
+            <Building2 />
+            <Link href={`/dashboard/mess/${mess.id}`}>
+            <span className="capitalize  underline-offset-4 hover:underline">{mess.name}</span>
+            </Link>
+          </Badge>
+          </div>
+        );
+      },
+      meta: {
+        label: "Mess",
+        variant: "text",
+        icon: Building2,
       },
       enableSorting: false,
       enableHiding: true,
@@ -172,7 +226,10 @@ export function getTasksTableColumns({
         return (
        <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
             <DoorOpen />
-            <span className="capitalize">{room}</span>
+           
+              <Link href={`/dashboard/rooms/${room.id}`}>
+               <span className="capitalize underline-offset-4 hover:underline">{room.name}</span>
+            </Link>
           </Badge>
         );
       },
@@ -310,6 +367,8 @@ export function getTasksTableColumns({
       id: "actions",
       cell: function Cell({ row }) {
         const [isUpdatePending, startUpdateTransition] = React.useTransition();
+ 
+
 
         return (
           <DropdownMenu modal={false}>
@@ -323,11 +382,22 @@ export function getTasksTableColumns({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-40">
+               
               <DropdownMenuItem
                 onSelect={() => setRowAction({ row, variant: "update" })}
               >
                 Edit
               </DropdownMenuItem>
+                 <Link className="w-full " href={`/dashboard/employe/${row.original.id}`}>
+                 <DropdownMenuItem
+                       className=" cursor-pointer"
+                            >
+                              
+                      view 
+                     
+                            
+                            </DropdownMenuItem>
+                                     </Link>
                  <DropdownMenuSub>
                 <DropdownMenuSubTrigger>Status</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -339,14 +409,7 @@ export function getTasksTableColumns({
                           updateEmploye({
                             id: row.original.id,
                             status: value as Employes["status"],
-                            name:  row.original.name || undefined as any,
-                            role: row.original.role,
-                            birth: row.original.birth ? new Date(row.original.birth) : undefined,
-                            phone: row.original.phone || undefined,
-                            nik:  row.original.nik ? row.original.nik : undefined as any,
-                            address: row.original.address || undefined,
-                            email:  row.original.email || undefined,
-                            gender: row.original.gender
+                           
                           }),
                           {
                             loading: "Updating...",
@@ -380,6 +443,7 @@ export function getTasksTableColumns({
             </DropdownMenuContent>
           </DropdownMenu>
         );
+        
       },
       size: 40,
     },
