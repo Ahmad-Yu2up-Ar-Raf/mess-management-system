@@ -466,7 +466,7 @@ export async function getEmployesGenderCounts({ input, user, messId, roomId }:  
             ) : undefined;
 
         const data = await db.transaction(async (tx) => {
-          let query = messId ? tx
+          const query = messId ? tx
             .select({
               gender: employee.gender,
               count: count(),
