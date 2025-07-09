@@ -4,7 +4,7 @@ export const links = {
   sourceCode: "https://github.com/Ahmad-Yu2up-Ar-Raf",
   ownerName: "Ahmad Yusuf Ar-Rafi",
   ownerEmail: "yusufzolldyck@gmail.com",
-  appUrl: "https://dormflow.com", 
+  appUrl: "https://dormflow.vercel.app", 
   supportEmail: "ahmad.yusuf.pesat@gmail.com",
 } as const;
 
