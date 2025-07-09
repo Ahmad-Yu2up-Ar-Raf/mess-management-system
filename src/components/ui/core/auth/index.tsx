@@ -163,7 +163,7 @@ export default function AuthView({
             <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
               <DoorOpen className="size-4" />
             </div>
-            <span className="  ">{process.env.NODE_ENV}</span>
+            <span className="  ">DormFlow.</span>
           </div>
         </div>
         {formState.success ?

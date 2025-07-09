@@ -24,7 +24,7 @@ export default async function Page(props: PageProps) {
  const user = await getUser();
   const searchParams = await props.searchParams;
   const search = DateRange.parse(searchParams);
-console.log( process.env.NODE_ENV )
+
   // console.log(...search.createdAt)
   const promises = Promise.all([
     ReportDataQueris({
