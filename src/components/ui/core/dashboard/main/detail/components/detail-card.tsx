@@ -7,10 +7,18 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Mess, Rooms } from "@/db/schema"
 
 
-interface Roomtype extends Rooms {
-    MessName: string ;
-}
 
+interface Roomtype {
+   id: number;
+    name: string;
+    type: "male" | "female" | "mixture";
+    capacity: number | null;
+    deskripcion: string | null;
+    createdAt: string;
+    status: "active" | "not-active";
+    statusCapacity: "full" | "available";
+    MessName: string | null;
+}
 
 
 
@@ -20,7 +28,7 @@ interface DetailCardProps {
   description?: string
   variant?: "default" | "outline" | "ghost" | "gradient"
   messData?: Mess
-  roomData?: Roomtype
+  roomData?: Roomtype | null  
 }
 
 const getStatusColor = (status: string) => {

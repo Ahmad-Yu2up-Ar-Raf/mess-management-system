@@ -17,6 +17,7 @@ import DetailCard from '../../components/detail-card';
 
 
 
+
 interface type {
   promises: Promise<
     [
@@ -53,6 +54,9 @@ getroomDetail,
     getEmployeeStatusCounts
     ] = React.use(promises);
   
+
+
+
 
   const roomDetail =  getroomDetail.data || null;
 
@@ -105,7 +109,8 @@ const dataCards: DataCard[] = [
             </div>
       <div className=" *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs grid grid-cols-1 gap-4 lg:grid-cols-2    ">
 
-              <DetailCard description='Showing detailed rooms information  '  roomData={roomDetail}/>
+              <DetailCard description='Showing detailed rooms information  '
+                roomData={roomDetail}/>
                            <ChartAreaInteractive chartData={
                              Array.isArray(getEmployesCountsByDate)
                                ? getEmployesCountsByDate.map(item => ({
