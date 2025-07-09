@@ -45,10 +45,11 @@ import {
 import { formatDate } from "@/lib/format";
 import { getErrorMessage } from "@/lib/handle-error";
 
-import { updateEmploye } from "@/lib/action/employee-actions";
+import { exportEmployeeAction, updateEmploye } from "@/lib/action/employee-actions";
 import { getGenderIcon, getRoleIcon, getStatusIcon } from "@/lib/utils/employee-utils";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { exportDataToExcel } from "@/lib/export";
 
 interface GetTasksTableColumnsProps {
   statusCounts: Record<Employes["status"], number>;
@@ -117,12 +118,12 @@ export function getTasksTableColumns({
         <DataTableColumnHeader  column={column} title="Name" />
       ),
       cell: ({ row }) =>    (
-<div className="min-w-30 ">
+<div className="min-w-30 " >
 
-      <Link href={`/dashboard/employe/${row.original.id}`}>
+    
         
-        <span className=" underline-offset-4  hover:underline">{row.getValue("name")}</span>
-        </Link>
+        <span className=" hover:underline underline-offset-4  cursor-pointer "     onClick={() => setRowAction({ row, variant: "update" })}>{row.getValue("name")}</span>
+      
 </div>
       ),
     meta: {
@@ -367,7 +368,54 @@ export function getTasksTableColumns({
       id: "actions",
       cell: function Cell({ row }) {
         const [isUpdatePending, startUpdateTransition] = React.useTransition();
+   const [isExporting, setIsExporting] = React.useState(false);
  
+   const handleExportEmployee = async () => {
+     try {
+       setIsExporting(true);
+       
+       // Show loading toast
+       toast.loading("Exporting employee data...", {
+         id: "export-loading"
+       });
+ 
+       // Fetch data from server
+       const result =  await exportEmployeeAction({ employeId: row.original.id })   ;
+       
+       if (!result.success) {
+         toast.error(result.error || "Failed to export data", {
+           id: "export-loading"
+         });
+         return;
+       }
+ 
+       if (!result.data || result.data.length === 0) {
+         toast.warning("No employee data to export", {
+           id: "export-loading"
+         });
+         return;
+       }
+ 
+       // Export menggunakan function baru
+       exportDataToExcel(
+         result.data, 
+         `employee-data-${new Date().toISOString().split('T')[0]}`
+       );
+ 
+       // Success toast
+       toast.success(`Successfully exported ${row.original.name} employee records`, {
+         id: "export-loading"
+       });
+ 
+     } catch (error) {
+       console.error('Export error:', error);
+       toast.error("An error occurred while exporting", {
+         id: "export-loading"
+       });
+     } finally {
+       setIsExporting(false);
+     }
+   };
 
 
         return (
@@ -388,16 +436,12 @@ export function getTasksTableColumns({
               >
                 Edit
               </DropdownMenuItem>
-                 <Link className="w-full " href={`/dashboard/employe/${row.original.id}`}>
-                 <DropdownMenuItem
-                       className=" cursor-pointer"
-                            >
-                              
-                      view 
-                     
-                            
-                            </DropdownMenuItem>
-                                     </Link>
+              <DropdownMenuItem
+                onSelect={() => handleExportEmployee()}
+              >
+                Export
+              </DropdownMenuItem>
+        
                  <DropdownMenuSub>
                 <DropdownMenuSubTrigger>Status</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>

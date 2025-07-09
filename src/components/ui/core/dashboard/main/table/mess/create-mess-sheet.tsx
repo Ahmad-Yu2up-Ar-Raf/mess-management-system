@@ -79,6 +79,7 @@ export function CreateTaskSheet({trigger = false, ...props}: type) {
     defaultValues: {
       name: "",
       capacityRoom: 30,
+      capacityEmploye: 0,
      
     },
     resolver: zodResolver(createMesschema),

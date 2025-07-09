@@ -19,7 +19,7 @@ import {
 import { filterColumns } from "@/lib/filter-columns";
 import { unstable_cache } from "@/lib/unstable-cache";
 import { User } from "@supabase/supabase-js";
-import type {    GetCountsSchema, GetMessSchema } from "@/lib/validations/mess-validations";
+
 import { querisType } from "@/types";
 
 const mess = schema.mess
@@ -67,19 +67,19 @@ export async function checkUserHasMess(user: User): Promise<boolean> {
 
 
 
-export async function getMess(input: GetMessSchema, user: User) {
+export async function getMess({getMessInput, user}: querisType ) {
   return unstable_cache(
     async () => {
       try {
-        const offset = (input.page - 1) * input.perPage;
-        const advancedTable =
-          input.filterFlag === "advancedFilters" ||
-          input.filterFlag === "commandFilters";
+        const offset = (getMessInput?.page! - 1) * getMessInput?.perPage!;
+        const advancedTable = getMessInput &&
+          getMessInput.filterFlag === "advancedFilters" ||
+       getMessInput &&   getMessInput.filterFlag === "commandFilters";
 
         const advancedWhere = filterColumns({
           table: mess,
-          filters: input.filters,
-          joinOperator: input.joinOperator,
+          filters:  getMessInput?.filters!,
+          joinOperator: getMessInput?.joinOperator!,
         });
 
         const userFilter = eq(mess.userId, user!.id);
@@ -88,33 +88,33 @@ export async function getMess(input: GetMessSchema, user: User) {
           ? and(userFilter, advancedWhere)
           : and(
               userFilter,
-              input.name ? ilike(mess.name, `%${input.name}%`) : undefined,
-              input.status.length > 0
-                ? inArray(mess.status, input.status)
+       getMessInput &&       getMessInput.name ? ilike(mess.name, `%${getMessInput.name}%`) : undefined,
+        getMessInput &&      getMessInput.status.length > 0
+                ? inArray(mess.status, getMessInput.status)
                 : undefined,
-              input.statusCapacity.length > 0
-                ? inArray(mess.statusCapacity, input.statusCapacity)
+     getMessInput &&         getMessInput.statusCapacity.length > 0
+                ? inArray(mess.statusCapacity, getMessInput.statusCapacity)
                 : undefined,
-              input.type.length > 0
-                ? inArray(mess.type, input.type)
+       getMessInput &&       getMessInput.type.length > 0
+                ? inArray(mess.type, getMessInput.type)
                 : undefined,
-              input.createdAt.length > 0
+         getMessInput &&     getMessInput.createdAt.length > 0
                 ? and(
-                    input.createdAt[0]
+                    getMessInput.createdAt[0]
                       ? gte(
                          mess.createdAt,
                           (() => {
-                            const date = new Date(input.createdAt[0]);
+                            const date = new Date(getMessInput.createdAt[0]);
                             date.setHours(0, 0, 0, 0);
                             return date.toISOString();
                           })(),
                         )
                       : undefined,
-                    input.createdAt[1]
+                    getMessInput.createdAt[1]
                       ? lte(
                         mess.createdAt,
                           (() => {
-                            const date = new Date(input.createdAt[1]);
+                            const date = new Date(getMessInput.createdAt[1]);
                             date.setHours(23, 59, 59, 999);
                             return date.toISOString();
                           })(),
@@ -125,8 +125,8 @@ export async function getMess(input: GetMessSchema, user: User) {
             );
 
         const orderBy =
-          input.sort.length > 0
-            ? input.sort.map((item) =>
+     getMessInput &&     getMessInput.sort.length > 0
+            ? getMessInput.sort.map((item) =>
                 item.desc ? desc(mess[item.id]) : asc(mess[item.id]),
               )
             : [asc(mess.createdAt)];
@@ -165,11 +165,12 @@ export async function getMess(input: GetMessSchema, user: User) {
               status: mess.status,
               type: mess.type, 
               statusCapacity: mess.statusCapacity,
+             capacityEmploye: mess.capacityEmploye,
               roomCount: roomCount.count,
               employeeCount: employeeCount.count,
             })
             .from(mess)
-            .limit(input.perPage)
+            .limit(getMessInput?.perPage!)
             .leftJoin(roomCount, eq(mess.id, roomCount.messId))
             .leftJoin(employeeCount, eq(mess.id, employeeCount.messId))
             .offset(offset)
@@ -190,14 +191,14 @@ export async function getMess(input: GetMessSchema, user: User) {
 
         return {
           data,
-          pageCount: Math.ceil(total / input.perPage),
+          pageCount: Math.ceil(total / getMessInput?.perPage!),
         };
       } catch (err) {
         console.error("[Query Error]:", err);
         return { data: [], pageCount: 0 };
       }
     },
-    [`mess-${user!.id}`, JSON.stringify(input)],
+    [`mess-${user!.id}`, JSON.stringify(getMessInput)],
     {
       revalidate: 1,
       tags: [`user-${user!.id}`, "mess"],

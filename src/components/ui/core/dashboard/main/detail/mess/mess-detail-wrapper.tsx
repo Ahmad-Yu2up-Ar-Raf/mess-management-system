@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/fragments/button';
 import { Building2, Download, LucideLoader} from 'lucide-react';
 
 
-import { getMessDetail } from '@/queries/mess/detail-mess-queris'
+import {  getMessName } from '@/queries/mess/detail-mess-queris'
 
 import { tabsLinktype } from '@/types';
 import TabsLink from '@/components/ui/fragments/Tabs-Link';
@@ -23,16 +23,17 @@ import { exportDataToExcel } from '@/lib/export';
 interface type {
   promises: Promise<
     [
-      Awaited<ReturnType<typeof getMessDetail>>,
+      Awaited<ReturnType<typeof getMessName>>,
     
       
     ]
   >;
   children?: React.ReactNode
+  id : number
 }
 
 
-function Detail({ promises , children}: type) {
+function Detail({ promises , id, children}: type) {
 
   const [
     messDetailResult,
@@ -46,17 +47,14 @@ function Detail({ promises , children}: type) {
 
 
 const  paths = usePathname()
-const dataId  =  messDetail?.id
-const overviewUrl : string = `/dashboard/mess/${dataId}/overview`
+const dataId  =  id
+const overviewUrl : string = `/dashboard/mess/${dataId}`
 const Tabslink: tabsLinktype[] = [
   { 
    link: `/dashboard/mess/${dataId}`,
-     name: 'General'
-  },
-  { 
-   link: overviewUrl ,
      name: 'Overview'
   },
+
   { 
    link: `/dashboard/mess/${dataId}/rooms`,
      name: 'Rooms'
@@ -74,7 +72,7 @@ const Tabslink: tabsLinktype[] = [
       setIsExporting(true);
       
       // Show loading toast
-      toast.loading("Exporting rooms data...", {
+      toast.loading("Exporting mess data...", {
         id: "export-loading"
       });
 
@@ -169,6 +167,9 @@ if (messDetail)
   <TabsLink Tabslink={Tabslink}/>
 
       {children}
+
+
+
 
 
       </div>

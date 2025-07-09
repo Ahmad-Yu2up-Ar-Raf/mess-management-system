@@ -36,7 +36,7 @@ export default async function Page( props  : PageProps) {
 
   const promisesEmploye = Promise.all([
     getEmploye({
-      input: {
+      getEmployeInput: {
       ...searchEmploye,
       filters: validFiltersEmploye,
       },
@@ -75,7 +75,7 @@ RoomsAvailable(user!)
                  
          
                  <React.Suspense
-                  key={JSON.stringify(searchParams)}
+              
                    fallback={
                      <DataTableSkeleton
                        columnCount={7}
@@ -93,7 +93,7 @@ RoomsAvailable(user!)
                      />
                    }
                  >
-                   <EmployeTable promises={promisesEmploye} />
+                   <EmployeTable roomId={id} promises={promisesEmploye} />
                  </React.Suspense>
               </FeatureFlagsProvider> 
 </main>

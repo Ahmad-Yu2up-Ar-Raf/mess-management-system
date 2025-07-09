@@ -41,10 +41,11 @@ interface TasksTableProps {
   
     ]
   >;
-
+  roomId ? : number
+  messId ? : number
 }
 
-export function TasksTable({ promises, }: TasksTableProps) {
+export function TasksTable({ promises, roomId, messId }: TasksTableProps) {
   const { enableAdvancedFilter, filterFlag } = useFeatureFlags();
 
   const [
@@ -54,7 +55,7 @@ export function TasksTable({ promises, }: TasksTableProps) {
     genderCounts,
     RoomsAvailable
   ] = React.use(promises);
-
+ const available = RoomsAvailable ? RoomsAvailable.map(({ mess, rooms }) => ({ mess, room: rooms })) : []
   const [rowAction, setRowAction] =
     React.useState<DataTableRowAction<Employes> | null>(null);
 
@@ -116,14 +117,14 @@ export function TasksTable({ promises, }: TasksTableProps) {
           </DataTableAdvancedToolbar>
         ) : (
           <DataTableToolbar table={table}>
-             <TasksTableToolbarActions/>
+             <TasksTableToolbarActions roomId={roomId} messId={messId}/>
             <DataTableSortList table={table} align="end" />
           </DataTableToolbar>
         )}
          
       </DataTable>
       <UpdateTaskSheet
-      availableRooms={RoomsAvailable}
+      availableRooms={available}
    
         open={rowAction?.variant === "update"}
         onOpenChange={() => setRowAction(null)}

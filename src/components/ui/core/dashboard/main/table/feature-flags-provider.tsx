@@ -95,7 +95,6 @@ export function FeatureFlagsProvider({ children, TableName ,  availableRooms, da
   const availablemess = availableMess ? React.use(availableMess)[0] : null;
 
 
-
   const onFilterFlagChange = React.useCallback(
     (value: FilterFlag) => {
       setFilterFlag(value);
@@ -114,9 +113,9 @@ export function FeatureFlagsProvider({ children, TableName ,  availableRooms, da
 
 
 
-  
+  const available = availablerooms ? availablerooms.map(({ mess, rooms }) => ({ mess, room: rooms })) : []
  const paths = usePathname()
-       
+
     const pathNames = paths.split('/').filter( path => path )
     const pathCurent = TableName  ? TableName : pathNames[pathNames.length - 1]
   const [open, setOpen] = React.useState(false)
@@ -128,10 +127,10 @@ const isMobile = useIsMobile()
 // console.log(TableName)
 
  const renderSheetComponents = () => {
-    if (isEmploye  ) {
+    if (isEmploye) {
       return (
         <CreateEmployeeSheet 
-          availableRooms={availablerooms!} 
+          availableRooms={available}
           trigger={true} 
           open={open} 
           onOpenChange={setOpen}

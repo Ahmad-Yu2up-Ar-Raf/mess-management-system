@@ -19,7 +19,6 @@ import {
 import { filterColumns } from "@/lib/filter-columns";
 import { unstable_cache } from "@/lib/unstable-cache";
 import { User } from "@supabase/supabase-js";
-import type { GetEmployeSchema } from "@/lib/validations/employee-validations";
 
 import { querisType } from "@/types";
 
@@ -69,33 +68,23 @@ export async function checkUserHasEmployees({user, messId, roomId} :  querisType
   )();
 }
 
-interface typeGet {
-  input: GetEmployeSchema,
-   user: User
-   messId? : number
-   roomId?: number
-  
-}
-
-
-
   
 
 
-export async function getEmploye({input,  user,  messId, roomId}: typeGet) {
+export async function getEmploye({getEmployeInput,  user,  messId, roomId}: querisType) {
   return unstable_cache(
     async () => {
       try {
       
-        const offset = (input.page - 1) * input.perPage;
-        const advancedTable =
-          input.filterFlag === "advancedFilters" ||
-          input.filterFlag === "commandFilters";
+        const offset = (getEmployeInput?.page! - 1) * getEmployeInput?.perPage!;
+        const advancedTable = 
+               getEmployeInput &&    getEmployeInput.filterFlag === "advancedFilters" ||
+               getEmployeInput &&    getEmployeInput.filterFlag === "commandFilters";
 
         const advancedWhere = filterColumns({
           table: employee,
-          filters: input.filters,
-          joinOperator: input.joinOperator,
+          filters: getEmployeInput?.filters!,
+          joinOperator: getEmployeInput?.joinOperator!,
         });
 
         const userFilter = eq(employee.userId, user!.id);
@@ -118,34 +107,34 @@ export async function getEmploye({input,  user,  messId, roomId}: typeGet) {
         const where = advancedTable
           ? and(...baseFilters)
           : and(
-              ...baseFilters,
-              input.name ? ilike(employee.name, `%${input.name}%`) : undefined,
-              input.status.length > 0
-                ? inArray(employee.status, input.status)
+              ...baseFilters, 
+        getEmployeInput &&      getEmployeInput.name ? ilike(employee.name, `%${getEmployeInput.name}%`) : undefined,
+                getEmployeInput &&       getEmployeInput.status.length > 0
+                ? inArray(employee.status, getEmployeInput.status)
                 : undefined,
-              input.role.length > 0
-                ? inArray(employee.role, input.role)
+                 getEmployeInput &&      getEmployeInput.role.length > 0
+                ? inArray(employee.role, getEmployeInput.role)
                 : undefined,
-              input.gender.length > 0
-                ? inArray(employee.gender, input.gender)
+                  getEmployeInput &&     getEmployeInput.gender.length > 0
+                ? inArray(employee.gender, getEmployeInput.gender)
                 : undefined,
-              input.createdAt.length > 0
+                  getEmployeInput &&     getEmployeInput.createdAt.length > 0
                 ? and(
-                    input.createdAt[0]
+                  getEmployeInput &&           getEmployeInput.createdAt[0]
                       ? gte(
                           employee.createdAt,
                           (() => {
-                            const date = new Date(input.createdAt[0]);
+                            const date = new Date(getEmployeInput.createdAt[0]);
                             date.setHours(0, 0, 0, 0);
                             return date.toISOString();
                           })(),
                         )
                       : undefined,
-                    input.createdAt[1]
+                    getEmployeInput.createdAt[1]
                       ? lte(
                           employee.createdAt,
                           (() => {
-                            const date = new Date(input.createdAt[1]);
+                            const date = new Date(getEmployeInput.createdAt[1]);
                             date.setHours(23, 59, 59, 999);
                             return date.toISOString();
                           })(),
@@ -156,8 +145,8 @@ export async function getEmploye({input,  user,  messId, roomId}: typeGet) {
             );
 
         const orderBy =
-          input.sort.length > 0
-            ? input.sort.map((item) =>
+              getEmployeInput &&     getEmployeInput.sort.length > 0
+            ? getEmployeInput.sort.map((item) =>
                 item.desc ? desc(employee[item.id]) : asc(employee[item.id]),
               )
             : [asc(employee.createdAt)];
@@ -210,7 +199,7 @@ export async function getEmploye({input,  user,  messId, roomId}: typeGet) {
           const data = await dataQuery
             .where(where)
             .orderBy(...orderBy)
-            .limit(input.perPage)
+            .limit(getEmployeInput?.perPage!)
             .offset(offset);
 
           const total = await countQuery
@@ -224,14 +213,14 @@ export async function getEmploye({input,  user,  messId, roomId}: typeGet) {
 
         return {
           data,
-          pageCount: Math.ceil(total / input.perPage),
+          pageCount: Math.ceil(total / getEmployeInput?.perPage!),
         };
       } catch (err) {
         console.error("[Query Error]:", err);
         return { data: [], pageCount: 0 };
       }
     },
-    [`employee-list-${user!.id}${messId ? `employe-data-mess-${messId}` : roomId ? `employe-data-room-${roomId}` : ''}  `, JSON.stringify(input)], // ✅ Update cache key
+    [`employee-list-${user!.id}${messId ? `employe-data-mess-${messId}` : roomId ? `employe-data-room-${roomId}` : ''}  `, JSON.stringify(getEmployeInput)], // ✅ Update cache key
     {
       revalidate: 1,
       tags: [`user-${user!.id}`, "employee", "employee-list"],
@@ -326,7 +315,7 @@ export async function getEmployeeStatusCounts({user, messId, roomId, input}:  qu
         return { active: 0, "not-active": 0 };
       }
     },
-    [`employee-status-counts-${user!.id}${messId ? `-mess-${messId}` : roomId ?  `-room-${roomId}` : ''}`],
+    [`employee-status-counts-${user!.id}${messId ? `-mess-${messId}` : roomId ?  `-room-${roomId}` : ''}`  , JSON.stringify(input)],
     {
       revalidate: 60,
       tags: [`user-${user!.id}`, "employee", "employee-status-counts", "counts"],
@@ -550,14 +539,24 @@ tx
 
 
 
-export async function RoomsAvailable(user: User): Promise<schema.Rooms[]> {
+export async function RoomsAvailable(user: User) {
   return unstable_cache(
     async () => {
       try {
         const Room = schema.rooms;
-           const data = await db
-          .select()
+        const mess = schema.mess;
+        
+        // Query untuk mendapatkan data flat
+        const rawData = await db
+          .select({
+         
+            messName: mess.name,
+            roomId: Room.id,
+            roomName: Room.name,
+            createdAt: Room.createdAt
+          })
           .from(Room)
+          .leftJoin(mess, eq(Room.meesId, mess.id))
           .where(
             and(
               eq(Room.userId, user!.id),
@@ -565,9 +564,44 @@ export async function RoomsAvailable(user: User): Promise<schema.Rooms[]> {
               eq(Room.statusCapacity, "available")
             )
           )
-                 .orderBy(desc(Room.createdAt));
-         
-        return data;
+          .orderBy(desc(Room.createdAt));
+
+        // Kelompokkan data berdasarkan mess
+        const groupedData = rawData.reduce((acc, item) => {
+          const messId = item.messName;
+          
+          // Cari apakah mess sudah ada di accumulator
+          const existingMess = acc.find(group => group.mess === messId);
+          
+          if (existingMess) {
+            // Jika mess sudah ada, tambahkan ruangan ke array rooms
+            existingMess.rooms.push({
+              id: item.roomId,
+              name: item.roomName
+            });
+          } else {
+            // Jika mess belum ada, buat grup baru
+            acc.push({
+          
+              mess: item?.messName!,
+              rooms: [{
+                id: item.roomId,
+                name: item.roomName
+              }]
+            });
+          }
+          
+          return acc;
+        }, [] as Array<{
+     
+          mess: string;
+          rooms: Array<{
+            id: number;
+            name: string;
+          }>;
+        }>);
+
+        return groupedData;
       } catch (err) {
         console.error("[RoomsAvailable Error]:", err);
         return [];
@@ -576,11 +610,10 @@ export async function RoomsAvailable(user: User): Promise<schema.Rooms[]> {
     [`user-rooms-available-${user!.id}`],
     {
       revalidate: 60,
-      tags: [`user-${user!.id}`, "rooms", "user-rooms"],
+      tags: [`user-${user!.id}`, "rooms", "mess", "user-rooms"],
     },
   )();
 }
-
 
 
 

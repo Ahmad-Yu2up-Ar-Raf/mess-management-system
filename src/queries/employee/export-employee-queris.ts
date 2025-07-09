@@ -5,6 +5,7 @@ import * as schema from "@/db/schema";
 import {
 
   and,
+  asc,
   desc,
   eq,
 
@@ -35,13 +36,14 @@ const employee = schema.employes
 
 
 
-export async function exportEmployeeData({user , employeId}: querisType) {
+export async function exportEmployeeData({user , employeId, messId, roomId}: querisType) {
   return unstable_cache(
     async () => {
       try {
         const employeFilter = employeId ?  eq(employee.id, employeId) : undefined
 const userFilter = eq(employee.userId, user!.id)
-const where = and(userFilter, employeFilter)
+const whereRoom = roomId ? eq(employee.roomId, roomId) : undefined
+const where = messId ? and(userFilter, employeFilter, whereRoom, eq(schema.rooms.meesId, messId)) :   and(userFilter, employeFilter, whereRoom)
         const employees = await db
           .select({
             id: employee.id,
@@ -62,7 +64,7 @@ const where = and(userFilter, employeFilter)
           .leftJoin(schema.rooms, eq(employee.roomId, schema.rooms.id))
           .leftJoin(schema.mess, eq(schema.rooms.meesId, schema.mess.id))
           .where(where)
-          .orderBy(desc(employee.createdAt));
+          .orderBy(asc(employee.createdAt));
 
         return {
           success: true,
@@ -80,7 +82,7 @@ const where = and(userFilter, employeFilter)
         };
       }
     },
-    [`export-employee-data-${user!.id}${employeId && `-employe-${employeId}`}`, `export-employe-${employeId}`],
+    [`export-employee-data-${user!.id}${employeId && `-employe-${employeId}`}`, `export-user-rooms-${roomId}-employe`, `export-user-mess-${messId}-employe` , `export-employe-${employeId}`],
     {
       revalidate: 1, // Cache 1 detik saja untuk data export
       tags: [`user-${user!.id}`, "employee", "export"],

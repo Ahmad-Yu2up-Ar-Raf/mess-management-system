@@ -30,9 +30,10 @@ import { CalendarIcon, Check, ChevronsUpDown, DoorOpen, Loader2 } from "lucide-r
 import { Calendar } from "@/components/ui/fragments/calendar";
 import { format } from "date-fns";
 import { PhoneInput } from "@/components/ui/fragments/phone-input";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/fragments/command";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/fragments/command";
 import { Skeleton } from "@/components/ui/fragments/skeleton";
 import { ScrollArea } from "@/components/ui/fragments/scroll-area";
+import { availableRooms } from "@/types";
 
 
 
@@ -43,7 +44,7 @@ interface TaskFormProps<T extends FieldValues>
   onSubmit: (data: T) => void;
   isPending: boolean;
    currentEmployee?: Employes;
-   availableRooms: Rooms[]
+   availableRooms: availableRooms[]
 
 }
 
@@ -123,7 +124,7 @@ export function TaskForm<T extends FieldValues>({
                         }
                       >
      <FormField
-      disabled={isPending }
+      disabled={isPending}
       control={form.control}
       defaultValue={ currentEmployee?.roomId && currentEmployee.roomId as any }
       name={"room" as FieldPath<T>}
@@ -143,9 +144,12 @@ export function TaskForm<T extends FieldValues>({
                             )}
                           >
                             { field.value ? (
-                              availableRooms.find(
-                                (room) => room.id === field.value
-                              )?.name || "Room not found"
+                              (() => {
+                                const found = availableRooms
+                                  .flatMap((room) => room.room)
+                                  .find((item) => item.id === field.value);
+                                return found?.name || `Room ${field.value}` || "Room not found";
+                              })()
                             ) : (
                               "Select room"
                             )}
@@ -163,34 +167,40 @@ export function TaskForm<T extends FieldValues>({
                             <CommandEmpty>
                              No room found
                             </CommandEmpty>
-                              {availableRooms.map((room, i) => (
+                              {availableRooms.map((room, i) => {
+                                    const isLast = availableRooms.length === i + 1
+                              return(
                                   <React.Fragment key={i}>
 
-                            <CommandGroup >
+                            <CommandGroup heading={room.mess} >
+                              {room.room.map((item, i) => (
+
                                 <CommandItem
-                                  value={room.name || `Room ${room.id}`}
-                                  key={room.id}
+                                  value={item.name || `Room ${item.id}`}
+                                  key={item.id}
                                   onSelect={() => {
-                                    form.setValue("room" as FieldPath<T>,  room.id as any);
+                                    form.setValue("room" as FieldPath<T>,  item.id as any);
                                   }}
                                   className=" flex justify-between items-center"
                                 >
                                 <div className=" flex  gap-3 items-center">
    <DoorOpen className=" size-4 text-accent-foreground" />
-                                  {room.name || `Room ${room.id}`}
+                                  {item.name || `Room ${item.id}`}
                                 </div>
                                   <Check
                                     className={cn(
                                       "mr-2 h-4 w-4",
-                                      room.id === field.value
+                                      item.id === field.value
                                         ? "opacity-100"
                                         : "opacity-0"
                                     )}
                                   />
                                 </CommandItem>
-                            </CommandGroup>
-                                  </React.Fragment>
                               ))}
+                            </CommandGroup>
+                            {!isLast && <CommandSeparator/>}
+                                  </React.Fragment>
+                              )})}
                       
                           </CommandList>
                         </Command>

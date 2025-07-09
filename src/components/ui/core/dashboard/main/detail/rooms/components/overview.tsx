@@ -9,6 +9,8 @@ import { SectionCards } from '../../../report/components/section-card';
 import { ChartAreaInteractive } from '../../../report/components/chart/chart-area-interactive';
 import { ChartPie } from '../../../report/components/chart/chart-pie-donut-text';
 import { getEmployeeStatusCounts, getEmployesGenderCounts, getEmployesRoleCounts } from '@/queries/employee/data-table-employee-queries';
+import { getroomDetail } from '@/queries/rooms/detail-rooms-queris';
+import DetailCard from '../../components/detail-card';
 
 
 
@@ -19,6 +21,7 @@ interface type {
   promises: Promise<
     [
    
+      Awaited<ReturnType<typeof getroomDetail>>,
       Awaited<ReturnType<typeof EmployeeCounts>>,
       Awaited<ReturnType<typeof EmployeeCounts>>,
       Awaited<ReturnType<typeof EmployeeCounts>>,
@@ -39,7 +42,7 @@ interface type {
 function OverviewDetailRooms({ promises }: type) {
 
   const [
-
+getroomDetail,
    EmployeeCounts,
   NotActiveEmploye,
   MaleEmploye,
@@ -50,6 +53,9 @@ function OverviewDetailRooms({ promises }: type) {
     getEmployeeStatusCounts
     ] = React.use(promises);
   
+
+  const roomDetail =  getroomDetail.data || null;
+
 
 const dataCards: DataCard[] = [ 
 
@@ -97,9 +103,9 @@ const dataCards: DataCard[] = [
               />
         
             </div>
-      <div className=" *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs   ">
+      <div className=" *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs grid grid-cols-1 gap-4 lg:grid-cols-2    ">
 
-             
+              <DetailCard description='Showing detailed rooms information  '  roomData={roomDetail}/>
                            <ChartAreaInteractive chartData={
                              Array.isArray(getEmployesCountsByDate)
                                ? getEmployesCountsByDate.map(item => ({
@@ -112,6 +118,7 @@ const dataCards: DataCard[] = [
          isShowRooms={false}
   deskripcion='Showing total data employe Count for the last 3 month'
               title='Employe Chart - Interactive' />
+        
              </div>
                <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs   @5xl/main:grid-cols-3">
                          <ChartPie className='    col-span-2 lg:col-span-1 ' data={EmployesRoleCounts}/>

@@ -34,7 +34,7 @@ export default async function Page( props  : PageProps) {
 
   const promisesRooms = Promise.all([
   getRooms({
-    input : {
+    getRoomsInput : {
       ...searchRooms,
       filters: validFiltersRooms,
     }, user: user!, messId: id
@@ -74,7 +74,7 @@ messAvailable(user!),
                  
          
                  <React.Suspense
-                  key={JSON.stringify(searchParams)}
+              
                    fallback={
                      <DataTableSkeleton
                        columnCount={7}
@@ -92,7 +92,7 @@ messAvailable(user!),
                      />
                    }
                  >
-                   <RoomsTable promises={promisesRooms} />
+                   <RoomsTable messId={id} promises={promisesRooms} />
                  </React.Suspense>
               </FeatureFlagsProvider> 
 </main>

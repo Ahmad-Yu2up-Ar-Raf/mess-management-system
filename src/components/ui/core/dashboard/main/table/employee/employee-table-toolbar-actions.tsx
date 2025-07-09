@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/fragments/button";
 import { exportDataToExcel } from "@/lib/export";
 import { exportEmployeeAction } from "@/lib/action/employee-actions";
 import { toast } from "sonner"; // Assuming you're using sonner for toasts
+import { querisType } from "@/types";
 
 
-export function TasksTableToolbarActions() {
+export function TasksTableToolbarActions({ messId, roomId } : querisType) {
   const [isExporting, setIsExporting] = React.useState(false);
 
   const handleExportEmployee = async () => {
@@ -23,7 +24,7 @@ export function TasksTableToolbarActions() {
       });
 
       // Fetch data from server
-      const result = await exportEmployeeAction({ });
+      const result = messId ?  await exportEmployeeAction({ messId: messId }) : roomId ? await exportEmployeeAction({ roomId : roomId }) : await exportEmployeeAction({ })   ;
       
       if (!result.success) {
         toast.error(result.error || "Failed to export data", {

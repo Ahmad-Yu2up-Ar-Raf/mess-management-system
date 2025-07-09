@@ -1,4 +1,7 @@
-import { GetCountsSchema } from "@/lib/validations/mess-validations";
+import { GetEmployeSchema } from "@/lib/validations/employee-validations";
+import { GetDateRange, GetSearch } from "@/lib/validations/index";
+import { GetMessSchema } from "@/lib/validations/mess-validations";
+import { GetRoomsSchema } from "@/lib/validations/rooms-validations";
 import { User } from "@supabase/supabase-js";
 import type { SQL } from "drizzle-orm";
 import { LucideIcon } from "lucide-react";
@@ -35,11 +38,21 @@ export interface DataCard {
 
 
 export interface querisType {
-  input?: GetCountsSchema,
+  input?: GetDateRange,
+  getEmployeInput?: GetEmployeSchema
+  getRoomsInput?: GetRoomsSchema
+  getMessInput?: GetMessSchema
+  searchInput?: GetSearch
    user?: User
    messId? : number
    roomId?: number
   employeId?: number
+    RoomsstatusCapacity?: 'full' | 'available'
+  Roomsstatus?: "active" | "not-active"
+    MesstatusCapacity?: 'full' | 'available'
+  Messtatus?: "active" | "not-active"
+    gender?: "male" | "female",
+  Employeestatus?: "active" | "not-active"
 }
 
 
@@ -62,4 +75,26 @@ export interface EmployeeData {
 export interface tabsLinktype{
   link: string
   name: string
+}
+
+interface room {
+   
+              id: number,
+              name: string
+         
+}
+
+export interface availableRooms {
+
+ 
+  mess: string
+  room : room[]
+          
+}
+
+export interface ChartDataType {
+  date: string;
+  employe?: number;
+  mess?: number;
+  rooms?: number;
 }

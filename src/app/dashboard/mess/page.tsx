@@ -33,10 +33,12 @@ export default async function Page(props: PageProps) {
 
   const promises = Promise.all([
     getMess({
+    getMessInput: {  
       ...search,
       filters: validFilters,
-      
-    }, user!),
+    },
+    user:  user!
+    }),
    getMessStatusCounts(user!),
    getMessTypeCounts(user!),
    getMessCapacityCounts({ user : user!}),
@@ -46,8 +48,9 @@ export default async function Page(props: PageProps) {
   const userHasData = await checkUserHasMess(user!);
   return (
     <>
-  <header className="flex items-center justify-between ">
-            <h2 className="text-3xl  font-bold tracking-tight">Mess Management</h2>
+   <header className="flex flex-col  gap-0.5 ">
+            <h2 className="text-3xl  font-bold tracking-tight font-sans">Mess Management</h2>
+            <p className=" text-muted-foreground">Here is your mess list. Manage your mess here.</p>
           </header>
           <main>
 
@@ -55,7 +58,7 @@ export default async function Page(props: PageProps) {
         
 
         <React.Suspense
-        key={JSON.stringify(searchParams)}
+    
           fallback={
             <DataTableSkeleton
               columnCount={7}

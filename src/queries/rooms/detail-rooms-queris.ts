@@ -28,15 +28,7 @@ export async function getroomDetail({ user, id }: roomDetail) {
         const where = and(userFilter, dataFilter);
 
         const data = await db.transaction(async (tx) => {
-          // Subquery untuk menghitung jumlah room per room
-      const employeeCount = tx
-            .select({
-              roomId: schema.employes.roomId,
-              count: count(schema.employes.id).as('employeeCount')
-            })
-            .from(schema.employes)
-            .groupBy(schema.employes.roomId)
-            .as('employeeCounts');
+  
 
           const result = await tx
          .select({
@@ -47,16 +39,16 @@ export async function getroomDetail({ user, id }: roomDetail) {
                 deskripcion: room.deskripcion,
                 createdAt: room.createdAt,
                 status: room.status,
-             meesId: room.meesId, 
+        
                 statusCapacity: room.statusCapacity,
-                         employeeCount: employeeCount.count,
+                    
                   MessName: mess.name,
                  
               
             })
     .from(room)    
               .leftJoin(mess, eq(mess.id, room.meesId))
-   .leftJoin(employeeCount, eq(room.id, employeeCount.roomId))
+
     .where(where);
 
           // Mengubah array menjadi single object
@@ -74,6 +66,49 @@ export async function getroomDetail({ user, id }: roomDetail) {
     {
       revalidate: 1,
       tags: [`user-${user.id}`, "room"],
+    },
+  )();
+}
+
+export async function getroomDetailName({ user, id }: roomDetail) {
+  return unstable_cache(
+    async () => {
+      try {
+        const userFilter = eq(room.userId, user.id);
+        const dataFilter = eq(room.id, id);
+        const where = and(userFilter, dataFilter);
+
+        const data = await db.transaction(async (tx) => {
+          // Subquery untuk menghitung jumlah room per room
+
+
+          const result = await tx
+         .select({
+           
+                name: room.name,
+       
+              
+            })
+    .from(room)    
+           
+   
+    .where(where);
+
+          // Mengubah array menjadi single object
+          return result[0] || null;
+        });
+
+        return { data, success: true };
+
+      } catch (err) {
+        console.error("[Query Error]:", err);
+        return { data: null, error: err, success: false };
+      }
+    },
+    [`detail-room-name-${user.id}-${id}`, "room"],
+    {
+      revalidate: 1,
+      tags: [`user-${user.id}`, "room", "rooms"],
     },
   )();
 }

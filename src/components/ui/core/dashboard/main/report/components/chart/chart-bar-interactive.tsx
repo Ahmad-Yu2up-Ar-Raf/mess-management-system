@@ -59,7 +59,7 @@ views: {
   },
   Mess: {
     label: "Mess",
-     color: "var(--chart-4)",
+     color: "var(--chart-1)",
   },
   Room: {
     label: "Room",

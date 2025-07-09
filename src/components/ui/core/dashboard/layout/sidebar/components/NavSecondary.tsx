@@ -15,39 +15,39 @@ import {
 } from "@/components/ui/fragments/sidebar"
 import Link from "next/link"
 import { ThemeSelector } from "@/components/ui/core/Theme/theme-selector";
-
-
-
 import { CommandDialogDemo } from "../../siteheader/component/command-search";
 
-
-
-
 export function NavSecondary({
-    isMobile,
+  isMobile,
   items,
+
   ...props
 }: {
-    isMobile: boolean
+  isMobile: boolean
   items: {
     title: string
     url: string
     icon: LucideIcon
   }[]
-} & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
- const [open, setOpen] = React.useState(false)
-  React.useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault()
-        setOpen((open) => !open)
-      }
-    }
 
-    document.addEventListener("keydown", down)
-    return () => document.removeEventListener("keydown", down)
-  }, [])
+} & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
+  
+  // const [open, setOpen] = React.useState(false)
+  
+  // React.useEffect(() => {
+  //   const down = (e: KeyboardEvent) => {
+  //     if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+  //       e.preventDefault()
+  //       setOpen((open) => !open)
+  //     }
+  //   }
+
+  //   document.addEventListener("keydown", down)
+  //   return () => document.removeEventListener("keydown", down)
+  // }, [])
+  
   const { setTheme, theme } = useTheme();
+
   const handleThemeToggle = React.useCallback(
     (e?: React.MouseEvent) => {
       const newMode = theme === 'dark' ? 'light' : 'dark';
@@ -58,7 +58,6 @@ export function NavSecondary({
         return;
       }
 
-      // Set coordinates from the click event
       if (e) {
         root.style.setProperty('--x', `${e.clientX}px`);
         root.style.setProperty('--y', `${e.clientY}px`);
@@ -68,82 +67,75 @@ export function NavSecondary({
         setTheme(newMode);
       });
     },
-    [ setTheme]
+    [theme, setTheme]
   );
-
-
-
-
-
 
   return (
     <>
-    <SidebarGroup {...props}>
-      <SidebarGroupContent >
-        <SidebarMenu  className=" relative">
-   
-    <SidebarMenuItem  >
-              <SidebarMenuButton onClick={() => setOpen(true)}  className=" cursor-pointer" size="sm" tooltip={"Search"}>
-                
-                  <Search />
-                  <span>Search</span>
-               
+      <SidebarGroup {...props}>
+        <SidebarGroupContent>
+          <SidebarMenu className="relative">
+            {/* <SidebarMenuItem>
+              <SidebarMenuButton 
+                onClick={() => setOpen(true)}  
+                className="cursor-pointer" 
+                size="sm" 
+                tooltip={"Search"}
+              >
+                <Search />
+                <span>Search</span>
               </SidebarMenuButton>
-            </SidebarMenuItem>
-          <ThemeSelector 
-     
-          >
-          
-              <SidebarMenuButton  tooltip={"Theme"} className=" cursor-pointer w-full"  asChild size="sm">
-                <div
-                className=" w-full"
->
-          <Palette  className="size-4 " />
-                <span>Theme</span>
+            </SidebarMenuItem> */}
+
+            <ThemeSelector>
+              <SidebarMenuButton 
+                tooltip={"Appearance"} 
+                className="cursor-pointer w-full"  
+                asChild 
+                size="sm"
+              >
+                <div className="w-full">
+                  <Palette className="size-4" />
+                  <span>Appearance</span>
                 </div>
               </SidebarMenuButton>
+            </ThemeSelector>
 
-           
-              
-               
-
-        
-          </ThemeSelector>
-
-  <SidebarMenuItem >
-              <SidebarMenuButton  className=" cursor-pointer"  asChild size="sm" tooltip={"Apperance"}>
-                <button   
-            onClick={handleThemeToggle}>
-                <ModeToggle />
-                <span>Apperance</span>
+            <SidebarMenuItem>
+              <SidebarMenuButton 
+                className="cursor-pointer"  
+                asChild 
+                size="sm" 
+                tooltip={"Theme"}
+              >
+                <button onClick={handleThemeToggle}>
+                  <ModeToggle />
+                  <span>Theme</span>
                 </button>
               </SidebarMenuButton>
-
-           
-              
-               
-          </SidebarMenuItem>
-
-            
-     
-    
-          {items.map((item) => (
-            <SidebarMenuItem key={item.title} >
-              <SidebarMenuButton asChild size="sm" tooltip={item.title}>
-                <Link href={item.url}>
-                  <item.icon />
-                  <span>{item.title}</span>
-                </Link>
-              </SidebarMenuButton>
             </SidebarMenuItem>
-          ))}
-          
-</SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
-  <CommandDialogDemo setOpen={setOpen} open={open}/>
+            
+            {items.map((item) => (
+              <SidebarMenuItem key={item.title}>
+                <SidebarMenuButton asChild size="sm" tooltip={item.title}>
+                  <Link href={item.url}>
+                    <item.icon />
+                    <span>{item.title}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+      
+      {/* <CommandDialogDemo 
+        theme={theme} 
+        modeToggle={handleThemeToggle} 
+        setOpen={setOpen} 
+        open={open}
+ 
+      /> */}
     </>
-
-
   )
 }

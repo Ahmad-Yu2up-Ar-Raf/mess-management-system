@@ -5,8 +5,9 @@ import * as schema from "@/db/schema";
 import {
 
   and,
+  asc,
   count,
-  desc,
+
   eq,
 
 
@@ -14,7 +15,7 @@ import {
 
 
 import { unstable_cache } from "@/lib/unstable-cache";
-import { User } from "@supabase/supabase-js";
+
 import { querisType } from "@/types";
 
 
@@ -24,13 +25,16 @@ const Room = schema.rooms
 
 
 
-export async function exportRoomData({user, roomId}: querisType) {
+export async function exportRoomData({user, roomId, messId}: querisType) {
   return unstable_cache(
     async () => {
       try {
         const room = Room
         const employe = schema.employes
         const mess = schema.mess
+
+const roomFilter = messId ? eq(room.meesId, messId ) : undefined
+
 
 
         const messFilter = roomId ? eq(room.id, roomId) : undefined
@@ -59,8 +63,8 @@ export async function exportRoomData({user, roomId}: querisType) {
               .leftJoin(mess, eq(mess.id, room.meesId))
             
    .leftJoin(employe, eq(room.id, employe.roomId))
-    .where(and(eq(Room.userId, user!.id), messFilter))
-            .orderBy(desc(room.createdAt));
+    .where(and(eq(Room.userId, user!.id), messFilter, roomFilter))
+            .orderBy(asc(room.createdAt), employe.name);
 
 
 
@@ -144,7 +148,7 @@ export async function exportRoomData({user, roomId}: querisType) {
         };
       }
     },
-    [`export-Room-data-${user!.id}${roomId && `-rooms-${roomId}`}`, `export-rooms-mess-data-${roomId}`],
+    [`export-Room-data-${user!.id}${roomId && `-rooms-${roomId}`}`, `export-rooms-data-${roomId}`, `export-rooms-mess-data-${messId}`],
     {
       revalidate: 1, // Cache 1 detik saja untuk data export
       tags: [`user-${user!.id}`, "rooms", "export"],

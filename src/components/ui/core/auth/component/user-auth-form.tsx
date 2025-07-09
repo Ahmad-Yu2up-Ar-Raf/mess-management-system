@@ -20,7 +20,7 @@ interface UserAuthFormProps<T extends FieldValues> {
 
   isPending?: boolean
   className?: string
-  handleGoogleSignIn? : Record<string , number>
+  handleGoogleSignIn? : () => Promise<void>
   form: UseFormReturn<T>;
   onSubmit: (data: T) => void;
 }

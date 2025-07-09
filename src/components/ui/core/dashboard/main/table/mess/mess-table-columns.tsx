@@ -45,8 +45,10 @@ import { getErrorMessage } from "@/lib/handle-error";
 import {  getStatusIcon } from "@/lib/utils/employee-utils";
 import { getType, getStatusCapacity } from "@/lib/utils/mess-utils";
 
-import { updateMess } from "@/lib/action/mess-actions";
+import { exportDataAction, updateMess } from "@/lib/action/mess-actions";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { exportDataToExcel } from "@/lib/export";
 
 interface GetTasksTableColumnsProps {
   statusCounts: Record<Mess["status"] , number>;
@@ -131,6 +133,21 @@ export function getTasksTableColumns({
   cell: ({ row }) => <div className="min-w-20 font-mono!">{row.getValue("capacityRoom")}</div>,
   meta: {
     label: "Capacity Room",
+    variant: "number",
+    icon: Text,
+  },
+  enableSorting: false,
+  enableHiding: true,
+},
+{
+  id: "capacityEmploye",
+  accessorKey: "capacityEmploye", // Ubah dari "Capacity_Room" ke "capacityRoom"
+  header: ({ column }) => (
+    <DataTableColumnHeader column={column} title="Capacity Employe" />
+  ),
+  cell: ({ row }) => <div  className={cn("min-w-25 ", !row.getValue("capacityEmploye") ? 'text-muted-foreground ' : 'font-mono!' )}>{row.getValue("capacityEmploye") ? row.getValue("capacityEmploye") : 'N/A'}</div>,
+  meta: {
+    label: "Capacity Employe",
     variant: "number",
     icon: Text,
   },
@@ -333,7 +350,54 @@ export function getTasksTableColumns({
       id: "actions",
       cell: function Cell({ row }) {
         const [isUpdatePending, startUpdateTransition] = React.useTransition();
+ const [isExporting, setIsExporting] = React.useState(false);
 
+  const handleExportmess = async () => {
+    try {
+      setIsExporting(true);
+      
+      // Show loading toast
+      toast.loading("Exporting mess data...", {
+        id: "export-loading"
+      });
+
+      // Fetch data from server
+      const result = await exportDataAction({ messId: row.original.id});
+      
+      if (!result.success) {
+        toast.error(result.error || "Failed to export data", {
+          id: "export-loading"
+        });
+        return;
+      }
+
+      if (!result.data || result.data.length === 0) {
+        toast.warning("No mess data to export", {
+          id: "export-loading"
+        });
+        return;
+      }
+
+      // Export menggunakan function baru
+      exportDataToExcel(
+        result.data, 
+        `mess-data-${new Date().toISOString().split('T')[0]}`
+      );
+
+      // Success toast
+      toast.success(`Successfully exported ${row.original.name} mess records`, {
+        id: "export-loading"
+      });
+
+    } catch (error) {
+      console.error('Export error:', error);
+      toast.error("An error occurred while exporting", {
+        id: "export-loading"
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
         return (
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
@@ -351,6 +415,11 @@ export function getTasksTableColumns({
                 onSelect={() => setRowAction({ row, variant: "update" })}
               >
                 Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => handleExportmess()}
+              >
+                Export
               </DropdownMenuItem>
                     <Link className="w-full " href={`/dashboard/mess/${row.original.id}`}>
                  <DropdownMenuItem

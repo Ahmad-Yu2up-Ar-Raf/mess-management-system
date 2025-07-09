@@ -1,6 +1,6 @@
 import Detail from "@/components/ui/core/dashboard/main/detail/rooms/rooms-detail-wrapper";
 
-import { getroomDetail } from "@/queries/rooms/detail-rooms-queris";
+import { getroomDetailName } from "@/queries/rooms/detail-rooms-queris";
 import { getUser } from "@/queries/user";
 import { redirect } from "next/navigation";
 
@@ -14,29 +14,30 @@ export default async function DashboardLayout({
     params: Promise<{ id:   number  }>
     children: React.ReactNode;
   }>) {
-
-
-
-        const { id } = await params
+     const { id } = await params
   const user = await getUser();
-    const promises = Promise.all([
 
-    getroomDetail({ user: user!, id: id }),
-
-   
-     ])
-     
-     ;
-         const hasData = await   
-    getroomDetail({ user: user!, id: id });
+    const hasData = await   
+    getroomDetailName({ user: user!, id: id });
 
 
 
  if (!hasData.data) {
     return redirect("/dashboard/rooms");
   }
+
+   
+    const promises = Promise.all([
+
+    getroomDetailName({ user: user!, id: id }),
+
+   
+     ])
+     
+     ;
+     
     return(
-  <Detail promises={promises}>
+  <Detail id={id} promises={promises}>
   {children}
   </Detail>
     )

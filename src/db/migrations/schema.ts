@@ -21,6 +21,8 @@ export const mess = pgTable("mess", {
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 	status: status().default('active').notNull(),
 	statusCapacity: capacity("status_capacity").default('available').notNull(),
+	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
+	capacityEmploye: bigint("capacity_employe", { mode: "number" }),
 }, (table) => [
 	foreignKey({
 			columns: [table.userId],
@@ -109,6 +111,7 @@ export const rooms = pgTable("rooms", {
 			foreignColumns: [profiles.id],
 			name: "rooms_user_id_fkey"
 		}).onUpdate("cascade").onDelete("cascade"),
+	unique("rooms_name_key").on(table.name),
 	pgPolicy("Enable delete for users based on user_id", { as: "permissive", for: "delete", to: ["public"], using: sql`(( SELECT auth.uid() AS uid) = user_id)` }),
 	pgPolicy("Enable insert for authenticated users only", { as: "permissive", for: "insert", to: ["authenticated"] }),
 	pgPolicy("Enable insert for users based on user_id", { as: "permissive", for: "insert", to: ["public"] }),

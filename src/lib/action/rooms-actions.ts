@@ -205,7 +205,7 @@ export async function deleteRooms(input: { ids: number[] }) {
 
 
 
-export async function exportRoomsAction({ roomId }:  querisType) {
+export async function exportRoomsAction({ roomId , messId}:  querisType) {
   unstable_noStore();
   try {
    
@@ -218,7 +218,7 @@ export async function exportRoomsAction({ roomId }:  querisType) {
             };
           }
       
-          const result = roomId ? await exportRoomData({user : user, roomId:  roomId}) : await exportRoomData({user : user}) ;
+          const result = roomId ? await exportRoomData({user : user, roomId:  roomId}) : messId ?  await exportRoomData({user : user, messId: messId} ) : await exportRoomData({user : user})  ;
            
           if (!result.success) {
             return {
@@ -228,8 +228,8 @@ export async function exportRoomsAction({ roomId }:  querisType) {
           }
       
           // Format data untuk CSV/Excel
-          const formattedData = result.data.map(emp => ({
-            // ID: emp.id,
+          const formattedData = result.data.map((emp, i: number) => ({
+            No: i + 1,
             "Nama Ruangan": emp.name ,
             
             'Capacity Room': emp.capacity || 'N/A',

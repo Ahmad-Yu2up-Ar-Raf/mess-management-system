@@ -16,11 +16,13 @@ export const mess = pgTable("mess", {
 	location: text(),
 	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
 	capacityRoom: bigint("capacity_room", { mode: "number" }).default(sql`'30'`),
-	type: messType().default('mixture').notNull(),
+type: messType().default('mixture').notNull(),
 	deskripcion: text(),
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 	status: status().default('active').notNull(),
 	statusCapacity: capacity("status_capacity").default('available').notNull(),
+	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
+	capacityEmploye: bigint("capacity_employe", { mode: "number" }),
 }, (table) => [
 	foreignKey({
 			columns: [table.userId],
@@ -109,13 +111,13 @@ export const rooms = pgTable("rooms", {
 			foreignColumns: [profiles.id],
 			name: "rooms_user_id_fkey"
 		}).onUpdate("cascade").onDelete("cascade"),
+	unique("rooms_name_key").on(table.name),
 	pgPolicy("Enable delete for users based on user_id", { as: "permissive", for: "delete", to: ["public"], using: sql`(( SELECT auth.uid() AS uid) = user_id)` }),
 	pgPolicy("Enable insert for authenticated users only", { as: "permissive", for: "insert", to: ["authenticated"] }),
 	pgPolicy("Enable insert for users based on user_id", { as: "permissive", for: "insert", to: ["public"] }),
 	pgPolicy("Enable update for users based on email", { as: "permissive", for: "update", to: ["public"] }),
 	pgPolicy("Enable users to view their own data only", { as: "permissive", for: "select", to: ["authenticated"] }),
 ]);
-
 
 export type Employes = typeof employes.$inferSelect ;
 export type Rooms = typeof rooms.$inferSelect;

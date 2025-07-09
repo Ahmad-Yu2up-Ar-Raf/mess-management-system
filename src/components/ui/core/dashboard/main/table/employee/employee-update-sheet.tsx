@@ -32,10 +32,11 @@ import {
   DrawerTitle,
 
 } from "@/components/ui/fragments/drawer";
+import { availableRooms } from "@/types";
 interface UpdateTaskSheetProps
   extends React.ComponentPropsWithRef<typeof Sheet> {
   task: Employes | null;
-   availableRooms: Rooms[]
+   availableRooms: availableRooms[]
    
     
 }

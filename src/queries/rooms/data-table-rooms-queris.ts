@@ -21,7 +21,6 @@ import { filterColumns } from "@/lib/filter-columns";
 import { unstable_cache } from "@/lib/unstable-cache";
 import { User } from "@supabase/supabase-js";
 
-import { GetRoomsSchema } from "@/lib/validations/rooms-validations";
 
 import { querisType } from "@/types";
 
@@ -30,28 +29,20 @@ const Room = schema.rooms
 const mess = schema.mess
 
 
-interface typeGet {
-  input: GetRoomsSchema,
-   user: User
-   messId? : number
-   roomId?: number
-  
-}
 
-
-export async function getRooms({input, user, messId} : typeGet) {
+export async function getRooms({getRoomsInput, user, messId} : querisType ) {
   return unstable_cache(
     async () => {
       try {
-        const offset = (input.page - 1) * input.perPage;
-        const advancedTable =
-          input.filterFlag === "advancedFilters" ||
-          input.filterFlag === "commandFilters";
+        const offset = (getRoomsInput?.page! - 1) * getRoomsInput?.perPage!;
+        const advancedTable =      getRoomsInput &&  
+          getRoomsInput.filterFlag === "advancedFilters" ||
+           getRoomsInput &&      getRoomsInput.filterFlag === "commandFilters";
 
         const advancedWhere = filterColumns({
           table: Room,
-          filters: input.filters,
-          joinOperator: input.joinOperator,
+          filters: getRoomsInput?.filters!,
+          joinOperator: getRoomsInput?.joinOperator!,
         });
 
         const userFilter = eq(Room.userId, user!.id);
@@ -67,33 +58,33 @@ export async function getRooms({input, user, messId} : typeGet) {
           : and(
               userFilter,
               messFilter, // ✅ Tambahkan messFilter
-              input.name ? ilike(Room.name, `%${input.name}%`) : undefined,
-              input.status.length > 0
-                ? inArray(Room.status, input.status)
+              getRoomsInput &&       getRoomsInput.name ? ilike(Room.name, `%${getRoomsInput.name}%`) : undefined,
+               getRoomsInput &&      getRoomsInput.status.length > 0
+                ? inArray(Room.status, getRoomsInput.status)
                 : undefined,
-              input.statusCapacity.length > 0
-                ? inArray(Room.statusCapacity, input.statusCapacity)
+               getRoomsInput &&      getRoomsInput.statusCapacity.length > 0
+                ? inArray(Room.statusCapacity, getRoomsInput.statusCapacity)
                 : undefined,
-              input.type.length > 0
-                ? inArray(Room.type, input.type)
+              getRoomsInput &&       getRoomsInput.type.length > 0
+                ? inArray(Room.type, getRoomsInput.type)
                 : undefined,
-              input.createdAt.length > 0
+             getRoomsInput &&        getRoomsInput.createdAt.length > 0
                 ? and(
-                    input.createdAt[0]
+                  getRoomsInput &&         getRoomsInput.createdAt[0]
                       ? gte(
                          Room.createdAt,
                           (() => {
-                            const date = new Date(input.createdAt[0]);
+                            const date = new Date(getRoomsInput.createdAt[0]);
                             date.setHours(0, 0, 0, 0);
                             return date.toISOString();
                           })(),
                         )
                       : undefined,
-                    input.createdAt[1]
+                   getRoomsInput &&        getRoomsInput.createdAt[1]
                       ? lte(
                         Room.createdAt,
                           (() => {
-                            const date = new Date(input.createdAt[1]);
+                            const date = new Date(getRoomsInput.createdAt[1]);
                             date.setHours(23, 59, 59, 999);
                             return date.toISOString();
                           })(),
@@ -104,8 +95,8 @@ export async function getRooms({input, user, messId} : typeGet) {
             );
 
         const orderBy =
-          input.sort.length > 0
-            ? input.sort.map((item) =>
+     getRoomsInput &&     getRoomsInput.sort.length > 0
+            ? getRoomsInput.sort.map((item) =>
                 item.desc ? desc(Room[item.id]) : asc(Room[item.id]),
               )
             : [asc(Room.createdAt)];
@@ -144,7 +135,7 @@ export async function getRooms({input, user, messId} : typeGet) {
             .leftJoin(employeeCount, eq(room.id, employeeCount.roomId))
             .where(where)
             .orderBy(...orderBy)
-            .limit(input.perPage)
+            .limit(getRoomsInput?.perPage!)
             .offset(offset);
 
           const total = await tx
@@ -161,14 +152,14 @@ export async function getRooms({input, user, messId} : typeGet) {
 
         return {
           data,
-          pageCount: Math.ceil(total / input.perPage),
+          pageCount: Math.ceil(total / getRoomsInput?.perPage!),
         };
       } catch (err) {
         console.error("[Query Error]:", err);
         return { data: [], pageCount: 0 };
       }
     },
-    [`rooms-${user!.id}${messId ? `-mess-${messId}` : ''}`, JSON.stringify(input)],
+    [`rooms-${user!.id}${messId ? `-mess-${messId}` : ''}`, JSON.stringify(getRoomsInput)],
     {
       revalidate: 1,
       tags: [`user-${user!.id}`, "rooms"],

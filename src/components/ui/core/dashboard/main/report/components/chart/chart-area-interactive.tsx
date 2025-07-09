@@ -28,16 +28,10 @@ import {
 } from "@/components/ui/fragments/select"
 import {LucideChartNoAxesCombined } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { ChartDataType } from "@/types"
 
 export const description = "An interactive area chart"
 
-interface ChartDataType {
-  date: string
- 
-  mess?: number,
-  rooms?: number,
-  employe? : number,
-}
 
 
 
@@ -48,15 +42,15 @@ const chartConfig = {
  
   mess: {
     label: "mess",
-    color: "var(--chart-2)",
+    color: "var(--chart-1)",
   },
   rooms: {
     label: "rooms",
-    color: "var(--chart-1)",
+    color: "var(--chart-2)",
   },
    employe: {
     label: "employe",
-    color: "var(--chart-4)",
+    color: "var(--chart-3)",
   },
 } satisfies ChartConfig
 
@@ -122,12 +116,12 @@ export function ChartAreaInteractive({ chartData , className, isShowMess = true,
         </CardAction>
              )}
       </CardHeader>
-      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
+      <CardContent className="px-2 pt-4 min-h-[300px] h-full content-center sm:px-6 sm:pt-6">
           {chartData.length > 0 ? (
 
         <ChartContainer
           config={chartConfig}
-          className="aspect-auto h-[250px] w-full"
+          className="aspect-auto max-h-[250px] h-full w-full"
         >
           <AreaChart data={filteredData}>
             <defs>

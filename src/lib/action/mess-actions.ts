@@ -15,6 +15,7 @@ import { getErrorMessage } from "@/lib/handle-error";
 import type {  CreateMessSchema,  UpdateMessSchema } from "../validations/mess-validations";
 import { exportData } from "@/queries/mess/export-mess-queris";
 import { querisType } from "@/types";
+import { exportReportData } from "@/queries/dashboard-queris";
 
 
 function revalidateEmployeeTags(userId: string) {
@@ -43,7 +44,7 @@ export async function createMess(input: CreateMessSchema) {
         type: input.type,
          deskripcion: input.deskripcion,
         status: input.status,
-        
+        capacityEmploye: input.capacityEmploye
       }) 
       .returning({
         id: mess.id,
@@ -80,7 +81,7 @@ export async function updateMess(input: UpdateMessSchema & { id: number }) {
         capacityRoom: input.capacityRoom,
          deskripcion: input.deskripcion,
         status: input.status,
-   
+    capacityEmploye: input.capacityEmploye
       })
       .where(eq(mess.id, input.id))
       .returning({
@@ -225,22 +226,22 @@ export async function exportDataAction({ messId }: querisType) {
     }
 
     // Format data untuk CSV/Excel dengan struktur yang diinginkan client
-    const formattedData = result.data.map((messData: any) => ({
-      // "Mess ID": messData.id,
+    const formattedData = result.data.map((messData, i : number) => ({
+      "No": i + 1,
       "Nama Mess": messData.name,
       "Lokasi": messData.location,
-      "Kapasitas Mess": messData.capacity,
+      "Kapasitas Ruangan Mess": messData.capacity,
+      "Kapasitas Karyawan Mess": messData.capacityEmploye,
       "Tipe Mess": messData.type,
         Deskskripcion: messData.deskripcion || 'N/A',
       "Status Mess": messData.status,
+      "Status Kapasitas": messData.Statuscapacity,
       "Jumlah Ruangan": messData.rooms.length,
       "Daftar Ruangan": messData.roomsList,
       "Total Penghuni": messData.totalEmployees,
       "Nama-nama Penghuni": messData.employeesNames,
       // Detail per ruangan (jika diperlukan)
-      // "Detail Ruangan": messData.rooms.map((room: any) => 
-      //   `${room.name} (${room.employees.length} orang: ${room.employees.map((emp: any) => emp.name).join(", ") || "Kosong"})`
-      // ).join(" | "),
+
     }));
 
     revalidateEmployeeTags(user?.id!);
@@ -249,6 +250,47 @@ export async function exportDataAction({ messId }: querisType) {
       success: true,
       data: formattedData,
       count: result.count
+    };
+
+  } catch (error) {
+    console.error('Export Action Error:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Export failed'
+    };
+  }
+}
+
+
+
+export async function exportDataReportAction({ input }: querisType) {
+  unstable_noStore();
+  try {
+    const user = await getUser();
+    if (!user) {
+      return {
+        success: false,
+        error: "User not authenticated"
+      };
+    }
+
+    const result = await exportReportData({ user: user, input: input}) ;
+    
+    if (!result.success) {
+      return {
+        success: false,
+        error: result.error
+      };
+    }
+
+    // Format data untuk CSV/Excel dengan struktur yang diinginkan client
+    const formattedData =  result.data
+    revalidateEmployeeTags(user?.id!);
+
+    return {
+      success: true,
+      data: formattedData,
+      
     };
 
   } catch (error) {

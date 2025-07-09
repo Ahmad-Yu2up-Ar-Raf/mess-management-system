@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/fragments/button';
 import { DoorOpen, Download, LucideLoader } from 'lucide-react';
 
 
-import { getroomDetail } from '@/queries/rooms/detail-rooms-queris';
+import { getroomDetailName } from '@/queries/rooms/detail-rooms-queris';
 import TabsLink from '@/components/ui/fragments/Tabs-Link';
 import { tabsLinktype } from '@/types';
 import { useDashboardFilters } from '@/hooks/use-dashboard-filters';
@@ -22,19 +22,20 @@ import { exportDataToExcel } from '@/lib/export';
 interface type {
   promises: Promise<
     [
-      Awaited<ReturnType<typeof getroomDetail>>,
+      Awaited<ReturnType<typeof getroomDetailName>>,
 
 
       // Awaited<ReturnType<typeof getRooms>>,
       
     ]
   >;
+  id: number
   children?: React.ReactNode
 }
 
 
 
-function Detail({ promises , children}: type) {
+function Detail({ promises , children, id}: type) {
 
   const [
     getroomDetail,
@@ -43,14 +44,11 @@ function Detail({ promises , children}: type) {
   
   // Sekarang data sudah berupa object, bukan array
   const roomDetail =  getroomDetail.data || null;
-const dataId = roomDetail?.id
-const overviewUrl : string = `/dashboard/rooms/${dataId}/overview`
+const dataId = id
+const overviewUrl : string = `/dashboard/rooms/${dataId}`
 
 const Tabslink: tabsLinktype[] = [
-  { 
-   link: `/dashboard/rooms/${dataId}`,
-     name: 'General'
-  },
+
   { 
    link: overviewUrl ,
      name: 'overview'

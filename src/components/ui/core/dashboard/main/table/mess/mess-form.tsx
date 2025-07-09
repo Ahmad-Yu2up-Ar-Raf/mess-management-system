@@ -109,6 +109,7 @@ export function TaskForm<T extends FieldValues>({
                 </FormItem>
               )}
             />
+       
           </section>
           
           <section className="space-y-10 px-4 sm:px-7">
@@ -118,7 +119,27 @@ export function TaskForm<T extends FieldValues>({
             </header>
             
             <section className="space-y-10">
-        
+             <FormField
+               defaultValue={currentEmployee?.capacityEmploye as any }
+              disabled={isPending}
+              control={form.control}
+              name={"capacityEmploye" as FieldPath<T>}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className={cn(isPending && "text-muted-foreground")}>Capacity Employe </FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Capacity Employe"
+                      type="number"
+                      {...field}
+                      
+                    />
+                  </FormControl>
+                  <FormDescription >Capacity Employe of the mess.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
               <FormField
                 disabled={isPending}

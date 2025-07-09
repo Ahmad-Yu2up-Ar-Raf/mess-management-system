@@ -1,50 +1,38 @@
 
 import OverviewSkeleton from "@/components/ui/core/dashboard/main/report/components/report-skeleton";
-import { EmployeeCounts, getCountsByDate, getEmployesCountsByDate} from "@/queries/employee/dashboard-employee-queris";
+import {   getEmployesCountsByDate} from "@/queries/employee/dashboard-employee-queris";
 import type { SearchParams } from "@/types";
-import { getEmployesGenderCounts, getEmployesRoleCounts } from "@/queries/employee/data-table-employee-queries";
-import {  MessCount, messsEmployeeCounts } from "@/queries/mess/dashboard-mess-queris";
-import {   RoomsCount,    RoomsMessDataCounts } from "@/queries/rooms/dashboard-rooms-queris";
-import {getroomsCapacityCounts, getroomsTypeCounts} from "@/queries/rooms/data-table-rooms-queris";
+import { getEmployeeStatusCounts, getEmployesGenderCounts, getEmployesRoleCounts } from "@/queries/employee/data-table-employee-queries";
+import {  messsEmployeeCounts } from "@/queries/mess/dashboard-mess-queris";
+
+import {getroomsCapacityCounts, getRoomsStatusCounts, getroomsTypeCounts} from "@/queries/rooms/data-table-rooms-queris";
 import { getUser } from "@/queries/user";
 import { Suspense } from "react";
 import Wrapper from "@/components/ui/core/dashboard/main/report/wrapper";
-import { searchParamsCacheMessCounts } from "@/lib/validations/mess-validations";
+import { DateRange } from "@/lib/validations/index";
 
 import MainSection from "@/components/ui/core/dashboard/main/report/components/main";
 import { getMessCapacityCounts } from "@/queries/mess/data-table-mess-queris";
+import { ReportDataQueris , getCountsByDate,   RoomsMessDataCounts } from "@/queries/dashboard-queris";
 
 
 interface PageProps {
   searchParams: Promise<SearchParams>;
 }
 
+export default async function Page(props: PageProps) {
+ const user = await getUser();
+  const searchParams = await props.searchParams;
+  const search = DateRange.parse(searchParams);
 
-async function DashboardData({ searchParams }: { searchParams: SearchParams }) {
-  const user = await getUser();
-  const search = searchParamsCacheMessCounts.parse(searchParams);
-
+  // console.log(...search.createdAt)
   const promises = Promise.all([
-    MessCount({
- input: { ...search
- },
+    ReportDataQueris({
+      input: {
+        ...search
+      },
       user: user!
-
-   
-  }),
-    RoomsCount({
- input: { ...search
- },
-      user: user!
-
-   
-  }),
-    EmployeeCounts({
- input: { ...search
- },
-      user: user!,
-
-  }),
+    }),
      RoomsMessDataCounts({
  input: { ...search
  },
@@ -58,14 +46,7 @@ async function DashboardData({ searchParams }: { searchParams: SearchParams }) {
     },
       user: user!
   }),
-    MessCount({
-      statusCapacity: "full",
- input: { ...search
- },
-      user: user!
-
-   
-  }),
+  
     getCountsByDate({
    input: {
       ...search,
@@ -113,21 +94,28 @@ async function DashboardData({ searchParams }: { searchParams: SearchParams }) {
  user: user!
    
   } ),
+  getRoomsStatusCounts({
+    input: {
+      ...search
+    },
+    user: user!
+  }),
+  getEmployeeStatusCounts({
+  input: {
+    ...search
+  },
+  user: user!
+  })
   ]);
 
-  return <MainSection promises={promises} />;
-}
-
-export default async function Page(props: PageProps) {
-  const searchParams = await props.searchParams;
 
   return (
-    <Wrapper>
+    <Wrapper input={search}>
     <Suspense
       key={JSON.stringify(searchParams)} // Key untuk force re-render saat searchParams berubah
       fallback={<OverviewSkeleton />}
     >
-      <DashboardData searchParams={searchParams} />
+     <MainSection  promises={promises} />
    
     </Suspense>
     </Wrapper>

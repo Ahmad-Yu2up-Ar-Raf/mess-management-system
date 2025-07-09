@@ -19,8 +19,7 @@ import {
 
 
 import { unstable_cache } from "@/lib/unstable-cache";
-import { User } from "@supabase/supabase-js";
-import type {  GetCountsSchema } from "@/lib/validations/mess-validations";
+
 import { querisType } from "@/types";
 
 const mess = schema.mess
@@ -132,10 +131,7 @@ export async function   messsEmployeeCounts ({input, user} :   querisType) {
 
 
 
-export async function MessCount({input, user,  statusCapacity , status  } :   querisType & {
-  statusCapacity?: 'full' | 'available'
-  status?: "active" | "not-active"
-}): Promise<number> {
+export async function MessCount({input, user,  MesstatusCapacity , Messtatus  } :   querisType ): Promise<number> {
   return unstable_cache(
     async () => {
       try {
@@ -165,8 +161,8 @@ export async function MessCount({input, user,  statusCapacity , status  } :   qu
                       ) : undefined;
     
                const userFilter = eq(mess.userId, user!.id);
-               const statusFilter = status ? eq(mess.status, status) : undefined
-               const status_capacity = statusCapacity ? eq(mess.statusCapacity, statusCapacity) : undefined
+               const statusFilter = Messtatus ? eq(mess.status, Messtatus) : undefined
+               const status_capacity = MesstatusCapacity ? eq(mess.statusCapacity, MesstatusCapacity) : undefined
               const where =  and( userFilter, datePicker,   statusFilter    ,
               status_capacity ) 
            const data = await db.transaction(async (tx) => {
@@ -192,7 +188,7 @@ export async function MessCount({input, user,  statusCapacity , status  } :   qu
         return 0;
       }
     },
-    [`user-${user!.id}-mess-${status && `-${status}`}${statusCapacity && `-${statusCapacity}`}-count`,  JSON.stringify(input)],
+    [`user-${user!.id}-mess-${Messtatus && `-${Messtatus}`}${MesstatusCapacity && `-${MesstatusCapacity}`}-count`,  JSON.stringify(input)],
     {
       revalidate: 60,
       tags: [`user-${user!.id}`, "mess", "user-mess"],

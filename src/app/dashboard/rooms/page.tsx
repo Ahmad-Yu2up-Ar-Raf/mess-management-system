@@ -28,7 +28,7 @@ export default async function Page(props: PageProps) {
 
   const promises = Promise.all([
     getRooms({
-      input: {
+      getRoomsInput: {
       ...search,
       filters: validFilters,
       },
@@ -52,8 +52,9 @@ messAvailable(user!)
 
   return (
     <>
-        <header className="flex items-center justify-between ">
-            <h2 className="text-3xl  font-bold tracking-tight">Rooms Management</h2>
+       <header className="flex flex-col  gap-0.5 ">
+            <h2 className="text-3xl  font-bold tracking-tight font-sans">Rooms Management</h2>
+            <p className=" text-muted-foreground">Here is your rooms list. Manage your rooms here.</p>
           </header>
           <main>
         <FeatureFlagsProvider 
@@ -64,7 +65,7 @@ messAvailable(user!)
         
 
         <React.Suspense
-         key={JSON.stringify(searchParams)}
+     
           fallback={
             <DataTableSkeleton
               columnCount={7}

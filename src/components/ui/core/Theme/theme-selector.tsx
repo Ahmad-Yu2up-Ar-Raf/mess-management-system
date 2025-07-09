@@ -2,19 +2,19 @@
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useThemeConfig } from '../../../provider/active-theme';
 import { Label } from '@/components/ui/fragments/label';
-import { cn } from '@/lib/utils';   
+  
 import {
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
   SelectLabel,
-  SelectScrollUpButton,
+ 
   SelectSeparator,
   SelectTrigger,
-  SelectValue
+  
 } from '@/components/ui/fragments/select';
-import { MoreVertical } from 'lucide-react';
+
 import React from 'react';
 
 const DEFAULT_THEMES = [
@@ -22,10 +22,7 @@ const DEFAULT_THEMES = [
     name: 'Default',
     value: 'default'
   },
-  {
-    name: 'Blue',
-    value: 'blue'
-  },
+
   {
     name: 'Green',
     value: 'green'
@@ -34,7 +31,18 @@ const DEFAULT_THEMES = [
     name: 'Amber',
     value: 'amber'
   },
+ 
   {
+    name: 'Violet',
+    value: 'violet'
+  },
+
+
+];
+
+
+const SPECIAL_THEMES = [
+    {
     name: 'Spotify',
     value: 'spotify'
   },
@@ -46,7 +54,7 @@ const DEFAULT_THEMES = [
     name: 'Caffeine',
     value: 'caffeine'
   }
-];
+]
 
 const SCALED_THEMES = [
   {
@@ -54,8 +62,8 @@ const SCALED_THEMES = [
     value: 'default-scaled'
   },
   {
-    name: 'Blue',
-    value: 'blue-scaled'
+    name: 'Amber',
+    value: 'amber-scaled'
   }
 ];
 
@@ -101,6 +109,15 @@ export function ThemeSelector({ children }  :  type) {
           <SelectGroup>
             <SelectLabel>Default</SelectLabel>
             {DEFAULT_THEMES.map((theme) => (
+              <SelectItem key={theme.name} value={theme.value}>
+                {theme.name}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+          <SelectSeparator />
+          <SelectGroup>
+            <SelectLabel>Special</SelectLabel>
+            {SPECIAL_THEMES.map((theme) => (
               <SelectItem key={theme.name} value={theme.value}>
                 {theme.name}
               </SelectItem>

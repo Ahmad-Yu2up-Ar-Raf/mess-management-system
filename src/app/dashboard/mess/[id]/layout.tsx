@@ -1,5 +1,5 @@
 import Detail from "@/components/ui/core/dashboard/main/detail/mess/mess-detail-wrapper";
-import { getMessDetail } from "@/queries/mess/detail-mess-queris";
+import {  getMessName } from "@/queries/mess/detail-mess-queris";
 import { getUser } from "@/queries/user";
 import { redirect } from "next/navigation";
 
@@ -13,26 +13,28 @@ export default async function DashboardLayout({
     params: Promise<{ id:   number  }>
     children: React.ReactNode;
   }>) {
-
-
-
-        const { id } = await params
-  const user = await getUser();
-
-   const promises = Promise.all([
- 
-      getMessDetail({ user: user!, id: id }),
-
-      ])
-         const hasData = await   getMessDetail({ user: user!, id: id });
+ const user = await getUser();
+   const { id } = await params
+    
+  const hasData = await   getMessName({ user: user!, id: id });
 
 
 
  if (!hasData.data) {
     return redirect("/dashboard/mess");
   }
+
+     
+ 
+
+   const promises = Promise.all([
+ 
+      getMessName({ user: user!, id: id }),
+
+      ])
+       
     return(
-  <Detail promises={promises}>
+  <Detail id={id} promises={promises}>
   {children}
   </Detail>
     )

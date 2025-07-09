@@ -1,186 +1,133 @@
 
-// import { getValidFilters } from "@/lib/data-table";
-// import { searchParamsCacheEmployee } from "@/lib/validations/employee-validations";
-// import { searchParamsCacheRooms } from "@/lib/validations/rooms-validations";
-// import { checkUserHasEmployees, getEmploye, getEmployeeStatusCounts, getEmployesGenderCounts, getEmployesRoleCounts, RoomsAvailable } from "@/queries/employee/data-table-employee-queries";
-// import { getMessDetail } from "@/queries/mess/detail-mess-queris";
-// import { getRooms, messAvailable, getroomsCapacityCounts, getroomsTypeCounts ,getRoomsStatusCounts, checkUserHasrooms} from "@/queries/rooms/data-table-rooms-queris";
-// import { getUser } from "@/queries/user";
-import type { SearchParams } from "@/types";
-import React from "react";
+import { getroomsCapacityCounts, getRoomsStatusCounts, getroomsTypeCounts} from "@/queries/rooms/data-table-rooms-queris";
+import { getUser } from "@/queries/user";
 
-// import { RoomsCount, RoomsMessDataCounts  } from "@/queries/rooms/dashboard-rooms-queris";
-// import { EmployeeCounts } from "@/queries/employee/dashboard-employee-queris";
+import React, { Suspense } from "react";
+
+import { RoomsCount, RoomsDataCounts, } from "@/queries/rooms/dashboard-rooms-queris";
+import { EmployeeCounts } from "@/queries/employee/dashboard-employee-queris";
+import OverviewDeatail from "@/components/ui/core/dashboard/main/detail/mess/component/overview";
+import OverviewSkeleton from "@/components/ui/core/dashboard/main/report/components/report-skeleton";
+import { DateRange } from "@/lib/validations/index";
+import { SearchParams } from "@/types";
+import { getEmployeeStatusCounts, getEmployesGenderCounts, getEmployesRoleCounts } from "@/queries/employee/data-table-employee-queries";
+import { getCountsByDateEmployeRooms } from "@/queries/dashboard-queris";
+import { getMessDetail } from "@/queries/mess/detail-mess-queris";
 
 interface PageProps {
  params: Promise<{ id:   number  }>;
-  searchParams: Promise<SearchParams>;
+ searchParams: Promise<SearchParams>;
 }
 
 export default async function Page( props  : PageProps) {
-//   const user = await getUser();
-//  const searchParams = await props.searchParams;
-//   const searchRooms = searchParamsCacheRooms.parse(searchParams);
+  const user = await getUser();
+    const { id } = await props.params
+ const searchParams = await props.searchParams;
 
-//   const validFiltersRooms = getValidFilters(searchRooms.filters);
+  const search = DateRange.parse(searchParams);
+     const promises = Promise.all([
+   getMessDetail({ user: user!, id: id }),
+    
+RoomsCount({
+input: {
+        ...search
+},
 
-//   const searchEmploye = searchParamsCacheEmployee.parse(searchParams);
-
-//   const validFiltersEmploye = getValidFilters(searchEmploye.filters);
-//     const { id } = await props.params
-
-//      const promises = Promise.all([
-
-//      getMessDetail({ user: user!, id: id }),
-// RoomsCount({
-
-
-//     user: user!,
-//         messId: id,
-// }),
-// EmployeeCounts({
-//         user: user!,
-//         messId: id,
-// }),
-// RoomsCount({
-
-//   statusCapacity: "full",
-//     user: user!,
-//         messId: id,
-// }),
-// EmployeeCounts({
-//         user: user!,
-//         messId: id,
-//         status: "not-active"
-// }),
-// RoomsMessDataCounts({
-//     user: user!,
-//         messId: id,
-//         runQueris: "roooms"
-// }),
-//    getroomsCapacityCounts({ user : user! ,  messId: id}),
-//      ])
+    user: user!,
+        messId: id,
+}),
+EmployeeCounts({
+        input: {
+        ...search
+},
+        user: user!,
+        messId: id,
+}),
+RoomsCount({
+input: {
+        ...search
+},
+  RoomsstatusCapacity: "full",
+    user: user!,
+        messId: id,
+}),
+EmployeeCounts({
+        input: {
+        ...search
+},
+        user: user!,
+        messId: id,
+      Employeestatus: "not-active"
+}),
+RoomsDataCounts({
+        input: {
+        ...search
+},
+    user: user!,
+        messId: id,
+        
+}),
+   getroomsCapacityCounts({ input: {
+        ...search
+}, user : user! ,  messId: id}),
+   getCountsByDateEmployeRooms({
+        messId: id,
+   input: {
+      ...search,
+    },
+      user: user!
+  }),
+  getroomsTypeCounts({
+          messId: id,
+   input: {
+      ...search,
+    },
+      user: user!
+  }),
+  getEmployesGenderCounts({
+        messId: id,
+   input: {
+      ...search,
+    },
+      user: user!   
+  }),
+ getEmployesRoleCounts({
+        messId: id,
+   input: {
+      ...search,
+    },
+      user: user!   
+  }),
+ getRoomsStatusCounts({
+        messId: id,
+   input: {
+      ...search,
+    },
+      user: user!   
+  }),
+  getEmployeeStatusCounts({
+        messId: id,
+        input:{
+                ...search
+        },
+        user: user!
+  })
+     ])
      
-//      ;
-
-
-//   const promisesRooms = Promise.all([
-//   getRooms({
-//     input : {
-//       ...searchRooms,
-//       filters: validFiltersRooms,
-//     }, user: user!, messId: id
-//     }),
-//   getRoomsStatusCounts({ user: user!, messId: id}),
-//    getroomsTypeCounts({ user: user!, messId: id}),
-//    getroomsCapacityCounts({ user : user! ,  messId: id}),
-// messAvailable(user!)
-//   ]);
-
-
-//  const userHasData = await checkUserHasrooms({ user: user!, messId: id});
-
-//  const availableMess = Promise.all([
-
-// messAvailable(user!),
-
-//   ]);
+     ;
 
 
 
-//   const promisesEmploye = Promise.all([
-//     getEmploye({
-//       input: {
-//       ...searchEmploye,
-//       filters: validFiltersEmploye,
-//       },
-//        user: user!,
-//         messId: id,
-//     } ),
-//    getEmployeeStatusCounts({ user: user!, messId: id }),
-//    getEmployesRoleCounts({ user: user!, messId: id }),
-//   getEmployesGenderCounts({ user: user!  ,  messId: id}),
-// RoomsAvailable(user!)
-//   ]);
-
-//    const userHasDataEmploye = await checkUserHasEmployees({ user  :user!, messId:  id} );
-//   const availableRooms = Promise.all([
-
-// RoomsAvailable(user!)
-//   ]);
 
 
   return (
+   <Suspense
+          key={JSON.stringify(searchParams)}
+      fallback={<OverviewSkeleton className="mt-4.5" />}
+    >
 
-    < >
-      
-{/* <TabsContent value='rooms' >
-
-               <FeatureFlagsProvider 
-            
-                 data={userHasData}
-         TableName="rooms"
-                availableMess={availableMess}
-                 >
-                 
-         
-                 <React.Suspense
-                  key={JSON.stringify(searchParams)}
-                   fallback={
-                     <DataTableSkeleton
-                       columnCount={7}
-                       filterCount={2}
-                       cellWidths={[
-                         "10rem",
-                         "30rem",
-                         "10rem",
-                         "10rem",
-                         "6rem",
-                         "6rem",
-                         "6rem",
-                       ]}
-                       shrinkZero
-                     />
-                   }
-                 >
-                   <RoomsTable promises={promisesRooms} />
-                 </React.Suspense>
-              </FeatureFlagsProvider> 
-</TabsContent>
-<TabsContent value='employe' >
-
-               <FeatureFlagsProvider 
-            
-                 data={userHasDataEmploye}
-                  TableName="employe"
-                 availableRooms={availableRooms}
-                 >
-                 
-         
-                 <React.Suspense
-                  key={JSON.stringify(searchParams)}
-                   fallback={
-                     <DataTableSkeleton
-                       columnCount={7}
-                       filterCount={2}
-                       cellWidths={[
-                         "10rem",
-                         "30rem",
-                         "10rem",
-                         "10rem",
-                         "6rem",
-                         "6rem",
-                         "6rem",
-                       ]}
-                       shrinkZero
-                     />
-                   }
-                 >
-                   <EmployeTable promises={promisesEmploye} />
-                 </React.Suspense>
-              </FeatureFlagsProvider> 
-</TabsContent> */}
-     </>
+            <OverviewDeatail promises={promises}/>
+    </Suspense>
  
   )
 }

@@ -15,7 +15,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
+
 } from "@/components/ui/fragments/sheet";
 
 import { createEmploye } from "@/lib/action/employee-actions";
@@ -33,12 +33,13 @@ import {
   DrawerTitle,
 
 } from "@/components/ui/fragments/drawer";
-import { Rooms } from "@/db/schema";
+
+import { availableRooms } from "@/types";
 
 
 interface type    extends React.ComponentPropsWithRef<typeof Sheet> {
   trigger? : boolean
-   availableRooms: Rooms[]
+   availableRooms: availableRooms[] 
 
   
 }
@@ -135,7 +136,7 @@ export function CreateTaskSheet({ trigger = false, availableRooms,  ...props }: 
             Fill in the details below to create a new task
           </SheetDescription>
         </SheetHeader>
-        <EmployeeForm availableRooms={availableRooms} isPending={isPending} form={form}  onSubmit={onSubmit}>
+        <EmployeeForm availableRooms={availableRooms!} isPending={isPending} form={form}  onSubmit={onSubmit}>
           <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
             
 
@@ -173,7 +174,7 @@ return(
         </DrawerHeader>
 
 
-         <EmployeeForm  availableRooms={availableRooms} isPending={isPending} form={form}  onSubmit={onSubmit}>
+         <EmployeeForm  availableRooms={availableRooms!} isPending={isPending} form={form}  onSubmit={onSubmit}>
 
         <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
              <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>

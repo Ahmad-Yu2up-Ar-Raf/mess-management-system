@@ -32,10 +32,10 @@ interface TasksTableProps {
 
     ]
   >;
-
+messId?: number
 }
 
-export function TasksTable({ promises }: TasksTableProps) {
+export function TasksTable({ promises , messId  }: TasksTableProps) {
   const { enableAdvancedFilter, filterFlag } = useFeatureFlags();
 
   const [
@@ -105,7 +105,7 @@ export function TasksTable({ promises }: TasksTableProps) {
           </DataTableAdvancedToolbar>
         ) : (
           <DataTableToolbar table={table}>
-            <TasksTableToolbarActions/>
+            <TasksTableToolbarActions messId={messId}/>
             <DataTableSortList table={table} align="end" />
           </DataTableToolbar>
         )}

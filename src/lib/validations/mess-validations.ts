@@ -47,6 +47,7 @@ export const createMesschema = z.object({
 
   name: z.string().min(1),
   capacityRoom: z.coerce.number().min(1) ,
+  capacityEmploye: z.coerce.number().optional() ,
   status: z.enum(mess.status.enumValues).optional(),
   location: z.string().optional(), 
   deskripcion: z.string().optional(), 
@@ -57,6 +58,7 @@ export const updateMessSchema = z.object({
  
   name: z.string().optional(),
  capacityRoom: z.coerce.number().min(1).default(30).optional() ,
+  capacityEmploye: z.coerce.number().optional() ,
   status: z.enum(mess.status.enumValues).optional(),
   location: z.string().optional(), 
   deskripcion: z.string().optional(), 
@@ -73,15 +75,7 @@ export type GetMessSchema = Awaited<
   ReturnType<typeof searchParamsCacheMess.parse>
 >;
 
-export const searchParamsCacheMessCounts = createSearchParamsCache({
-  createdAt: parseAsArrayOf(z.coerce.number()).withDefault([]),
-});
 
-
-
-export type GetCountsSchema = Awaited<
-  ReturnType<typeof searchParamsCacheMessCounts.parse>
->;
 
 
 

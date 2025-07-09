@@ -54,6 +54,6 @@ export const chartConfig = {
   },
   "not-active": {
     label: "Not-Active",
-    color: "var(--primary)",
+       color: "var(--chart-4)",
   },
 } satisfies ChartConfig

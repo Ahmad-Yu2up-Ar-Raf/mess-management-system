@@ -5,6 +5,7 @@ import * as schema from "@/db/schema";
 import {
 
   and,
+  asc,
   count,
   desc,
   eq,
@@ -42,7 +43,8 @@ const employes = schema.employes
               messType: mess.type,
               messDesckripcion: mess.deskripcion,
               messStatus: mess.status,
-              
+              messStatusCapacity: mess.statusCapacity,
+               messCapacityEmploye: mess.capacityEmploye,
               // Room data
               
               roomName: rooms.name,
@@ -57,7 +59,7 @@ const employes = schema.employes
             .leftJoin(rooms, eq(mess.id, rooms.meesId))
             .leftJoin(employes, eq(rooms.id, employes.roomId))
                  
-            .orderBy(desc(mess.createdAt), rooms.name, employes.name);
+            .orderBy(asc(mess.createdAt), rooms.name, employes.name);
 
           // Group data by mess untuk struktur yang diinginkan
           const groupedData = rawData.reduce((acc, row) => {
@@ -67,9 +69,11 @@ const employes = schema.employes
               acc[messKey] = {
                 id: row.messId,
                 name: row.messName,
+                Statuscapacity: row.messStatusCapacity,
                 location: row.messLocation || "N/A",
                 deskripcion: row.messDesckripcion || "N/A",
                 capacity: row.messCapacity || 0,
+                capacityEmploye: row.messCapacityEmploye || 0,
                 type: row.messType,
                 status: row.messStatus,
                 rooms: {},
@@ -78,7 +82,7 @@ const employes = schema.employes
               };
             }
 
-            // Tambah room jika ada dan belum ada di group
+         
             if (row.roomName && !acc[messKey].rooms[row.roomName]) {
               acc[messKey].rooms[row.roomName] = {
               
@@ -88,7 +92,7 @@ const employes = schema.employes
               };
             }
 
-            // Tambah employee jika ada
+     
             if (row.employeeName) {
               const employee = {
              
@@ -96,10 +100,7 @@ const employes = schema.employes
     
               };
 
-              // Tambah ke room specific
-         
-
-              // Tambah ke total employees list untuk mess
+          
               acc[messKey].employeesList.push(employee);
               acc[messKey].totalEmployees++;
             }

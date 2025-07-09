@@ -53,8 +53,8 @@ const generateColors = (length: number): string[] => {
 
 export function ChartBarActive({ 
   data, 
-  title = "Dynamic Bar Chart",
-  description = "Data from Server",
+  title = "Mess Chart - largest population",
+  description = "Showing top 5 Mess with the most occupants",
   footerText = "Showing user data",
   trendingPercentage = 0,
   className 
@@ -115,8 +115,8 @@ export function ChartBarActive({
   return (
        <Card className={cn("flex flex-col  w-full", className)}>
        <CardHeader className=" space-y-0 border-b py-1 ">
-        <CardTitle>Mess Chart - largest population</CardTitle>
-        <CardDescription>Showing top 5 Mess with the most occupants</CardDescription>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
        <CardContent className=" w-full pb-0 h-full">
      
@@ -143,6 +143,7 @@ export function ChartBarActive({
               dataKey="count"
               strokeWidth={2}
               radius={8}
+              barSize={chartData.length <= 3 ? 40 : undefined}
               activeBar={({ ...props }) => {
                 return (
                   <Rectangle

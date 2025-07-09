@@ -195,7 +195,7 @@ export async function deleteEmployes(input: { ids: number[] }) {
 
 
 
-export async function exportEmployeeAction({ employeId }: querisType) {
+export async function exportEmployeeAction({ employeId, messId, roomId }: querisType) {
   unstable_noStore();
   try {
    
@@ -208,7 +208,7 @@ export async function exportEmployeeAction({ employeId }: querisType) {
             };
           }
       
-          const result = employeId ?  await exportEmployeeData({ user: user, employeId: employeId}) : await exportEmployeeData({ user: user})  ;
+          const result = employeId ?  await exportEmployeeData({ user: user, employeId: employeId}) : messId ? await exportEmployeeData({ user: user, messId: messId}) :  roomId ? await exportEmployeeData({ user: user, roomId: roomId}) : await exportEmployeeData({ user: user})  ;
           
           if (!result.success) {
             return {
@@ -218,8 +218,8 @@ export async function exportEmployeeAction({ employeId }: querisType) {
           }
       
           // Format data untuk CSV/Excel
-          const formattedData = result.data.map(emp => ({
-        
+          const formattedData = result.data.map((emp, i: number) => ({
+           No: i + 1,
             "Employe Name": emp.name || 'N/A',
             NIK: emp.nik || 'N/A',
             Phone: emp.phone || 'N/A',

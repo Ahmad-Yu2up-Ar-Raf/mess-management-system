@@ -9,10 +9,11 @@ import { exportDataToExcel } from "@/lib/export";
 
 import { toast } from "sonner"; // Assuming you're using sonner for toasts
 import { exportRoomsAction } from "@/lib/action/rooms-actions";
+import { querisType } from "@/types";
 
 
 
-export function TasksTableToolbarActions() {
+export function TasksTableToolbarActions({ messId } : querisType) {
   const [isExporting, setIsExporting] = React.useState(false);
 
   const handleExportrooms = async () => {
@@ -25,7 +26,7 @@ export function TasksTableToolbarActions() {
       });
 
       // Fetch data from server
-      const result = await  exportRoomsAction({});
+      const result = messId ? await  exportRoomsAction({messId: messId}) : await  exportRoomsAction({});
       
       if (!result.success) {
         toast.error(result.error || "Failed to export data", {
@@ -48,7 +49,7 @@ export function TasksTableToolbarActions() {
       );
 
       // Success toast
-      toast.success(`Successfully exported ${result.count} rooms records`, {
+      toast.success(`Successfully exported  rooms records`, {
         id: "export-loading"
       });
 

@@ -50,7 +50,7 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
       capacityRoom: task?.capacityRoom!,
       status: task?.status!,
       type: task?.type!,
-    
+        capacityEmploye: task?.capacityEmploye!,
       deskripcion: task?.deskripcion!,
       location: task?.location!,
     },
@@ -62,8 +62,8 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
         name: task.name || "",
         capacityRoom: task.capacityRoom || 0,
         status: task.status || "",
-        type: task.type || "",
-     
+        type: task.type || "mixture",
+       capacityEmploye: task.capacityEmploye || 0,
         deskripcion: task.deskripcion || "",
         location: task.location || "",
       });

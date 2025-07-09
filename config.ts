@@ -1,7 +1,7 @@
 const config = {
-    appName: "Quillminds",
+    appName: "DormFlow",
     appDescription:
-      "Quillminds is a platform for teachers to create and share lesson plans.",
+      "Comprehensive workforce housing management system for HR teams to efficiently manage dormitories, rooms, and employee accommodations with real-time tracking and analytics.",
     domainName:
       process.env.NODE_ENV === "development"
         ? "http://localhost:3000"

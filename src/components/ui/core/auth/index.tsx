@@ -161,9 +161,9 @@ export default function AuthView({
       <div className="flex justify-center gap-2 md:justify-start">
           <div  className="flex   cursor-none items-center gap-2 font-medium">
             <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Activity className="size-4" />
+              <DoorOpen className="size-4" />
             </div>
-            <span className="  ">Acme Inc.</span>
+            <span className="  ">DormFlow.</span>
           </div>
         </div>
         {formState.success ?
