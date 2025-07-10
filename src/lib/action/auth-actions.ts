@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ActionState, validatedAction } from "@/lib/auth/middleware";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
-import config from "../../../config";
+import {getURL} from "../../../config";
 
 
 export const signInWithMagicLink = validatedAction(
@@ -13,9 +13,10 @@ export const signInWithMagicLink = validatedAction(
     priceId: z.string().optional(),
   }),
   async (data) => {
+    const getUrl = getURL()
     const supabase = await createClient();
     const { email, priceId } = data;
-    const redirectTo = `${config.domainName}/api/auth/callback`;
+    const redirectTo = `${getUrl}/api/auth/callback`;
 
     const { error } = await supabase.auth.signInWithOtp({
       email,
@@ -40,7 +41,8 @@ formState: ActionState, formData: FormData, mode: string = "signin") => {
   const redirect = formData.get("redirect") as string || "/dashboard";
   
   try {
-    const redirectTo = `${config.domainName}/api/auth/callback`;
+     const getUrl = getURL()
+    const redirectTo = `${getUrl}/api/auth/callback`;
     const { data, error: signInError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {

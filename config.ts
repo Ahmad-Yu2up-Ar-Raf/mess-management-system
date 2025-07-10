@@ -1,11 +1,12 @@
-const config = {
-    appName: "DormFlow",
-    appDescription:
-      "Comprehensive workforce housing management system for HR teams to efficiently manage dormitories, rooms, and employee accommodations with real-time tracking and analytics.",
-    domainName:
-      process.env.NODE_ENV === "production"
-        ? "https://dormflow.vercel.app"
-        : "http://localhost:3000",
-  };
+export const getURL = () => {
+  let url =
+    process?.env?.NEXT_PUBLIC_SITE_URL ?? 
+    process?.env?.NEXT_PUBLIC_VERCEL_URL ?? 
+    'http://localhost:3000'
   
-  export default config;
+  // Make sure to include `https://` when not localhost.
+  url = url.startsWith('http') ? url : `https://${url}`
+  // Make sure to include a trailing `/`.
+  url = url.endsWith('/') ? url : `${url}/`  // Tambahkan slash di sini
+  return url
+}

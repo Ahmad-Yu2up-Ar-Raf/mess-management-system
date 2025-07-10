@@ -34,8 +34,17 @@ const actions = [
 
 type Action = (typeof actions)[number];
 
+interface type extends Rooms {
+   mess: {
+    id:number,
+    name:string
+  } 
+   employeeCount: number
+}
+
+
 interface TasksTableActionBarProps {
-  table: Table<Rooms>;
+  table: Table<type>;
 }
 
 export function TasksTableActionBar({ table }: TasksTableActionBarProps) {
@@ -146,9 +155,7 @@ const actionDelete = currentAction == "delete"
 
   const onTaskDelete = React.useCallback(() => {
     setCurrentAction("delete");
-   toast.loading("Deleting items" + "...", {
-        id: "delete"
-      });
+
     startTransition(async () => {
       try {
         const { error } = await deleteRooms({
@@ -163,9 +170,12 @@ const actionDelete = currentAction == "delete"
         }
 
         table.toggleAllRowsSelected(false);
+        setTimeout(() => {
+
           toast.success("Items deleted successfully" , {
         id: "delete"
       });
+        },700)
       } catch (error) {
         toast.error("Failed to delete items", { id: "delete" });
         setCurrentAction(null);

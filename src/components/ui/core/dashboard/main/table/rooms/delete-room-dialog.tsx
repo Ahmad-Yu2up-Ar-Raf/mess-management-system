@@ -52,9 +52,7 @@ export function DeleteTasksDialog({
   
   function onDelete() {
             
-            toast.loading("Deleting room data...", {
-            id: "room-deleted-dialog"
-          });
+          
     startDeleteTransition(async () => {
       try {
       const { error } = await deleteRooms({
@@ -66,10 +64,12 @@ export function DeleteTasksDialog({
                           return;
                         }
 
-
-                          toast.success("room deleted successfully", {
-            id: "room-deleted-dialog"
-          });
+setTimeout(() => {
+  
+  toast.success("room deleted successfully", {
+id: "room-deleted-dialog"
+});
+},700)
           
           ;
           props.onOpenChange?.(false);

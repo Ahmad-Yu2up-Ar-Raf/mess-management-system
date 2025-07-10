@@ -20,20 +20,51 @@ interface PageProps {
 
 export default async function Page( props  : PageProps) {
   const user = await getUser();
- const searchParams = await props.searchParams;
-  const searchEmploye = searchParamsCacheEmployee.parse(searchParams);
-  const validFiltersEmploye = getValidFilters(searchEmploye.filters);
+  const { id } = await props.params
+   const userHasDataEmploye = await checkUserHasEmployees({user: user!, roomId: id });
+    const availableRooms = Promise.all([
+
+RoomsAvailable(user!)
+  ]);
+  
+  
+  
+  
+  
+  
+  
+  
 
 
-    const { id } = await props.params
+
+   
 
 
+if(!userHasDataEmploye){
+  return (
 
+    
+      
 
+<main className="mt-3">
 
+               <FeatureFlagsProvider 
+                 data={userHasDataEmploye}
+                  TableName="employe"
+                 availableRooms={availableRooms}
+                />
+                 
+         
+          
+         
+</main>
 
-
-
+ 
+  )
+}else {
+    const searchParams = await props.searchParams;
+   const searchEmploye = searchParamsCacheEmployee.parse(searchParams);
+   const validFiltersEmploye = getValidFilters(searchEmploye.filters);
   const promisesEmploye = Promise.all([
     getEmploye({
       getEmployeInput: {
@@ -49,17 +80,8 @@ export default async function Page( props  : PageProps) {
 RoomsAvailable(user!)
   ]);
 
-   const userHasDataEmploye = await checkUserHasEmployees({user: user!, roomId: id });
-  const availableRooms = Promise.all([
 
-RoomsAvailable(user!)
-  ]);
-
-   
-
-
-
-  return (
+   return (
 
     
       
@@ -100,4 +122,6 @@ RoomsAvailable(user!)
 
  
   )
+  
+}
 }

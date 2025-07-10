@@ -25,28 +25,46 @@ interface PageProps {
 
 export default async function Page(props: PageProps) {
   const user = await getUser();
-
- const searchParams = await props.searchParams;
-  const search = searchParamsCacheMess.parse(searchParams);
-
-  const validFilters = getValidFilters(search.filters);
-
-  const promises = Promise.all([
-    getMess({
-    getMessInput: {  
-      ...search,
-      filters: validFilters,
-    },
-    user:  user!
-    }),
-   getMessStatusCounts(user!),
-   getMessTypeCounts(user!),
-   getMessCapacityCounts({ user : user!}),
-
-  ]);
-
   const userHasData = await checkUserHasMess(user!);
+  
+
+   if(!userHasData){
   return (
+    <>
+   <header className="flex flex-col  gap-0.5 ">
+            <h2 className="text-3xl  font-bold tracking-tight font-sans">Mess Management</h2>
+            <p className=" text-muted-foreground">Here is your mess list. Manage your mess here.</p>
+          </header>
+          <main>
+
+         <FeatureFlagsProvider key="mess" data={userHasData}/>
+        
+
+ 
+          </main>
+    
+    </>
+  )
+}else {
+  const searchParams = await props.searchParams;
+   const search = searchParamsCacheMess.parse(searchParams);
+ 
+   const validFilters = getValidFilters(search.filters);
+ 
+   const promises = Promise.all([
+     getMess({
+     getMessInput: {  
+       ...search,
+       filters: validFilters,
+     },
+     user:  user!
+     }),
+    getMessStatusCounts(user!),
+    getMessTypeCounts(user!),
+    getMessCapacityCounts({ user : user!}),
+ 
+   ]);
+     return (
     <>
    <header className="flex flex-col  gap-0.5 ">
             <h2 className="text-3xl  font-bold tracking-tight font-sans">Mess Management</h2>
@@ -83,4 +101,5 @@ export default async function Page(props: PageProps) {
     
     </>
   )
+}
 }

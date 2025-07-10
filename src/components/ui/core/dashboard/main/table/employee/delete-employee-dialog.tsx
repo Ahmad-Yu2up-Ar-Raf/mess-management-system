@@ -51,9 +51,7 @@ export function DeleteTasksDialog({
 
 
   function onDelete() {
-       toast.loading("Deleting employee data...", {
-        id: "employee-deleted-dialog"
-      });
+    
     startDeleteTransition(async () => {
          try {
       const { error } = await deleteEmployes({
@@ -65,9 +63,12 @@ export function DeleteTasksDialog({
               ;
               return;
             }
-     toast.success("Employee deleted successfully", {
-        id: "employee-deleted-dialog"
-      });
+            
+setTimeout(() => {
+  toast.success("Employee deleted successfully", {
+     id: "employee-deleted-dialog"
+   });
+},700)
       
       ;
       props.onOpenChange?.(false);

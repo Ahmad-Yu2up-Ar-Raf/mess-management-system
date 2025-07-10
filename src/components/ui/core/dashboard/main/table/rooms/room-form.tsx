@@ -165,7 +165,7 @@ export function TaskForm<T extends FieldValues>({
                              </FormControl>
                            </PopoverTrigger>
                            <PopoverContent className="w-full p-0">
-                             <Command>
+                             <Command  >
                                <CommandInput placeholder="Search mess..." />
                                <CommandList>
                                  <CommandEmpty>

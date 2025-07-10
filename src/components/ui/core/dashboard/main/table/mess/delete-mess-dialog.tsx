@@ -55,9 +55,7 @@ export function DeleteTasksDialog({
 
   function onDelete() {
       
-           toast.loading("Deleting mess data...", {
-          id: "mess-deleted-dialog"
-        });
+       
     startDeleteTransition(async () => {
            try { 
 
@@ -71,10 +69,12 @@ export function DeleteTasksDialog({
                           return;
                         }
 
+setTimeout(() => {
 
-                         toast.success("mess deleted successfully", {
-          id: "mess-deleted-dialog"
-        });
+  toast.success("mess deleted successfully", {
+id: "mess-deleted-dialog"
+});
+},700)
         
       
         props.onOpenChange?.(false);

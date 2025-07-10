@@ -19,13 +19,42 @@ interface PageProps {
 
 export default async function Page( props  : PageProps) {
   const user = await getUser();
- const searchParams = await props.searchParams;
+
+   const { id } = await props.params
+   const userHasDataEmploye = await checkUserHasEmployees({ user  :user!, messId:  id} );
+  const availableRooms = Promise.all([
+
+RoomsAvailable(user!)
+  ]);
 
 
+
+if(!userHasDataEmploye){
+  return (
+
+    < >
+      
+
+<main className="mt-3">
+
+               <FeatureFlagsProvider 
+            
+                 data={userHasDataEmploye}
+                  TableName="employe"
+                 availableRooms={availableRooms}
+                 />
+                 
+       
+</main>
+     </>
+ 
+  )
+}else {
+   const searchParams = await props.searchParams;
   const searchEmploye = searchParamsCacheEmployee.parse(searchParams);
 
   const validFiltersEmploye = getValidFilters(searchEmploye.filters);
-    const { id } = await props.params
+ 
 
 
 
@@ -45,15 +74,7 @@ export default async function Page( props  : PageProps) {
   getEmployesGenderCounts({ user: user!  ,  messId: id}),
 RoomsAvailable(user!)
   ]);
-
-   const userHasDataEmploye = await checkUserHasEmployees({ user  :user!, messId:  id} );
-  const availableRooms = Promise.all([
-
-RoomsAvailable(user!)
-  ]);
-
-
-  return (
+ return (
 
     < >
       
@@ -94,4 +115,5 @@ RoomsAvailable(user!)
      </>
  
   )
+}
 }

@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/fragments/select";
 import { Separator } from "@/components/ui/fragments/separator";
 import { exportTableToCSV } from "@/lib/export";
-import { deleteEmployes, updateEmployes } from "@/lib/action/employee-actions";
+
 import { deleteMesss, updateMesss } from "@/lib/action/mess-actions";
 
 const actions = [
@@ -146,9 +146,7 @@ const actionDelete = currentAction == "delete"
 
   const onTaskDelete = React.useCallback(() => {
     setCurrentAction("delete");
-   toast.loading("Deleting items" + "...", {
-        id: "delete"
-      });
+
     startTransition(async () => {
       try {
         const { error } = await deleteMesss({
@@ -163,9 +161,12 @@ const actionDelete = currentAction == "delete"
         }
 
         table.toggleAllRowsSelected(false);
+        setTimeout(() => {
+
           toast.success("Items deleted successfully" , {
         id: "delete"
       });
+        },700)
       } catch (error) {
         toast.error("Failed to delete items", { id: "delete" });
         setCurrentAction(null);

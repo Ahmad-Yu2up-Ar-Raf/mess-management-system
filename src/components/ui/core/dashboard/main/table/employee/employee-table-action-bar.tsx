@@ -166,10 +166,12 @@ const actionDelete = currentAction == "delete"
  
          table.toggleAllRowsSelected(false);
   
+setTimeout(() => { 
 
-           toast.success("Items deleted successfully" , {
-         id: "delete"
-       });
+  toast.success("Items deleted successfully" , {
+id: "delete"
+});
+},700)
        
        } catch (error) {
          toast.error("Failed to delete items", { id: "delete" });

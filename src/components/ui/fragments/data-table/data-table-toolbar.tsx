@@ -60,7 +60,7 @@ export function DataTableToolbar<TData>({
           </Button>
         )}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex float-start items-center gap-2">
         {children}
         <DataTableViewOptions table={table} />
       </div>

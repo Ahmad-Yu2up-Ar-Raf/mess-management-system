@@ -27,7 +27,38 @@ interface PageProps {
 
 export default async function Page(props: PageProps) {
   const user = await getUser();
+   const userHasData = await checkUserHasEmployees({ user: user! });
+  const availableRooms = Promise.all([
 
+RoomsAvailable(user!)
+  ]);
+
+
+
+  // Extract data untuk empty state check
+
+
+
+
+
+
+if(!userHasData){
+  return (
+    <>
+   <header className="flex flex-col  gap-0.5 ">
+            <h2 className="text-3xl  font-bold tracking-tight font-sans">Employe Management</h2>
+            <p className=" text-muted-foreground">Here is your employe list. Manage your employe here.</p>
+          </header>
+          <main>
+
+         <FeatureFlagsProvider key="employe" availableRooms={availableRooms} data={userHasData}  />
+ 
+  
+          </main>
+      
+    </>
+  )
+}else {
  const searchParams = await props.searchParams;
   const search = searchParamsCacheEmployee.parse(searchParams);
    
@@ -48,20 +79,7 @@ export default async function Page(props: PageProps) {
   getEmployesGenderCounts({ user: user! }),
 RoomsAvailable(user!)
   ]);
-
-  // Extract data untuk empty state check
-
-
-
-   const userHasData = await checkUserHasEmployees({ user: user! });
-  const availableRooms = Promise.all([
-
-RoomsAvailable(user!)
-  ]);
-
-
-
-  return (
+ return (
     <>
    <header className="flex flex-col  gap-0.5 ">
             <h2 className="text-3xl  font-bold tracking-tight font-sans">Employe Management</h2>
@@ -98,4 +116,5 @@ RoomsAvailable(user!)
       
     </>
   )
+}
 }

@@ -21,13 +21,52 @@ interface PageProps {
 
 export default async function Page( props  : PageProps) {
   const user = await getUser();
+      const { id } = await props.params
+ const userHasData = await checkUserHasrooms({ user: user!, messId: id});
+
+ const availableMess = Promise.all([
+
+messAvailable(user!),
+
+  ]);
+
+
+
+
+
+
+
+if(!userHasData){
+
+  return (
+
+
+      
+<main className="mt-3">
+
+               <FeatureFlagsProvider 
+            
+                 data={userHasData}
+         TableName="rooms"
+                availableMess={availableMess}
+                 />
+                 
+         
+              
+            
+</main>
+
+
+
+
+ 
+  )
+}else {
  const searchParams = await props.searchParams;
   const searchRooms = searchParamsCacheRooms.parse(searchParams);
 
   const validFiltersRooms = getValidFilters(searchRooms.filters);
 
-
-    const { id } = await props.params
 
 
 
@@ -45,21 +84,7 @@ export default async function Page( props  : PageProps) {
 messAvailable(user!)
   ]);
 
-
- const userHasData = await checkUserHasrooms({ user: user!, messId: id});
-
- const availableMess = Promise.all([
-
-messAvailable(user!),
-
-  ]);
-
-
-
-
-
-
-  return (
+return (
 
 
       
@@ -102,4 +127,6 @@ messAvailable(user!),
 
  
   )
+
+}
 }

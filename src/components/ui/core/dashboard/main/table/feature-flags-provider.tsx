@@ -46,7 +46,7 @@ export function useFeatureFlags() {
 }
 
 interface FeatureFlagsProviderProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
    
 data?: boolean;
 TableName?: "rooms" | "mess" |  "employe"
