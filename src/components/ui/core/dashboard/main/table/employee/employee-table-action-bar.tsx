@@ -148,9 +148,7 @@ const actionDelete = currentAction == "delete"
  
    const onTaskDelete = React.useCallback(() => {
      setCurrentAction("delete");
-    toast.loading("Deleting items" + "...", {
-         id: "delete"
-       });
+
      startTransition(async () => {
        try {
          const { error } = await deleteEmployes({
