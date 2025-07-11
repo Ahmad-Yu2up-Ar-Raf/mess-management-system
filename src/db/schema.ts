@@ -120,5 +120,6 @@ export const rooms = pgTable("rooms", {
 ]);
 
 export type Employes = typeof employes.$inferSelect ;
+export type Profiles = typeof profiles.$inferSelect ;
 export type Rooms = typeof rooms.$inferSelect;
 export type Mess = typeof mess.$inferSelect;

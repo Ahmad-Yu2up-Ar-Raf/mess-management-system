@@ -14,6 +14,7 @@ import {
   FormMessage,
 } from '@/components/ui/fragments/form'
 import type {  FieldPath, FieldValues, UseFormReturn } from "react-hook-form";
+import { Loader, LoaderIcon } from "lucide-react"
 
 interface UserAuthFormProps<T extends FieldValues> {
   mode?: "signin" | "signup" 
@@ -57,7 +58,7 @@ export function UserAuthForm<T extends FieldValues>({ mode = "signin",  isPendin
        
             <Button          disabled={ isPending} type="submit" className="w-full cursor-pointer">
               {(isPending) && (
-              <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
+              <LoaderIcon className="mr-2 h-4 w-4 animate-spin" />
             )}
               Sign {mode === 'signin' ? 'In' : 'Up'} with Email
        </Button>
@@ -78,7 +79,7 @@ export function UserAuthForm<T extends FieldValues>({ mode = "signin",  isPendin
       
       <Button onClick={handleGoogleSignIn} variant="ghost" type="button" className="border border-input/80" disabled={ isPending}>
       {isPending ? (
-          <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
+          <Loader className="mr-2 h-4 w-4 animate-spin" />
         ) : (
           <Icons.google className="mr-2 h-4 w-4" />
         )}{" "}

@@ -120,7 +120,7 @@ export async function   messsEmployeeCounts ({input, user} :   querisType) {
     ],
     {
       revalidate: 60,
-      tags: [`user-${user!.id}`, "messs", "user-messs-employee-count"],
+      tags: [`user-${user!.id}`, "mess", "user-messs-employee-count"],
     },
   )();
 }

@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/fragments/sidebar"
 import ScrollToTop from "@/components/ui/core/dashboard/layout/ScrollToTop";
 import { SearchParams } from "@/types";
+import { getProfiles } from "@/queries/getUser";
 
 
 interface PageProps {
@@ -28,11 +29,14 @@ export default async function DashboardLayout(props: PageProps) {
   }
 
 
+
+const profiles = await getProfiles({ user: user})
   // Debug: Log search parameters
 
+ 
   return (
     <SidebarProvider>
-      <AppSidebar user={user} />
+      <AppSidebar user={profiles?.data!} />
       <SidebarInset className="flex w-full flex-col flex-1 overflow-hidden">
         <DashboardLayoutHeader />
         <section className="flex-1 w-full bg-background overflow-y-auto">

@@ -23,11 +23,11 @@ import {
 } from "@/components/ui/fragments/sidebar"
 import { NavSecondary } from "./components/NavSecondary"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { User } from "@supabase/supabase-js"
+import type { Profiles } from "@/db/schema"
 
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
-  user: User
+  user: Profiles
 
 }
 
@@ -35,9 +35,9 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
 
   const data = {
     user: {
-      name: user?.user_metadata?.name,
+      name: user?.username,
       email: `${user.email}`,
-      avatar: user?.user_metadata?.avatar_url,
+      avatar: user?.avatarUrl,
     },
     navMain: [
       {
@@ -101,7 +101,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={user} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
