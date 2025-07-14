@@ -89,7 +89,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <Logo   role={user?.role!} />
+        <Logo   role={user?.bussinesName!} />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
