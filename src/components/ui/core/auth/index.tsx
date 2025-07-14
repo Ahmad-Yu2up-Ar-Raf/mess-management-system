@@ -17,7 +17,7 @@ import { z } from "zod"
 import { useTransition } from "react"
 import { toast } from "sonner"
 import WrapperView from "./Wrapper";
-import { MailIcon } from "lucide-react";
+import { Inbox, MailIcon } from "lucide-react";
 
 
 
@@ -162,7 +162,8 @@ export default function AuthView({
       {formState.success ?
       
        <Verifiy  
-       Icon={MailIcon}
+       desckripcion={`We've sent you a magic link to ${mode == 'signup' ? 'sign up' : 'sign in'  } to your account.`}
+       Icon={Inbox}
        mode={mode}  title="Verify your email"/>    : (
 
 

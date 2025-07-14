@@ -21,7 +21,7 @@ export default function Verifiy({ mode , title, desckripcion, Icon, children} : 
               {title}
             </h1>
             <p className="text-sm lg:text-base text-muted-foreground">
-              {desckripcion && mode  ? `We&apos;ve sent you a magic link to ${mode == 'signup' ? 'sign up' : 'sign in'  } to your account.` : desckripcion }   
+              { desckripcion }   
             </p>
           </div>
           {children}

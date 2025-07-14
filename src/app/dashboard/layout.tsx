@@ -29,7 +29,7 @@ const profiles = await getProfiles({ user: user!})
     redirect("/sign-in?redirect=/dashboard");
   }
   
-  if(!profiles.data?.name){
+  if(profiles.data?.name == null && profiles.data?.bussinesName == null ){
     redirect("/getting_started");
 
   }
