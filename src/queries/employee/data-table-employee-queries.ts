@@ -398,7 +398,9 @@ export async function getEmployesRoleCounts({ input, user, messId, roomId }: que
                   acc[role!] = count;
                   return acc;
                 },
-                {
+                {  
+                  other: 0,
+                  "HRD": 0,
                   supervisor: 0,
                   operator: 0,
                   engineer: 0,
@@ -416,6 +418,8 @@ export async function getEmployesRoleCounts({ input, user, messId, roomId }: que
       } catch (err) {
         console.error("[Count Error]:", err);
         return {
+                   other: 0,
+                  "HRD": 0,
           supervisor: 0,
           operator: 0,
           engineer: 0,

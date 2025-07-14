@@ -48,7 +48,8 @@ export function ChartPie({
     mechanic: 0,
     technician: 0,
     driver: 0,
-    
+    "HRD": 0,
+    other: 0
   },
   footerTitle  ,
   footerDeskripcion ,

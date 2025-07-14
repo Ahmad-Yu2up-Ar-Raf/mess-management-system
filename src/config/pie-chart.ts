@@ -48,6 +48,14 @@ export const chartConfig = {
     label: "Driver",
     color: "var(--primary)",
   },
+  other: {
+    label: "Other",
+    color: "var(--primary)",
+  },
+  HRD: {
+    label: "HRD",
+    color: "var(--chart-5)",
+  },
   active: {
     label: "Active",
     color: "var(--chart-5)",

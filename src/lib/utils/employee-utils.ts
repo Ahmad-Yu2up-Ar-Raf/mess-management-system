@@ -47,7 +47,7 @@ export function getRoleIcon(role: Employes["role"]) {
     mechanic: Wrench,
     technician: TrafficCone,
     driver: Car,
-    "HR/HRD":  HandCoins  ,
+    "HRD":  HandCoins  ,
     other: BriefcaseBusiness
   };
 

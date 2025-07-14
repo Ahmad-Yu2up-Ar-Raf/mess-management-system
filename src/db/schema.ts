@@ -7,7 +7,7 @@ export const bussinesDo = pgEnum("bussines_do", ['Animation', 'Analytics', 'Mini
 export const capacity = pgEnum("capacity", ['full', 'available'])
 export const gender = pgEnum("gender", ['male', 'female'])
 export const messType = pgEnum("mess_type", ['male', 'female', 'mixture'])
-export const role = pgEnum("role", ['supervisor', 'operator', 'engineer', 'mechanic', 'technician', 'driver',  'HR/HRD' ,'other'])
+export const role = pgEnum("role", ['supervisor', 'operator', 'engineer', 'mechanic', 'technician', 'driver',  'HRD' ,'other'])
 export const status = pgEnum("status", ['active', 'not-active'])
 
 

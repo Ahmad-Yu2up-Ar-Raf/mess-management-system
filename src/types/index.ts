@@ -69,6 +69,8 @@ export interface EmployeeData {
   full?: number;
   available?: number;
   active?: number;
+  "HRD"?: number
+  other?: number
   "not-active"?: number
 }
 
