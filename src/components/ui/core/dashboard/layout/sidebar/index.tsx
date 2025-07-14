@@ -35,7 +35,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
 
   const data = {
     user: {
-      name: user?.username,
+      name: user?.name,
       email: `${user.email}`,
       avatar: user?.avatarUrl,
     },
@@ -89,7 +89,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <Logo />
+        <Logo   role={user?.role!} />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />

@@ -1,10 +1,13 @@
 import { pgTable, foreignKey, unique, pgPolicy, bigint, uuid, text, timestamp, date, pgEnum } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
 
+
+
+export const bussinesDo = pgEnum("bussines_do", ['Animation', 'Analytics', 'Mining', 'Other'])
 export const capacity = pgEnum("capacity", ['full', 'available'])
 export const gender = pgEnum("gender", ['male', 'female'])
 export const messType = pgEnum("mess_type", ['male', 'female', 'mixture'])
-export const role = pgEnum("role", ['supervisor', 'operator', 'engineer', 'mechanic', 'technician', 'driver'])
+export const role = pgEnum("role", ['supervisor', 'operator', 'engineer', 'mechanic', 'technician', 'driver',  'HR/HRD' ,'other'])
 export const status = pgEnum("status", ['active', 'not-active'])
 
 
@@ -43,13 +46,17 @@ export const profiles = pgTable("profiles", {
 	email: text(),
 	avatarUrl: text("avatar_url"),
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).default(sql`(now() AT TIME ZONE 'utc'::text)`).notNull(),
+	bussinesDo: bussinesDo("bussines_do"),
+	role: role(),
+	bussinesName: text("bussines_name"),
+	bussinesLocation: text("bussines_location"),
+	name: text(),
 }, (table) => [
 	unique("profiles_email_key").on(table.email),
 	pgPolicy("Enable users to view their own data only", { as: "permissive", for: "select", to: ["authenticated"], using: sql`(( SELECT auth.uid() AS uid) = id)` }),
 	pgPolicy("Users can insert their own profile.", { as: "permissive", for: "insert", to: ["public"] }),
 	pgPolicy("Users can update own profile.", { as: "permissive", for: "update", to: ["public"] }),
 ]);
-
 export const employes = pgTable("employes", {
 	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
 	id: bigint({ mode: "number" }).primaryKey().generatedByDefaultAsIdentity({ name: "employes_id_seq", startWith: 1, increment: 1, minValue: 1, maxValue: 9223372036854775807, cache: 1 }),
@@ -63,7 +70,7 @@ export const employes = pgTable("employes", {
 	email: text(),
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 	gender: gender().default('male').notNull(),
-	role: role().default('engineer').notNull(),
+	role: role().default('other').notNull(),
 	status: status().default('active').notNull(),
 	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
 	roomId: bigint({ mode: "number" }),

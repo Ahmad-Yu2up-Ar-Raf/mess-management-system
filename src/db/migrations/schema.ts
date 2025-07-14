@@ -1,6 +1,7 @@
 import { pgTable, foreignKey, unique, pgPolicy, bigint, uuid, text, timestamp, date, pgEnum } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
 
+export const bussinesDo = pgEnum("bussines_do", ['Animation', 'Analytics', 'Mining', 'Other'])
 export const capacity = pgEnum("capacity", ['full', 'available'])
 export const gender = pgEnum("gender", ['male', 'female'])
 export const messType = pgEnum("mess_type", ['male', 'female', 'mixture'])
@@ -16,7 +17,7 @@ export const mess = pgTable("mess", {
 	location: text(),
 	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
 	capacityRoom: bigint("capacity_room", { mode: "number" }).default(sql`'30'`),
-	type: messType().default('mixture'),
+	type: messType().default('mixture').notNull(),
 	deskripcion: text(),
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 	status: status().default('active').notNull(),
@@ -43,6 +44,11 @@ export const profiles = pgTable("profiles", {
 	email: text(),
 	avatarUrl: text("avatar_url"),
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).default(sql`(now() AT TIME ZONE 'utc'::text)`).notNull(),
+	bussinesDo: bussinesDo("bussines_do"),
+	role: role(),
+	bussinesName: text("bussines_name"),
+	bussinesLocation: text("bussines_location"),
+	name: text(),
 }, (table) => [
 	unique("profiles_email_key").on(table.email),
 	pgPolicy("Enable users to view their own data only", { as: "permissive", for: "select", to: ["authenticated"], using: sql`(( SELECT auth.uid() AS uid) = id)` }),

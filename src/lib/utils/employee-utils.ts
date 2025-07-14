@@ -1,11 +1,13 @@
 import { type Employes} from "@/db/schema";
 
 import {
+  BriefcaseBusiness,
   Car,
   CheckCircle2,
   CircleIcon,
   CircleX,
   Hammer,
+  HandCoins,
   HardHat,
   Mars,
   Settings,
@@ -45,7 +47,8 @@ export function getRoleIcon(role: Employes["role"]) {
     mechanic: Wrench,
     technician: TrafficCone,
     driver: Car,
-
+    "HR/HRD":  HandCoins  ,
+    other: BriefcaseBusiness
   };
 
   return roleIcons[role!] || CircleIcon;

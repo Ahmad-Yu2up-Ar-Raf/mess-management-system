@@ -11,7 +11,12 @@ import {
 } from "@/components/ui/fragments/sidebar"
 import Link from "next/link"
 
-export function Logo() {
+
+interface typeComponentProps {
+ role: string
+}
+
+export function Logo({ role} : typeComponentProps) {
  
 
   return (
@@ -24,7 +29,7 @@ export function Logo() {
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">DormFlow</span>
-                  <span className="truncate text-xs">Enterprise</span>
+                  <span className="truncate text-xs">{role}</span>
                 </div>
               </Link>
             </SidebarMenuButton>

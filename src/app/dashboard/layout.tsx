@@ -24,13 +24,19 @@ export default async function DashboardLayout(props: PageProps) {
 
   const user = await getUser();
 
+const profiles = await getProfiles({ user: user!})
   if (!user) {
     redirect("/sign-in?redirect=/dashboard");
   }
+  
+  if(!profiles.data?.name){
+    redirect("/getting_started");
+
+  }
+  
 
 
 
-const profiles = await getProfiles({ user: user})
   // Debug: Log search parameters
 
  
