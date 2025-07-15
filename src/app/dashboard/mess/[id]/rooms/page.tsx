@@ -99,7 +99,7 @@ return (
                  
          
                  <React.Suspense
-              
+                     key={JSON.stringify(searchParams)} 
                    fallback={
                      <DataTableSkeleton
                        columnCount={7}

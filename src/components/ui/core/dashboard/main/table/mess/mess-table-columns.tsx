@@ -132,7 +132,7 @@ export function getTasksTableColumns({
   ),
   cell: ({ row }) => <div className="20 font-mono!">{row.getValue("capacityRoom")}</div>,
   meta: {
-    label: "Capacity Room",
+    label: "Rooms Max",
     variant: "number",
     icon: Text,
   },
@@ -147,7 +147,7 @@ export function getTasksTableColumns({
   ),
   cell: ({ row }) => <div  className={cn("25 ", !row.getValue("capacityEmploye") ? 'text-muted-foreground ' : 'font-mono!' )}>{row.getValue("capacityEmploye") ? row.getValue("capacityEmploye") : 'N/A'}</div>,
   meta: {
-    label: "Capacity Employe",
+    label: "Employe Max",
     variant: "number",
     icon: Text,
   },
