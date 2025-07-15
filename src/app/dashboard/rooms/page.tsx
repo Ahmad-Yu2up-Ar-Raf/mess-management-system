@@ -95,11 +95,12 @@ export default async function Page(props: PageProps) {
       </header>
       <main>
         <FeatureFlagsProvider 
-          key="rooms"
+          TableName="rooms"
           data={userHasData}
           availableMess={availableMess}
         >
           <React.Suspense
+          key={JSON.stringify(searchParams)} 
             fallback={
               <DataTableSkeleton
                 columnCount={7}

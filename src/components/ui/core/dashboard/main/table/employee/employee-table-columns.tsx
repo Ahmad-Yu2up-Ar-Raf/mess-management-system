@@ -118,7 +118,7 @@ export function getTasksTableColumns({
         <DataTableColumnHeader  column={column} title="Name" />
       ),
       cell: ({ row }) =>    (
-<div className="min-w-30 " >
+<div className="30 " >
 
     
         
@@ -141,7 +141,7 @@ export function getTasksTableColumns({
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="Nik" />
       ),
-      cell: ({ row }) => <div  className={cn("min-w-25 ", !row.getValue("nik") ? 'text-muted-foreground ' : 'font-mono!' )}>{row.getValue("nik") ? row.getValue("nik") : 'N/A'}</div>,
+      cell: ({ row }) => <div  className={cn("25 ", !row.getValue("nik") ? 'text-muted-foreground ' : 'font-mono!' )}>{row.getValue("nik") ? row.getValue("nik") : 'N/A'}</div>,
           meta: {
         label: "Nik",
      
@@ -159,7 +159,7 @@ export function getTasksTableColumns({
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title="Phone" />
       ),
-      cell: ({ row }) => <div className={cn("min-w-25  ", !row.getValue("phone") ? 'text-muted-foreground ' : 'font-mono!' )}>{row.getValue("phone") ? row.getValue("phone") : 'N/A'}</div>,
+      cell: ({ row }) => <div className={cn("25  ", !row.getValue("phone") ? 'text-muted-foreground ' : 'font-mono!' )}>{row.getValue("phone") ? row.getValue("phone") : 'N/A'}</div>,
           meta: {
         label: "Phone",
         // placeholder: "Search name...",
@@ -169,56 +169,19 @@ export function getTasksTableColumns({
       enableSorting: false,
       enableHiding: true,
     },
-         {
-      id: "mess",
-      accessorKey: "mess",
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Mess" />
-      ),
-      cell: ({ row }) => {
-        const mess = row.original.mess;
-        
-        if (!mess) {
-          return (
-            <div className="text-muted-foreground min-w-36">
-            N\A
-            </div>
-          );
-        }
-        
-        return (
-          <div className=" min-w-40 ">
-
-       <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
-            <Building2 />
-            <Link href={`/dashboard/mess/${mess.id}`}>
-            <span className="capitalize  underline-offset-4 hover:underline">{mess.name}</span>
-            </Link>
-          </Badge>
-          </div>
-        );
-      },
-      meta: {
-        label: "Mess",
-        variant: "text",
-        icon: Building2,
-      },
-      enableSorting: false,
-      enableHiding: true,
-    },
-     {
+       {
 
       id: "room",
       accessorKey: "room",
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Room" />
+        <DataTableColumnHeader column={column} title="Room Location" />
       ),
       cell: ({ row }) => {
         const room = row.original.room;
         
         if (!room) {
           return (
-            <div className="text-muted-foreground min-w-32">
+            <div className="text-muted-foreground 32">
           N/A
             </div>
           );
@@ -243,6 +206,44 @@ export function getTasksTableColumns({
       enableSorting: false,
       enableHiding: true,
     },
+         {
+      id: "mess",
+      accessorKey: "mess",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Mess Location" />
+      ),
+      cell: ({ row }) => {
+        const mess = row.original.mess;
+        
+        if (!mess) {
+          return (
+            <div className="text-muted-foreground 36">
+            N\A
+            </div>
+          );
+        }
+        
+        return (
+          <div className=" 40 ">
+
+       <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
+            <Building2 />
+            <Link href={`/dashboard/mess/${mess.id}`}>
+            <span className="capitalize  underline-offset-4 hover:underline">{mess.name}</span>
+            </Link>
+          </Badge>
+          </div>
+        );
+      },
+      meta: {
+        label: "Mess",
+        variant: "text",
+        icon: Building2,
+      },
+      enableSorting: false,
+      enableHiding: true,
+    },
+  
     {
       id: "status",
       accessorKey: "status",
@@ -453,7 +454,7 @@ export function getTasksTableColumns({
                           updateEmploye({
                             id: row.original.id,
                             status: value as Employes["status"],
-                           
+                            name: row.original.name
                           }),
                           {
                             loading: "Updating...",

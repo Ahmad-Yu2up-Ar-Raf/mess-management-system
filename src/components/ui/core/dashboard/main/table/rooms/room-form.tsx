@@ -26,9 +26,8 @@ import { Textarea } from "@/components/ui/fragments/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/fragments/popover";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/fragments/button";
-import { Building2, Check, ChevronsUpDown, Loader2 } from "lucide-react";
+import { Building2, Check,  } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/fragments/command";
-import { Skeleton } from "@/components/ui/fragments/skeleton";
 
 
 
@@ -123,15 +122,6 @@ export function TaskForm<T extends FieldValues>({
 
 
 
-      <React.Suspense
-                fallback={ 
-                    <div className="space-y-2 w-full">
-        <Skeleton className="h-3 w-[110px]" />
-        <Skeleton className="h-7 w-full" />
-        <Skeleton className="h-3 w-[120px]" />
-      </div>
-                }
-             >
 
                <FormField
                      disabled={isPending }
@@ -213,8 +203,7 @@ export function TaskForm<T extends FieldValues>({
                        </FormItem>
                      )}
                    />
-             </React.Suspense>
-   
+    
      
 
           </section>

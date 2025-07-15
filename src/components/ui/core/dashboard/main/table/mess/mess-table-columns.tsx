@@ -107,7 +107,7 @@ export function getTasksTableColumns({
         <DataTableColumnHeader column={column} title="Name" />
       ),
          cell: ({ row }) =>    (
-<div className="min-w-30 ">
+<div className="35 ">
 
       <Link href={`/dashboard/mess/${row.original.id}`}>
         
@@ -128,9 +128,9 @@ export function getTasksTableColumns({
   id: "capacityRoom",
   accessorKey: "capacityRoom", // Ubah dari "Capacity_Room" ke "capacityRoom"
   header: ({ column }) => (
-    <DataTableColumnHeader column={column} title="Capacity Room" />
+    <DataTableColumnHeader column={column} title="Rooms Max" />
   ),
-  cell: ({ row }) => <div className="min-w-20 font-mono!">{row.getValue("capacityRoom")}</div>,
+  cell: ({ row }) => <div className="20 font-mono!">{row.getValue("capacityRoom")}</div>,
   meta: {
     label: "Capacity Room",
     variant: "number",
@@ -143,9 +143,9 @@ export function getTasksTableColumns({
   id: "capacityEmploye",
   accessorKey: "capacityEmploye", // Ubah dari "Capacity_Room" ke "capacityRoom"
   header: ({ column }) => (
-    <DataTableColumnHeader column={column} title="Capacity Employe" />
+    <DataTableColumnHeader column={column} title="Employe Max" />
   ),
-  cell: ({ row }) => <div  className={cn("min-w-25 ", !row.getValue("capacityEmploye") ? 'text-muted-foreground ' : 'font-mono!' )}>{row.getValue("capacityEmploye") ? row.getValue("capacityEmploye") : 'N/A'}</div>,
+  cell: ({ row }) => <div  className={cn("25 ", !row.getValue("capacityEmploye") ? 'text-muted-foreground ' : 'font-mono!' )}>{row.getValue("capacityEmploye") ? row.getValue("capacityEmploye") : 'N/A'}</div>,
   meta: {
     label: "Capacity Employe",
     variant: "number",
@@ -450,8 +450,9 @@ export function getTasksTableColumns({
                           updateMess({
                             id: row.original.id,
                             status: value as Mess["status"],
-                 
-                         
+
+                            name: row.original.name,
+                            capacityRoom: row.original?.capacityRoom!
                           }),
                           {
                             loading: "Updating...",

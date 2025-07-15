@@ -89,7 +89,7 @@ RoomsAvailable(user!)
 <main className="mt-3">
 
                <FeatureFlagsProvider 
-            
+            key={JSON.stringify(searchParams)} 
                  data={userHasDataEmploye}
                   TableName="employe"
                  availableRooms={availableRooms}

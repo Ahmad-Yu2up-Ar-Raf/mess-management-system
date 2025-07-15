@@ -87,11 +87,11 @@ RoomsAvailable(user!)
           </header>
           <main>
 
-         <FeatureFlagsProvider key="employe" availableRooms={availableRooms} data={userHasData}  >
+         <FeatureFlagsProvider TableName="employe" availableRooms={availableRooms} data={userHasData}  >
         
 
         <React.Suspense
-
+key={JSON.stringify(searchParams)} 
           fallback={
             <DataTableSkeleton
               columnCount={7}

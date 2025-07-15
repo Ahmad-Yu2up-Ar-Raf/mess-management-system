@@ -56,14 +56,13 @@ export const createMesschema = z.object({
 });
 export const updateMessSchema = z.object({
  
-  name: z.string().optional(),
- capacityRoom: z.coerce.number().min(1).default(30).optional() ,
+   name: z.string().min(1),
+  capacityRoom: z.coerce.number().min(1) ,
   capacityEmploye: z.coerce.number().optional() ,
   status: z.enum(mess.status.enumValues).optional(),
   location: z.string().optional(), 
   deskripcion: z.string().optional(), 
   type: z.enum(mess.type.enumValues).optional(),
-  
  
 });
 

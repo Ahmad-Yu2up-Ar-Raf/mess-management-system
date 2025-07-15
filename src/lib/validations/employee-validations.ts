@@ -56,16 +56,15 @@ export const createEmployeSchema = z.object({
 
 
 export const updateEmployeSchema = z.object({
-   name: z.string().optional(),
+  name: z.string().min(1, ('required to fill in the name')),
   birth: z.coerce.date().optional(),
   phone: z.string().optional(),
-  nik: z.coerce.number().optional() ,
+  nik: z.coerce.number().optional(), 
   status: z.enum(employes.status.enumValues).optional(),
-  address: z.string().optional(),  
-  email: z.string().optional(),
-    room: z.coerce.number().optional(),
+  address: z.string().optional(),  email: z.string().optional(),
   role: z.enum(employes.role.enumValues).optional(),
   gender: z.enum(employes.gender.enumValues).optional(),
+  room: z.coerce.number().optional(),
 });
 
 export type GetEmployeSchema = Awaited<

@@ -114,15 +114,7 @@ export function TaskForm<T extends FieldValues>({
      { availableRooms.length > 0 &&  
        
               (
-        <React.Suspense
-                        fallback={
-                       <div className="space-y-2 w-full">
-        <Skeleton className="h-3 w-[110px]" />
-        <Skeleton className="h-7 w-full" />
-        <Skeleton className="h-3 w-[120px]" />
-      </div>
-                        }
-                      >
+ 
      <FormField
       disabled={isPending}
       control={form.control}
@@ -215,7 +207,7 @@ export function TaskForm<T extends FieldValues>({
                   </FormItem>
                 )}
               />
-                      </React.Suspense>
+                 
               )
               
       

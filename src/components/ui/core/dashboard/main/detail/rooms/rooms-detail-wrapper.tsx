@@ -119,7 +119,7 @@ if (roomDetail)
       <header className='flex mb-4 w-full flex-col md:flex-row md:items-center md:justify-between gap-4'>
         <div className="flex items-center gap-4">
           <h2 className='text-3xl font-bold tracking-tight'>{roomDetail.name}</h2>
-          <DoorOpen/>
+          {/* <DoorOpen/> */}
        
         </div>
         <div className='flex flex-wrap items-center gap-2'>

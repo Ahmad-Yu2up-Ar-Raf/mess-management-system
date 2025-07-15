@@ -30,8 +30,12 @@ export async function exportData({user,  messId} : querisType ) {
       try {
 const rooms = schema.rooms
 const employes = schema.employes
+const messData = messId ? eq(mess.id, messId) : undefined
+const where = and(eq(mess.userId, user!.id), messData)
 
         const { data, total } = await db.transaction(async (tx) => {
+
+
 
           const rawData = await tx
             .select({
@@ -55,7 +59,7 @@ const employes = schema.employes
            
             })
             .from(mess)
-            .where(eq(mess.userId, user!.id))
+            .where(where)
             .leftJoin(rooms, eq(mess.id, rooms.meesId))
             .leftJoin(employes, eq(rooms.id, employes.roomId))
                  

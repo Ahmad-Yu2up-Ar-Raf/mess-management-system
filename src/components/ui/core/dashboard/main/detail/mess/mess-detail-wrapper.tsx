@@ -123,7 +123,7 @@ if (messDetail)
        <div className="">
         <div className="flex items-center gap-4">
           <h2 className='text-3xl font-bold tracking-tight'>{messDetail.name}</h2>
-          <Building2/>
+          {/* <Building2/> */}
        
         </div>
   

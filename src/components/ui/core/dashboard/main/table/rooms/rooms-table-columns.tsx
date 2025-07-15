@@ -109,7 +109,7 @@ export function getTasksTableColumns({
         <DataTableColumnHeader column={column} title="Name" />
       ),
          cell: ({ row }) =>    (
-<div className="min-w-30 ">
+<div className="30 ">
 
       <Link href={`/dashboard/rooms/${row.original.id}`}>
         
@@ -191,14 +191,14 @@ export function getTasksTableColumns({
         
         if (!mess) {
           return (
-            <div className="text-muted-foreground min-w-36">
+            <div className="text-muted-foreground 36">
             N\A
             </div>
           );
         }
         
         return (
-          <div className=" min-w-40 ">
+          <div className=" 40 ">
 
        <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
         
@@ -437,7 +437,11 @@ export function getTasksTableColumns({
                           updateRoom({
                             id: row.original.id,
                             status: value as Rooms["status"],
-                           
+                            name: row.original.name,
+
+                            mess: row.original.meesId,
+                            type: "male",
+                            capacityEmployee: row.original.capacity!
                           }),
                           {
                             loading: "Updating...",
