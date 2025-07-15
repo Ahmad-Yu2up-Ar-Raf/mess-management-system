@@ -133,7 +133,7 @@ export function getTasksTableColumns({
   ),
   cell: ({ row }) => <div className="w-10 font-mono!">{row.getValue("capacity")}</div>
   ,meta: {
-    label: "Capacity Employee",
+    label: "Capacity",
     variant: "number",
     icon: Text,
   },
@@ -173,7 +173,7 @@ export function getTasksTableColumns({
         );
       },
       meta: {
-        label: "employeeCount",
+        label: "Total Employe",
         variant: "number",
         icon: Users2Icon,
       },
@@ -184,7 +184,7 @@ export function getTasksTableColumns({
       id: "mess",
       accessorKey: "mess",
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Mess Location" />
+        <DataTableColumnHeader column={column} title="Mess" />
       ),
       cell: ({ row }) => {
         const mess = row.original.mess;

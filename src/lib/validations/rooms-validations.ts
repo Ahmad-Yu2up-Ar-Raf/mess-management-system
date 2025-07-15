@@ -1,4 +1,4 @@
-import {type Mess, mess, Rooms, rooms } from "@/db/schema";
+import { type Mess, mess, Rooms, rooms } from "@/db/schema";
 import {
   createSearchParamsCache,
   parseAsArrayOf,
@@ -11,8 +11,6 @@ import * as z from "zod";
 import { flagConfig } from "@/config/flag";
 import { getFiltersStateParser, getSortingStateParser } from "@/lib/parsers";
 
-
-
 export const searchParamsCacheRooms = createSearchParamsCache({
   filterFlag: parseAsStringEnum(
     flagConfig.featureFlags.map((flag) => flag.value),
@@ -24,51 +22,34 @@ export const searchParamsCacheRooms = createSearchParamsCache({
   ]),
   name: parseAsString.withDefault(""),
   status: parseAsArrayOf(z.enum(rooms.status.enumValues)).withDefault([]),
-   type: parseAsArrayOf(z.enum(rooms.type.enumValues)).withDefault([]),
-   statusCapacity: parseAsArrayOf(z.enum(rooms.statusCapacity.enumValues)).withDefault([]),
+  type: parseAsArrayOf(z.enum(rooms.type.enumValues)).withDefault([]),
+  statusCapacity: parseAsArrayOf(z.enum(rooms.statusCapacity.enumValues)).withDefault([]),
   createdAt: parseAsArrayOf(z.coerce.number()).withDefault([]),
   filters: getFiltersStateParser().withDefault([]),
   joinOperator: parseAsStringEnum(["and", "or"]).withDefault("and"),
 });
 
-
-
-
-
-
-
-
 export const createRoomschema = z.object({
-
   name: z.string().min(1),
-  capacityEmployee: z.coerce.number().min(1) ,
-  status: z.enum(rooms.status.enumValues).optional(),
-  type: z.enum(rooms.type.enumValues).optional().default("mixture"),
-  deskripcion: z.string().optional(), 
-  
-    mess: z.coerce.number( { invalid_type_error : 'required to specify the location of the room' }),
+  capacityEmployee: z.coerce.number().min(1),
+  status: z.enum(rooms.status.enumValues).default("active"),
+  type: z.enum(rooms.type.enumValues).default("mixture"),
+  deskripcion: z.string().optional(),
+  mess: z.coerce.number({ invalid_type_error: 'required to specify the location of the room' }),
 });
+
 export const updateRoomsSchema = z.object({
- 
   name: z.string().min(1),
-  capacityEmployee: z.coerce.number().min(1) ,
+  type: z.enum(rooms.type.enumValues),
+  mess: z.coerce.number({ invalid_type_error: 'required to specify the location of the room' }),
+  capacityEmployee: z.coerce.number().min(1),
+  deskripcion: z.string().optional(),
   status: z.enum(rooms.status.enumValues).optional(),
-  type: z.enum(rooms.type.enumValues).optional().default("mixture"),
-  deskripcion: z.string().optional(), 
-  
-    mess: z.coerce.number( { invalid_type_error : 'required to specify the location of the room' }),
- 
 });
-
-
-
-
 
 export type GetRoomsSchema = Awaited<
   ReturnType<typeof searchParamsCacheRooms.parse>
 >;
 
-
-
-export type CreateRoomsSchema = z.infer<typeof createRoomschema >;
+export type CreateRoomsSchema = z.infer<typeof createRoomschema>;
 export type UpdateRoomsSchema = z.infer<typeof updateRoomsSchema>;

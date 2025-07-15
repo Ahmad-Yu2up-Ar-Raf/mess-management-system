@@ -174,7 +174,7 @@ export function getTasksTableColumns({
       id: "room",
       accessorKey: "room",
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Room Location" />
+        <DataTableColumnHeader column={column} title="Room" />
       ),
       cell: ({ row }) => {
         const room = row.original.room;
@@ -198,7 +198,7 @@ export function getTasksTableColumns({
         );
       },
            meta: {
-        label: "Rooms",
+        label: "Room",
      
         variant: "text",
         icon: DoorOpen,
@@ -210,7 +210,7 @@ export function getTasksTableColumns({
       id: "mess",
       accessorKey: "mess",
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Mess Location" />
+        <DataTableColumnHeader column={column} title="Mess" />
       ),
       cell: ({ row }) => {
         const mess = row.original.mess;

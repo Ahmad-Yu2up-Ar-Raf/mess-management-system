@@ -186,7 +186,7 @@ export function getTasksTableColumns({
         );
       },
       meta: {
-        label: "roomCount",
+        label: "Total Rooms",
         variant: "number",
         icon: DoorOpen,
       },
@@ -226,7 +226,7 @@ export function getTasksTableColumns({
         );
       },
       meta: {
-        label: "employeeCount",
+        label: "Total Employe",
         variant: "number",
         icon: Users2Icon,
       },
