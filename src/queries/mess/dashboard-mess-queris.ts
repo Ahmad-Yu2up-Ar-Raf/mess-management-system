@@ -195,3 +195,177 @@ export async function MessCount({input, user,  MesstatusCapacity , Messtatus  } 
     },
   )();
 }
+
+
+
+
+export async function ReportDataMessDetailQueris({user, input,  messId  , }: querisType) {
+  return unstable_cache(
+    async () => {
+      try {
+        const  Room = schema.rooms
+
+      const employee = schema.employes
+            const datePickerRooms = input && input.createdAt.length > 0
+                     ? and(
+                        input.createdAt[0]
+                          ? gte(
+                             Room.createdAt,
+                              (() => {
+                                const date = new Date(input.createdAt[0]);
+                                date.setHours(0, 0, 0, 0);
+                                return date.toISOString();
+                              })(),
+                            )
+                          : undefined,
+                        input.createdAt[1]
+                          ? lte(
+                            Room.createdAt,
+                              (() => {
+                                const date = new Date(input.createdAt[1]);
+                                date.setHours(23, 59, 59, 999);
+                                return date.toISOString();
+                              })(),
+                            )
+                          : undefined,
+                      ) : undefined;
+    const messFilter = messId ? eq(Room.meesId, messId): undefined
+               const userFilterRooms = eq(Room.userId, user!.id);
+        
+
+
+
+
+
+
+
+
+
+
+
+
+    const datePickerEmploye = input && input.createdAt.length > 0
+                      ? and(
+                         input.createdAt[0]
+                           ? gte(
+                              employee.createdAt,
+                               (() => {
+                                 const date = new Date(input.createdAt[0]);
+                                 date.setHours(0, 0, 0, 0);
+                                 return date.toISOString();
+                               })(),
+                             )
+                           : undefined,
+                         input.createdAt[1]
+                           ? lte(
+                             employee.createdAt,
+                               (() => {
+                                 const date = new Date(input.createdAt[1]);
+                                 date.setHours(23, 59, 59, 999);
+                                 return date.toISOString();
+                               })(),
+                             )
+                           : undefined,
+                       ) : undefined;
+                
+                const userFilterEmploye = eq(employee.userId, user!.id);
+       
+
+           const data = await db.transaction(async (tx) => {
+    
+   const roomCountQuery = tx
+          .select({ count: count() })
+          .from(Room)
+          .where(and(userFilterRooms, datePickerRooms, messFilter )
+          )
+  .execute()
+            .then((res) => res[0]?.count ?? 0)
+
+
+         const employeeCountQuery = 
+                       tx
+                      .select({ count: count() })
+                      .from(employee)
+                      .where(and(userFilterEmploye, datePickerEmploye, messFilter ))
+            
+                      .leftJoin(schema.rooms, eq(employee.roomId, schema.rooms.id))
+             .execute()
+                      .then((res) => res[0]?.count ?? 0)
+            
+    
+       const roomFullCountQuery = tx
+          .select({ count: count() })
+          .from(Room)
+          .where(and(userFilterRooms, datePickerRooms, messFilter , eq(Room.statusCapacity, "full"))
+          )
+  .execute()
+            .then((res) => res[0]?.count ?? 0)
+
+
+
+       const employeeNotActiveCountQuery = 
+                       tx
+                      .select({ count: count() })
+                      .from(employee)
+                      .where(and(userFilterEmploye, datePickerEmploye, messFilter, eq(employee.status, "not-active") ))
+            
+                      .leftJoin(schema.rooms, eq(employee.roomId, schema.rooms.id))
+             .execute()
+                      .then((res) => res[0]?.count ?? 0)
+            
+        
+
+
+        
+          
+            
+              const [employeeResult, messResult, roomResult, messFull] = await Promise.all([
+                roomCountQuery,
+                  employeeCountQuery,
+                  roomFullCountQuery,
+                  employeeNotActiveCountQuery
+                ]);
+
+
+                     return {
+                       "Total Rooms": employeeResult,
+                       "Total Employe":messResult,
+            "Total Full Rooms":  roomResult,
+            "Total Employee Not Active" : messFull
+      
+          };
+      })
+
+
+
+
+     return {
+          success: true,
+          data: data,
+          error: null
+        };
+
+}catch (error) {
+        console.error('Export Report Data Error:', error);
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : 'Fetch failed',
+             data: {
+             "Total Rooms": 0,
+             "Total Employe": 0,
+            "Total Full Rooms": 0,
+            "Total Employee Not Active" : 0
+          },
+
+        };
+      }
+},
+   [`export-data-Report-${user!.id}`, `data-report-mess-${messId}`,  JSON.stringify(input) ],
+    {
+      revalidate: 1, // Cache 1 detik saja untuk data export
+      tags: [`user-${user!.id}`, "rooms", "mess", "employee" ,"export"],
+    },
+  )();
+
+
+}

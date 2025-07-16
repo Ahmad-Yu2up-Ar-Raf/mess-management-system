@@ -3,7 +3,7 @@ import { getUser } from "@/queries/user";
 
 import { Suspense } from "react";
 
-import { EmployeeCounts, getEmployesCountsByDate } from "@/queries/employee/dashboard-employee-queris";
+import {  getEmployesCountsByDate } from "@/queries/employee/dashboard-employee-queris";
 
 import OverviewDetailRooms from "@/components/ui/core/dashboard/main/detail/rooms/components/overview";
 import { getEmployeeStatusCounts, getEmployesGenderCounts, getEmployesRoleCounts } from "@/queries/employee/data-table-employee-queries";
@@ -11,6 +11,7 @@ import OverviewSkeleton from "@/components/ui/core/dashboard/main/report/compone
 import { SearchParams } from "@/types";
 import { DateRange } from "@/lib/validations/index";
 import { getroomDetail } from "@/queries/rooms/detail-rooms-queris";
+import { RoomsDataDetailCounts } from "@/queries/rooms/dashboard-rooms-queris";
 
 interface PageProps {
  params: Promise<{ id:   number  }>;
@@ -33,34 +34,11 @@ export default async function Page( props  : PageProps) {
 getroomDetail({
 user: user!, id: id
 }),
-    EmployeeCounts({ 
-  input: {
-    ...search,
-
-  },
-      user: user!, roomId: id
-    }),
-    EmployeeCounts({ 
-        input: {
-    ...search,
-   
-  },
-      user: user!, roomId: id, Employeestatus: "not-active"
-    }),
-    EmployeeCounts({ 
-            input: {
-    ...search,
-
-  },
-      user: user!, roomId: id, gender: "male"
-    }),
-    EmployeeCounts({ 
-            input: {
-    ...search,
- 
-  },
-      user: user!, roomId: id, gender: "female"
-    }),
+  RoomsDataDetailCounts({
+    user: user!, roomId: id, input: {
+      ...search
+    }
+  }),
     getEmployesCountsByDate({
             input: {
     ...search,

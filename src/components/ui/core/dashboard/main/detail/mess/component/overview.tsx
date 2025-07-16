@@ -5,10 +5,10 @@ import { BriefcaseBusiness, DoorOpen, UserRoundXIcon, Users2Icon } from 'lucide-
 
 
 
-import { RoomsCount, RoomsDataCounts} from '@/queries/rooms/dashboard-rooms-queris';
+import {  RoomsDataCounts} from '@/queries/rooms/dashboard-rooms-queris';
 import { SectionCards } from '../../../report/components/section-card';
 import { DataCard } from '@/types';
-import { EmployeeCounts} from '@/queries/employee/dashboard-employee-queris';
+
 import { ChartBarInteractive } from '../../../report/components/chart/chart-bar-interactive';
 import { getroomsCapacityCounts, getRoomsStatusCounts, getroomsTypeCounts } from '@/queries/rooms/data-table-rooms-queris';
 import { ChartPie } from '../../../report/components/chart/chart-pie-donut-text';
@@ -17,6 +17,7 @@ import { getEmployeeStatusCounts, getEmployesGenderCounts, getEmployesRoleCounts
 import { getCountsByDateEmployeRooms } from '@/queries/dashboard-queris';
 import DetailCard from '../../components/detail-card';
 import { getMessDetail } from '@/queries/mess/detail-mess-queris';
+import { ReportDataMessDetailQueris } from '@/queries/mess/dashboard-mess-queris';
 
 
 
@@ -27,10 +28,8 @@ interface type {
     [
 
        Awaited<ReturnType<typeof getMessDetail>>,
-       Awaited<ReturnType<typeof RoomsCount>>,
-      Awaited<ReturnType<typeof EmployeeCounts>>,
-      Awaited<ReturnType<typeof RoomsCount>>,
-      Awaited<ReturnType<typeof EmployeeCounts>>,
+       Awaited<ReturnType<typeof ReportDataMessDetailQueris>>,
+      
    Awaited<ReturnType<typeof  RoomsDataCounts>>,
    Awaited<ReturnType<typeof  getroomsCapacityCounts>>,
    Awaited<ReturnType<typeof  getCountsByDateEmployeRooms>>,
@@ -50,10 +49,7 @@ function OverviewDeatail({ promises }: type) {
 
   const [
   getMessDetail,
-  RoomsCounts,
-    EmployeeCounts,
-    RoomsCount,
-    NotActiveEmploye,
+getReportDataMessDetailQueris,
     RoomsDataCounts,
     getroomsCapacityCounts,
     getEmployesCountsByDate,
@@ -66,19 +62,22 @@ function OverviewDeatail({ promises }: type) {
   
   
 
+
+const dataReportCount =  getReportDataMessDetailQueris.data || null
+
 const dataCards: DataCard[] = [ 
    
     {
       title: "Total Rooms",
       description: `Total of your rooms in`,
-      value: RoomsCounts,
+      value: dataReportCount['Total Rooms'],
       icon: DoorOpen,
       label: "Rooms"
     },
     {
       title: "Total Employee",
       description: `Total of your employee   `,
-      value: EmployeeCounts,
+      value: dataReportCount['Total Employe'],
       icon: BriefcaseBusiness,
       label: "Employee"
     },
@@ -86,14 +85,14 @@ const dataCards: DataCard[] = [
     {
       title: "Full Rooms",
       description: `Total of your Full rooms  `,
-      value: RoomsCount,
+      value: dataReportCount['Total Full Rooms'],
       icon: Users2Icon,
       label: "Full Rooms"
     },
       {
       title: "Not-Active Employee",
       description: `Total of Not-Active employee  `,
-      value: NotActiveEmploye,
+      value: dataReportCount['Total Employee Not Active'],
       icon: UserRoundXIcon,
       label: "Employee"
     },
@@ -117,8 +116,8 @@ const Detail = getMessDetail.data || null
              <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs  @xl/main:grid-cols-2 @5xl/main:grid-cols-4 ">
                        
                        
-                          <DetailCard messData={Detail!} className='    col-span-2 lg:col-span-3 ' />
-                                <ChartPie showFooter={false}  nameKey='Rooms' description='Current rooms count by capacity status' title='Rooms Distribution - Capacity' className='    col-span-2 lg:col-span-1 ' data={getroomsCapacityCounts}/> 
+                          <DetailCard messData={Detail!} className='    col-span-2  ' />
+                                <ChartPie showFooter  nameKey='Rooms' description='Current rooms count by capacity status' title='Rooms Distribution - Capacity' className='    col-span-2  ' data={getroomsCapacityCounts}/> 
                         <ChartBarInteractive
                          onlyRooms
                          defaultActive="Room"

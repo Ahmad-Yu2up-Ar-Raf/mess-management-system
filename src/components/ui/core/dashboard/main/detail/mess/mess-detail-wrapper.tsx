@@ -15,6 +15,7 @@ import { useDashboardFilters } from '@/hooks/use-dashboard-filters';
 import { toast } from 'sonner';
 import { exportDataAction } from '@/lib/action/mess-actions';
 import { exportDataToExcel } from '@/lib/export';
+import { cn } from '@/lib/utils';
 
 
 
@@ -119,15 +120,16 @@ const Tabslink: tabsLinktype[] = [
 if (messDetail) 
   return (
     <div className='flex-1 '>
-      <header className='flex mb-4 w-full flex-col md:flex-row md:items-center md:justify-between gap-4'>
-       <div className="">
-        <div className="flex items-center gap-4">
-          <h2 className='text-3xl font-bold tracking-tight'>{messDetail.name}</h2>
-          {/* <Building2/> */}
-       
-        </div>
-  
-       </div>
+      <header className={cn(' mb-4 w-full flex md:justify-between gap-4 ' ,
+paths !== overviewUrl ? "flex-row   items-center   gap-20" : "flex-col md:items-center md:flex-row"
+
+      )}>
+     <div className="flex flex-col gap-0.5">
+        <h2 className="text-3xl font-bold tracking-tight font-sans">{messDetail.name}</h2>
+        
+        <p className="text-muted-foreground">Here is your detail mess. Manage your {messDetail.name} here.</p>
+      
+      </div>
         <div className='flex flex-wrap items-center gap-2'>
    
   {hasActiveFilters && (paths === overviewUrl) &&  (
@@ -155,7 +157,7 @@ if (messDetail)
                   ) : (
                     <>
             <Download className="h-4 w-4" />
-            <span className="">Export</span>
+            <span className="  hidden  md:inline-flex">Export</span>
                     </>
                   )}
           </Button>

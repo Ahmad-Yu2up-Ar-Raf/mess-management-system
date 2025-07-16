@@ -96,7 +96,7 @@ export function ChartBarInteractive( {
   }), [])
 
 
-const a = total[activeChart as keyof typeof total] < 30 && !isMobile ? 25 : undefined
+const a = total[activeChart as keyof typeof total] < 30 && !isMobile ? 25 : total[activeChart as keyof typeof total] < 20 && isMobile ? 10 : undefined
 const curentLabel = chartConfig[activeChart].label
  const Datalabel =  "Employe" 
 
@@ -106,9 +106,9 @@ const curentLabel = chartConfig[activeChart].label
 
         onlyRooms ? " sm:py-3" : "sm:py-0"
     )}>
-      <CardHeader className="flex justify-between flex-col items-stretch border-b !p-0 sm:flex-row">
+      <CardHeader className="flex justify-between  flex-col items-stretch border-b !p-0 sm:flex-row">
         <div className={cn("flex flex-1  w-full flex-col justify-center gap-1 px-6 py-4 ",
-                !onlyRooms && "sm:!py-0" 
+                !onlyRooms ? "sm:!py-0" : "sm:py-5"
         )}>
           <CardTitle>{curentLabel}  Chart - Interactive</CardTitle>
           <CardDescription>
@@ -128,7 +128,7 @@ const curentLabel = chartConfig[activeChart].label
               <button
                 key={chart}
                 data-active={activeChart === chart}
-                className="data-[active=true]:bg-muted/50 relative z-30 flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l sm:border-t-0 sm:border-l sm:px-8 sm:py-6"
+                className="data-[active=true]:bg-muted/50 relative z-30 flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l sm:border-t-0 sm:border-l sm:px-8 sm:py-[23px]"
                 onClick={() => setActiveChart(chart)}
               >
                 <span className="text-muted-foreground text-xs">
@@ -168,6 +168,10 @@ const curentLabel = chartConfig[activeChart].label
                 axisLine={false}
                 tickMargin={8}
                 tick={{ fontSize: 12 }}
+                    tickFormatter={(value) => {
+                // Potong nama jika terlalu panjang
+                return value.length > 5 ? `${value.substring(0, 10)}...` : value
+              }}
               />
                <YAxis  
            

@@ -22,7 +22,7 @@ import { union } from "drizzle-orm/pg-core";
 import { querisType } from "@/types";
 
 const Room = schema.rooms
-
+const employee = schema.employes
 
 
 
@@ -191,3 +191,147 @@ const messFilter =  messId ? eq(Room.meesId, messId) : undefined
   )();
 }
 
+
+
+
+
+
+
+export async function   RoomsDataDetailCounts ({input, user, roomId} :   querisType ) {
+  return unstable_cache(
+    async () => {
+      try {
+    const datePicker = input && input.createdAt.length > 0
+                      ? and(
+                         input.createdAt[0]
+                           ? gte(
+                              employee.createdAt,
+                               (() => {
+                                 const date = new Date(input.createdAt[0]);
+                                 date.setHours(0, 0, 0, 0);
+                                 return date.toISOString();
+                               })(),
+                             )
+                           : undefined,
+                         input.createdAt[1]
+                           ? lte(
+                             employee.createdAt,
+                               (() => {
+                                 const date = new Date(input.createdAt[1]);
+                                 date.setHours(23, 59, 59, 999);
+                                 return date.toISOString();
+                               })(),
+                             )
+                           : undefined,
+                       ) : undefined;
+                  
+     const roomFilter = roomId ? eq(employee.roomId, roomId) : undefined
+                const userFilter = eq(employee.userId, user!.id);
+  
+
+
+
+            const data = await db.transaction(async (tx) => {
+     
+     
+            const dataEmployeRoomCount =  
+           tx
+          .select({ count: count() })
+          .from(employee)
+          .where(and(userFilter,roomFilter , datePicker))
+
+          .leftJoin(schema.rooms, eq(employee.roomId, schema.rooms.id))
+ 
+          .then((res) => res[0]?.count ?? 0)
+
+
+            const dataEmployeNotActiveRoomCount =  
+           tx
+          .select({ count: count() })
+          .from(employee)
+          .where(and(userFilter,roomFilter, datePicker, eq(employee.status, "not-active")))
+
+          .leftJoin(schema.rooms, eq(employee.roomId, schema.rooms.id))
+ 
+          .then((res) => res[0]?.count ?? 0)
+
+            const dataEmployeMaleRoomCount =  
+           tx
+          .select({ count: count() })
+          .from(employee)
+          .where(and(userFilter,roomFilter, datePicker, eq(employee.gender, "male")))
+
+          .leftJoin(schema.rooms, eq(employee.roomId, schema.rooms.id))
+ 
+          .then((res) => res[0]?.count ?? 0)
+
+            const dataEmployeFemaleRoomCount =  
+           tx
+          .select({ count: count() })
+          .from(employee)
+          .where(and(userFilter,roomFilter, datePicker, eq(employee.gender, "female")))
+
+          .leftJoin(schema.rooms, eq(employee.roomId, schema.rooms.id))
+ 
+          .then((res) => res[0]?.count ?? 0)
+
+   
+
+
+
+            
+       const [employeeResult, messResult, roomResult, messFull] = await Promise.all([
+                  dataEmployeRoomCount,
+                  dataEmployeNotActiveRoomCount,
+                  dataEmployeMaleRoomCount,
+                  dataEmployeFemaleRoomCount
+                ]);
+
+
+                     return {
+                       "Total Employee": employeeResult,
+                       "Total NotActive Employee": messResult,
+            "Total Karyawan Male":  roomResult,
+            "Total Female Employe" : messFull
+      
+          };
+      })
+
+
+
+
+     return {
+          success: true,
+          data: data,
+          error: null
+        };
+      }
+catch (error) {
+        console.error('Export Report Data Error:', error);
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : 'Fecth failed',
+             data: {
+            "Total Employee": 0,
+            "Total NotActive Employee":0,
+            "Total Karyawan Male": 0,
+            "Total Female Employe" : 0
+          },
+
+        };
+      }
+    
+   },
+    [
+      `user-rooms-employee-count-${user!.id}`,
+      `user-room-detail-${user!.id}`,
+      `user-rooms-data-report-${roomId}`,
+      `data-employe-room-${roomId}`,
+      JSON.stringify(input)
+    ],
+    {
+      revalidate: 60,
+      tags: [`user-${user!.id}`, "rooms", "mess", "user-rooms-employee-count","employee" , "user-room-detail"],
+    },
+  )();
+}

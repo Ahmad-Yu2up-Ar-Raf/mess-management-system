@@ -14,6 +14,7 @@ import { usePathname } from 'next/navigation';
 import { toast } from 'sonner';
 import { exportRoomsAction } from '@/lib/action/rooms-actions';
 import { exportDataToExcel } from '@/lib/export';
+import { cn } from '@/lib/utils';
 
 
 
@@ -116,45 +117,50 @@ const Tabslink: tabsLinktype[] = [
 if (roomDetail) 
   return (
     <div className='flex-1 '>
-      <header className='flex mb-4 w-full flex-col md:flex-row md:items-center md:justify-between gap-4'>
-        <div className="flex items-center gap-4">
-          <h2 className='text-3xl font-bold tracking-tight'>{roomDetail.name}</h2>
-          {/* <DoorOpen/> */}
-       
+  <header className={cn(' mb-4 w-full flex md:justify-between gap-4 ' ,
+  paths !== overviewUrl ? "flex-row   items-center   gap-20" : "flex-col md:items-center md:flex-row"
+  
+        )}>
+       <div className="flex flex-col gap-0.5">
+          <h2 className="text-3xl font-bold tracking-tight font-sans">{roomDetail.name}</h2>
+          
+          <p className="text-muted-foreground">Here is your detail room. Manage your {roomDetail.name} here.</p>
+        
         </div>
-        <div className='flex flex-wrap items-center gap-2'>
-   
-  {hasActiveFilters && (paths === overviewUrl) && (
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={clearFilters}
-              className="text-muted-foreground "
-            >
-              Clear Filters
+          <div className='flex flex-wrap items-center gap-2'>
+     
+    {hasActiveFilters && (paths === overviewUrl) &&  (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={clearFilters}
+                className="text-muted-foreground "
+              >
+                Clear Filters
+              </Button>
+            )}
+            {(paths === overviewUrl) && (
+  
+            <CalendarDateRangePicker/>
+            )}
+           <Button className=''
+               onClick={handleExportmess}
+          disabled={isExporting}>
+                {isExporting ? (
+                      <>
+                        <LucideLoader className="h-4 w-4 animate-spin" />
+                 <span className=" hidden md:inline-flex">Exporting...</span>       
+                      </>
+                    ) : (
+                      <>
+              <Download className="h-4 w-4" />
+              <span className="  hidden  md:inline-flex">Export</span>
+                      </>
+                    )}
             </Button>
-          )}
-          {(paths === overviewUrl) && (
-
-          <CalendarDateRangePicker/>
-          )}
-             <Button className=''
-             onClick={handleExportmess}
-        disabled={isExporting}>
-              {isExporting ? (
-                    <>
-                      <LucideLoader className="h-4 w-4 animate-spin" />
-               <span className=" hidden md:inline-flex">Exporting...</span>       
-                    </>
-                  ) : (
-                    <>
-            <Download className="h-4 w-4" />
-            <span className="">Export</span>
-                    </>
-                  )}
-          </Button>
-        </div>
-      </header>
+             
+          </div>
+        </header>
 
   <TabsLink Tabslink={Tabslink}/>
       {children}

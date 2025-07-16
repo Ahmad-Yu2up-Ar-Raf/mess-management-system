@@ -1,0 +1,96 @@
+
+import OverviewSkeleton from "@/components/ui/core/dashboard/main/report/components/report-skeleton";
+import {   getEmployesCountsByDate} from "@/queries/employee/dashboard-employee-queris";
+import type { SearchParams } from "@/types";
+import { getEmployeeStatusCounts, getEmployesGenderCounts} from "@/queries/employee/data-table-employee-queries";
+
+
+import {getroomsCapacityCounts, getRoomsStatusCounts, getroomsTypeCounts} from "@/queries/rooms/data-table-rooms-queris";
+import { getUser } from "@/queries/user";
+import { Suspense } from "react";
+
+import { DateRange } from "@/lib/validations/index";
+
+import MainSection from "@/components/ui/core/dashboard/main/report/components/analyticts";
+
+import {   RoomsMessDataCounts } from "@/queries/dashboard-queris";
+import Wrapper from "@/components/ui/core/dashboard/main/report/wrapper";
+
+
+interface PageProps {
+  searchParams: Promise<SearchParams>;
+}
+
+export default async function Page(props: PageProps) {
+ const user = await getUser();
+  const searchParams = await props.searchParams;
+  const search = DateRange.parse(searchParams);
+
+  // console.log(...search.createdAt)
+  const promises = Promise.all([
+  
+     RoomsMessDataCounts({
+ input: { ...search
+ },
+      user: user!
+
+   
+  }),
+
+     getEmployesCountsByDate({
+   input: {
+      ...search,
+    },
+      user: user!
+  }),
+   
+    getroomsTypeCounts({
+   input: {
+      ...search,
+    },
+ user: user!
+   
+  } ),
+     getroomsCapacityCounts({
+   input: {
+      ...search,
+    },
+ user: user!
+   
+  } ),
+   getEmployesGenderCounts({
+   input: {
+      ...search,
+    },
+ user: user!
+   
+  } ),
+
+  getRoomsStatusCounts({
+    input: {
+      ...search
+    },
+    user: user!
+  }),
+  getEmployeeStatusCounts({
+  input: {
+    ...search
+  },
+  user: user!
+  })
+  ]);
+
+
+  return (
+<Wrapper input={search} title="Analytics">
+
+    <Suspense
+      key={JSON.stringify(searchParams)} // Key untuk force re-render saat searchParams berubah
+      fallback={<OverviewSkeleton />}
+    >
+     <MainSection  promises={promises} />
+   
+    </Suspense>
+</Wrapper>
+  );
+}

@@ -4,8 +4,8 @@ import { getUser } from "@/queries/user";
 
 import React, { Suspense } from "react";
 
-import { RoomsCount, RoomsDataCounts, } from "@/queries/rooms/dashboard-rooms-queris";
-import { EmployeeCounts } from "@/queries/employee/dashboard-employee-queris";
+import { RoomsDataCounts, } from "@/queries/rooms/dashboard-rooms-queris";
+
 import OverviewDeatail from "@/components/ui/core/dashboard/main/detail/mess/component/overview";
 import OverviewSkeleton from "@/components/ui/core/dashboard/main/report/components/report-skeleton";
 import { DateRange } from "@/lib/validations/index";
@@ -13,6 +13,7 @@ import { SearchParams } from "@/types";
 import { getEmployeeStatusCounts, getEmployesGenderCounts, getEmployesRoleCounts } from "@/queries/employee/data-table-employee-queries";
 import { getCountsByDateEmployeRooms } from "@/queries/dashboard-queris";
 import { getMessDetail } from "@/queries/mess/detail-mess-queris";
+import { ReportDataMessDetailQueris } from "@/queries/mess/dashboard-mess-queris";
 
 interface PageProps {
  params: Promise<{ id:   number  }>;
@@ -28,36 +29,10 @@ export default async function Page( props  : PageProps) {
      const promises = Promise.all([
    getMessDetail({ user: user!, id: id }),
     
-RoomsCount({
-input: {
+ReportDataMessDetailQueris({
+user: user!,  messId: id, input: {
         ...search
-},
-
-    user: user!,
-        messId: id,
-}),
-EmployeeCounts({
-        input: {
-        ...search
-},
-        user: user!,
-        messId: id,
-}),
-RoomsCount({
-input: {
-        ...search
-},
-  RoomsstatusCapacity: "full",
-    user: user!,
-        messId: id,
-}),
-EmployeeCounts({
-        input: {
-        ...search
-},
-        user: user!,
-        messId: id,
-      Employeestatus: "not-active"
+}
 }),
 RoomsDataCounts({
         input: {

@@ -11,6 +11,7 @@ import { ChartPie } from '../../../report/components/chart/chart-pie-donut-text'
 import { getEmployeeStatusCounts, getEmployesGenderCounts, getEmployesRoleCounts } from '@/queries/employee/data-table-employee-queries';
 import { getroomDetail } from '@/queries/rooms/detail-rooms-queris';
 import DetailCard from '../../components/detail-card';
+import { RoomsDataDetailCounts } from '@/queries/rooms/dashboard-rooms-queris';
 
 
 
@@ -23,10 +24,8 @@ interface type {
     [
    
       Awaited<ReturnType<typeof getroomDetail>>,
-      Awaited<ReturnType<typeof EmployeeCounts>>,
-      Awaited<ReturnType<typeof EmployeeCounts>>,
-      Awaited<ReturnType<typeof EmployeeCounts>>,
-      Awaited<ReturnType<typeof EmployeeCounts>>,
+      Awaited<ReturnType<typeof RoomsDataDetailCounts>>,
+
       Awaited<ReturnType<typeof getEmployesCountsByDate>>,
       Awaited<ReturnType<typeof getEmployesRoleCounts>>,
       Awaited<ReturnType<typeof getEmployesGenderCounts>>,
@@ -45,9 +44,7 @@ function OverviewDetailRooms({ promises }: type) {
   const [
 getroomDetail,
    EmployeeCounts,
-  NotActiveEmploye,
-  MaleEmploye,
-  FemaleEmploye,
+
     getEmployesCountsByDate,
     EmployesRoleCounts,
     getEmployesGenderCounts,
@@ -60,34 +57,34 @@ getroomDetail,
 
   const roomDetail =  getroomDetail.data || null;
 
-
+  const  RoomsDataDetailCounts = EmployeeCounts.data || null
 const dataCards: DataCard[] = [ 
 
     {
       title: "Total Employee",
       description: `Total of employe `,
-      value: EmployeeCounts,
+      value: RoomsDataDetailCounts['Total Employee'],
       icon: BriefcaseBusiness,
       label: "Employee"
     },
        {
       title: "Not-Active Employee",
       description: `Total of Not-Active employee  `,
-      value: NotActiveEmploye,
+      value: RoomsDataDetailCounts['Total NotActive Employee'],
       icon: UserRoundX,
       label: "Employee"
     },
        {
       title: "Male Employee",
       description: `Total of Male employee `,
-      value: MaleEmploye,
+      value: RoomsDataDetailCounts['Total Karyawan Male'],
       icon: Mars,
       label: "Employee"
     },
        {
       title: "Femalee Employee",
       description: `Total of Female employee `,
-      value: FemaleEmploye,
+      value: RoomsDataDetailCounts['Total Female Employe'],
       icon: Venus,
       label: "Employee"
     },
@@ -107,11 +104,16 @@ const dataCards: DataCard[] = [
               />
         
             </div>
-      <div className=" *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs grid grid-cols-1 gap-4 lg:grid-cols-2    ">
-
+      <div className=" *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs grid grid-cols-1 gap-y-4 lg:gap-4 lg:grid-cols-2    ">
+  
               <DetailCard description='Showing detailed rooms information  '
                 roomData={roomDetail}/>
-                           <ChartAreaInteractive chartData={
+                         
+        
+                         <ChartPie className='    col-span-2 lg:col-span-1 ' data={EmployesRoleCounts}/>
+
+
+                         <ChartAreaInteractive chartData={
                              Array.isArray(getEmployesCountsByDate)
                                ? getEmployesCountsByDate.map(item => ({
                                    ...item,
@@ -122,11 +124,10 @@ const dataCards: DataCard[] = [
                                  isShowMess={false}
          isShowRooms={false}
   deskripcion='Showing total data employe Count for the last 3 month'
-              title='Employe Chart - Interactive' />
-        
+              title='Employe Chart - Interactive' className=' col-span-2' />
              </div>
+
                <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs   @5xl/main:grid-cols-3">
-                         <ChartPie className='    col-span-2 lg:col-span-1 ' data={EmployesRoleCounts}/>
                          <ChartPie title='Employee Distribution - Gender' description='Current employee count by gender' className='    col-span-2 lg:col-span-1 ' data={getEmployesGenderCounts}/>
                          <ChartPie title='Employee Distribution - Status' description='Current employee count by status' className='    col-span-2 lg:col-span-1 ' data={getEmployeeStatusCounts}/>
                </div>

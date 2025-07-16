@@ -81,7 +81,7 @@ export function ChartAreaInteractive({ chartData , className, isShowMess = true,
 
   return (
     <Card className={cn("pt-0 ", className)}>
-      <CardHeader className="flex items-center gap-2 space-y-0 border-b py-6 sm:flex-row">
+      <CardHeader className="flex items-center gap-2 space-y-0 border-b py-7.5 sm:flex-row">
     
                 <div className="grid flex-1 gap-1">
                     <CardTitle className=" line-clamp-1">{title}</CardTitle>
@@ -117,7 +117,7 @@ export function ChartAreaInteractive({ chartData , className, isShowMess = true,
              )}
       </CardHeader>
       <CardContent className="px-2 pt-4 min-h-[300px] h-full content-center sm:px-6 sm:pt-6">
-          {chartData.length > 0 ? (
+          {chartData.length > 1 ? (
 
         <ChartContainer
           config={chartConfig}
@@ -247,7 +247,7 @@ export function ChartAreaInteractive({ chartData , className, isShowMess = true,
            ) : ( 
              <div className="text-center  aspect-auto content-center min-h-[250px] w-full text-muted-foreground">
             <LucideChartNoAxesCombined className="  size-6 m-auto mb-3 "/>
-            <p className="text-lg font-medium">No data to show</p>
+            <p className="text-lg font-medium">No chart to show</p>
             <p className="text-sm">Add new data to see the distribution</p>
           </div>
            )  }

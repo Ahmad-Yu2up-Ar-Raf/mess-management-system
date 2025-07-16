@@ -8,12 +8,12 @@ import {
   SidebarProvider,
 } from "@/components/ui/fragments/sidebar"
 import ScrollToTop from "@/components/ui/core/dashboard/layout/ScrollToTop";
-import { SearchParams } from "@/types";
+
 import { getProfiles } from "@/queries/getUser";
 
 
 interface PageProps {
-  searchParams: Promise<SearchParams>; // Tambahkan Promise<> kembali untuk Next.js 15
+
   children: React.ReactNode;
 }
 

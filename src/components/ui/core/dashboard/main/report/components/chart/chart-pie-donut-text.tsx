@@ -24,6 +24,7 @@ import React from "react"
 import { cn } from "@/lib/utils"
 import { chartConfig } from "@/config/pie-chart"
 import { EmployeeData } from "@/types"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 
 
@@ -62,10 +63,16 @@ export function ChartPie({
 }: ChartPieProps) {
   
 
+const isMobile = useIsMobile()
+
   const totalEmployees = React.useMemo(() => {
     return Object.values(data).reduce((acc, curr) => acc + curr, 0);
   }, [data]);
 
+
+
+
+const showFoooter = isMobile ? true : showFooter
 
   // Transform data ke format yang dibutuhkan recharts
   const chartData = React.useMemo(() => {
@@ -148,7 +155,7 @@ const highest = chartData[0]
               label={false}
             />
             {/* Alternative approach untuk center label */}
-            <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground">
+            <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground ">
               <tspan x="50%" dy="-0.5em" className="text-3xl font-bold">
                 {totalEmployees.toLocaleString()}
               </tspan>
@@ -157,25 +164,26 @@ const highest = chartData[0]
               </tspan>
             </text>
             <ChartLegend
-          
+     
+           
              formatter={(value) => (
-                  <span className="capitalize">
+                  <span className="capitalize ">
                     {chartConfig[value as keyof typeof chartConfig]?.label || value}
                   </span>
                 )}
               content={<ChartLegendContent 
-                className=""
+                className=" "
                 nameKey="name"
                payload={chartData.map(item => ({
                   value: item.name,
                   color: item.fill,}  ))}   
               />}
-              className=" flex-wrap gap-2    *:basis-1/4 *:justify-center"
+              className=" flex-wrap gap-x-4   gap-y-2   *:justify-center"
             />
           </PieChart>
         </ChartContainer>
       </CardContent>
-        <CardFooter className={cn("flex-col gap-2 text-sm" , !showFooter && "sr-only")}>
+        <CardFooter className={cn("flex-col gap-2 text-sm" , !showFoooter && "sr-only")}>
         <h3 className="flex  items-center gap-2 leading-none font-medium">
           {footerTitle ? footerTitle :  `${highest.percentage}% your ${nameKey} is ${highest.label}`} <TrendingUp className="h-4 w-4" />
         </h3>

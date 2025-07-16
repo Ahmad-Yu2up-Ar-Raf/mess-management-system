@@ -4,20 +4,23 @@ import React from 'react'
 import { Button } from '@/components/ui/fragments/button';
 import { Download, LucideLoader } from 'lucide-react';
 import { CalendarDateRangePicker } from './components/DateRangePicker';
-import { Tabs,  TabsList, TabsTrigger } from '@/components/ui/fragments/tabs'
+
 import { useDashboardFilters } from '@/hooks/use-dashboard-filters';
 import { GetDateRange } from '@/lib/validations/index';
 import { toast } from 'sonner';
 import { exportDataReportAction } from '@/lib/action/mess-actions';
 import { exportDataToExcel } from '@/lib/export';
+import TabsLink from '@/components/ui/fragments/Tabs-Link';
+import { tabsLinktype } from '@/types';
 
 interface type {
   children: React.ReactNode
   input: GetDateRange
+  title?: string
 }
 
-function Wrapper({ children, input}: type) {
-  const [currentContent, setCurrentContent] = React.useState<string>("Overview")
+function Wrapper({ children, input, title = "Overviews"}: type) {
+  const currentContent = title
   const { hasActiveFilters, clearFilters } = useDashboardFilters()
 
 
@@ -72,6 +75,21 @@ function Wrapper({ children, input}: type) {
     }
   };
 
+
+const Tabslink: tabsLinktype[] = [
+  { 
+   link: `/dashboard`,
+     name: 'Overview'
+  },
+
+  { 
+   link: `/dashboard/analytics`,
+     name: 'Analytics'
+  },
+ 
+]
+
+
   return (
     <div className='flex-1 space-y-4'>
       <header className='flex w-full flex-col md:flex-row md:items-center md:justify-between gap-4'>
@@ -111,19 +129,17 @@ function Wrapper({ children, input}: type) {
         </div>
       </header>
 
-      <Tabs onValueChange={(value) => setCurrentContent(value)} defaultValue={currentContent} className='space-y-4'>
-        <TabsList className=''>
-          <TabsTrigger value='Overview'>Overview</TabsTrigger>
-          <TabsTrigger value='Analytics'>
-            Analytics
-          </TabsTrigger>
- 
-        </TabsList>
+      <main  className='space-y-4'>
+     
+      <TabsLink  
+       Tabslink={Tabslink}
+      />
+   
 
-      {children}
+       {children}
 
 
-      </Tabs>
+      </main>
     </div>
   )
 }

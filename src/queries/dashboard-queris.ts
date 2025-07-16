@@ -432,7 +432,7 @@ export async function ReportDataQueris({user, Employeestatus, input, gender, Roo
         console.error('Export Report Data Error:', error);
         return {
           success: false,
-          error: error instanceof Error ? error.message : 'Export failed',
+          error: error instanceof Error ? error.message : 'Fetch failed',
              data: {
                "Total Mess": 0,
                "Total Ruangan": 0,
@@ -443,7 +443,7 @@ export async function ReportDataQueris({user, Employeestatus, input, gender, Roo
         };
       }
 },
-   [`export-data-Report-${user!.id}`,  JSON.stringify(input) ],
+   [`data-Report-${user!.id}`,  JSON.stringify(input) ],
     {
       revalidate: 1, // Cache 1 detik saja untuk data export
       tags: [`user-${user!.id}`, "rooms", "mess", "employee" ,"export"],

@@ -95,35 +95,7 @@ export function TaskForm<T extends FieldValues>({
               )}
             />
             
-            <FormField
-               defaultValue={currentEmployee?.capacity as any }
-              disabled={isPending}
-              control={form.control}
-              name={"capacityEmployee" as FieldPath<T>}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className={cn(isPending && "text-muted-foreground")}>Capacity Employee </FormLabel>
-                  <FormControl>
-                    <Input 
-                      placeholder="Capacity Room "
-                      type="number"
-                      {...field}
-                      
-                    />
-                  </FormControl>
-                  <FormDescription >Capacity Employee of the rooms.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-
-   
-
-
-
-
-               <FormField
+   <FormField
                      disabled={isPending }
                      control={form.control}
                     defaultValue={currentEmployee?.meesId && currentEmployee.meesId as any }
@@ -203,6 +175,36 @@ export function TaskForm<T extends FieldValues>({
                        </FormItem>
                      )}
                    />
+
+            <FormField
+               defaultValue={currentEmployee?.capacity as any }
+              disabled={isPending}
+              control={form.control}
+              name={"capacityEmployee" as FieldPath<T>}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className={cn(isPending && "text-muted-foreground")}>Capacity Employee </FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Capacity Room "
+                      type="number"
+                      {...field}
+                      
+                    />
+                  </FormControl>
+                  <FormDescription >Capacity Employee of the rooms.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+
+   
+
+
+
+
+            
     
      
 

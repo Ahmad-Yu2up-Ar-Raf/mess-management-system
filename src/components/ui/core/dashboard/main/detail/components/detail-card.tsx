@@ -1,3 +1,6 @@
+
+
+"use client"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
@@ -5,6 +8,7 @@ import { Badge } from "@/components/ui/fragments/badge"
 import { Calendar, MapPin, Clock, CheckCircle,  DoorOpen, UsersRound, Venus, Mars, VenusAndMars, Building2, XCircle, CircleX, UserCheck2, UserRoundX } from "lucide-react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/fragments/card"
 import { Mess, Rooms } from "@/db/schema"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 
 
@@ -101,10 +105,13 @@ function DetailCard({
     })
   }
 
+
+const isMobile = useIsMobile()
+
   if(messData)
   return (
    <Card className={cn("flex flex-col w-full gap-2 ",    className)}>
-       <CardHeader className=" space-y-0 border-b [.border-b]:pb-3   ">
+       <CardHeader className=" space-y-0 border-b [.border-b]:pb-5   ">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <CardTitle className=" gap-2">
@@ -113,18 +120,7 @@ function DetailCard({
             </CardTitle>
             <CardDescription className="mt-2">{description}</CardDescription>
           </div>
-          <div className="flex gap-2">
-            <Badge  className={cn("py-1 [&>svg]:size-3.5", getStatusColor(messData.status))} >
-              {messData.status === 'active' && <CheckCircle className=" mr-1" />}
-              {messData.status !== 'active' && <CircleX className="mr-1" />}
-              {messData.status}
-            </Badge>
-            <Badge  className={cn("py-1 [&>svg]:size-3.5", getStatusColor(messData.statusCapacity))} >
-              {messData.statusCapacity === 'available' ? <UserCheck2 className=" mr-1" /> : <UserRoundX className="mr-1" />}
-          
-              {messData.statusCapacity}
-            </Badge>
-          </div>
+      
         </div>
       </CardHeader>
       
@@ -153,6 +149,38 @@ function DetailCard({
           }
         />
    
+
+
+  <>
+   <InfoItem
+          icon={DoorOpen}
+          label="Status Capacity"
+          value={
+           <Badge  className={cn("py-1 [&>svg]:size-3.5", getStatusColor(messData.status))} >
+              {messData.status === 'active' && <CheckCircle className=" mr-1" />}
+              {messData.status !== 'active' && <CircleX className="mr-1" />}
+              {messData.status}
+            </Badge>
+          }
+        />
+   
+   <InfoItem
+          icon={DoorOpen}
+          label="Status"
+          value={
+          <Badge  className={cn("py-1 [&>svg]:size-3.5", getStatusColor(messData.statusCapacity))} >
+              {messData.statusCapacity === 'available' ? <UserCheck2 className=" mr-1" /> : <UserRoundX className="mr-1" />}
+          
+              {messData.statusCapacity}
+            </Badge>
+          }
+        />
+   
+  </>
+
+
+
+
         {messData.capacityEmploye ? (
 
         <InfoItem
@@ -215,7 +243,7 @@ function DetailCard({
 if(roomData)
   return(
  <Card className={cn("flex flex-col w-full gap-2 ",    className)}>
-       <CardHeader className=" space-y-0 border-b [.border-b]:pb-3   ">
+       <CardHeader className=" space-y-0 border-b [.border-b]:pb-5   ">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <CardTitle className=" gap-2">
@@ -224,6 +252,8 @@ if(roomData)
             </CardTitle>
             <CardDescription className="mt-2">{description}</CardDescription>
           </div>
+             {!isMobile && ( 
+
           <div className="flex gap-2">
             <Badge  className={cn("py-1 [&>svg]:size-3.5", getStatusColor(roomData.status))} >
               {roomData.status === 'active' && <CheckCircle className=" mr-1" />}
@@ -236,6 +266,7 @@ if(roomData)
               {roomData.statusCapacity}
             </Badge>
           </div>
+             )}
         </div>
       </CardHeader>
       
@@ -254,6 +285,38 @@ if(roomData)
         />
        
         
+   {isMobile && ( 
+  <>
+   <InfoItem
+          icon={DoorOpen}
+          label="Status Capacity"
+          value={
+      <Badge  className={cn("py-1 [&>svg]:size-3.5", getStatusColor(roomData.statusCapacity))} >
+              {roomData.statusCapacity === 'available' ? <UserCheck2 className=" mr-1" /> : <UserRoundX className="mr-1" />}
+          
+              {roomData.statusCapacity}
+            </Badge>
+          }
+        />
+   
+   <InfoItem
+          icon={DoorOpen}
+          label="Status"
+          value={
+      <Badge  className={cn("py-1 [&>svg]:size-3.5", getStatusColor(roomData.status))} >
+              {roomData.status === 'active' && <CheckCircle className=" mr-1" />}
+              {roomData.status !== 'active' && <CircleX className="mr-1" />}
+              {roomData.status}
+            </Badge>
+          }
+        />
+   
+  </>
+
+
+
+)}
+
        <InfoItem
          icon={UsersRound}
          label="Employee Capacity"
