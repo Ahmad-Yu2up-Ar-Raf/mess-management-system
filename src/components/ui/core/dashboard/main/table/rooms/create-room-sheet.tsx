@@ -171,7 +171,7 @@ return(
      
       <DrawerContent className="flex flex-col  ">
         <DrawerHeader className="text-left sm:px-7 space-y-1 bg-background z-50     p-4 border-b  ">
-        <DrawerTitle className=" text-xl">Add New <Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base">Mess</Button> </DrawerTitle>
+        <DrawerTitle className=" text-xl">Add New <Button type="button"   variant={"outline"} className=" ml-2  px-2.5 text-base">Rooms</Button> </DrawerTitle>
 
         
               <DrawerDescription className=" text-sm">

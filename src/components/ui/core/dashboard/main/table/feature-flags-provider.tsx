@@ -17,7 +17,6 @@ import { usePathname } from "next/navigation";
 import { EmptyState } from "@/components/ui/fragments/empty-state";
 import { BriefcaseBusiness, Building, DoorOpen, Plus } from "lucide-react";
 
-
 import { Button } from "@/components/ui/fragments/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -29,7 +28,6 @@ type FilterFlag = FlagConfig["featureFlags"][number]["value"];
 interface FeatureFlagsContextValue {
   filterFlag: FilterFlag;
   enableAdvancedFilter: boolean;
-  
 }
 
 const FeatureFlagsContext =
@@ -47,32 +45,122 @@ export function useFeatureFlags() {
 
 interface FeatureFlagsProviderProps {
   children?: React.ReactNode;
-   
-data?: boolean;
-TableName?: "rooms" | "mess" |  "employe"
-   availableRooms?:  Promise<
-       [
-
-         Awaited<ReturnType<typeof RoomsAvailable>>,
-   
-   
-     
-       ]
-     >;
-   
-
-   availableMess?: Promise<
-       [
-
-         Awaited<ReturnType<typeof messAvailable>>,
-   
-   
-     
-       ]
-     >;
+  data?: boolean;
+  TableName?: "rooms" | "mess" | "employe";
+  availableRooms?: Promise<[Awaited<ReturnType<typeof RoomsAvailable>>]>;
+  availableMess?: Promise<[Awaited<ReturnType<typeof messAvailable>>]>;
 }
 
-export function FeatureFlagsProvider({ children, TableName ,  availableRooms, data, availableMess}: FeatureFlagsProviderProps) {
+// Memoize sheet components untuk menghindari re-render yang tidak perlu
+const SheetComponents = React.memo(({ 
+  pathCurent, 
+  available, 
+  availablemess, 
+  open, 
+  onOpenChange 
+}: {
+  pathCurent: string;
+  available: Array<{ mess: any; room: any }>;
+  availablemess: any;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) => {
+  if (pathCurent === "employe") {
+    return (
+      <CreateEmployeeSheet 
+        availableRooms={available}
+        trigger={true} 
+        open={open} 
+        onOpenChange={onOpenChange}
+      />
+    );
+  }
+  
+  if (pathCurent === "mess") {
+    return (
+      <CreateMessSheet 
+        trigger={true} 
+        open={open} 
+        onOpenChange={onOpenChange}
+      />
+    );
+  }
+  
+  return (
+    <CreateRoom 
+      availableMess={availablemess} 
+      trigger={true} 
+      open={open} 
+      onOpenChange={onOpenChange}
+    />
+  );
+});
+
+SheetComponents.displayName = 'SheetComponents';
+
+// Komponen toolbar yang di-memoize
+const Toolbar = React.memo(({ 
+  filterFlag, 
+  onFilterFlagChange, 
+  onAddClick, 
+  isMobile 
+}: {
+  filterFlag: FilterFlag;
+  onFilterFlagChange: (value: FilterFlag) => void;
+  onAddClick: () => void;
+  isMobile: boolean;
+}) => (
+  <div className="w-full flex justify-between overflow-x-auto p-1">
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      value={filterFlag}
+      onValueChange={onFilterFlagChange}
+      className="w-fit gap-0"
+    >
+      {flagConfig.featureFlags.map((flag) => (
+        <Tooltip key={flag.value} delayDuration={700}>
+          <ToggleGroupItem
+            value={flag.value}
+            className="whitespace-nowrap px-3 text-xs data-[state=on]:bg-accent/70 data-[state=on]:hover:bg-accent/90"
+            asChild
+          >
+            <TooltipTrigger>
+              <flag.icon className="size-3.5 shrink-0" />
+              {flag.label}
+            </TooltipTrigger>
+          </ToggleGroupItem>
+          <TooltipContent
+            align="start"
+            side="bottom"
+            sideOffset={6}
+            className="flex flex-col gap-1.5 border bg-background py-2 font-semibold text-foreground [&>span]:hidden"
+          >
+            <div>{flag.tooltipTitle}</div>
+            <p className="text-balance text-muted-foreground text-xs">
+              {flag.tooltipDescription}
+            </p>
+          </TooltipContent>
+        </Tooltip>
+      ))}
+    </ToggleGroup>
+    <Button onClick={onAddClick} className="bg-primary">
+      <Plus />
+      {!isMobile && "Add New"}
+    </Button>
+  </div>
+));
+
+Toolbar.displayName = 'Toolbar';
+
+export function FeatureFlagsProvider({ 
+  children, 
+  TableName, 
+  availableRooms, 
+  data, 
+  availableMess 
+}: FeatureFlagsProviderProps) {
   const [filterFlag, setFilterFlag] = useQueryState<FilterFlag | null>(
     "filterFlag",
     {
@@ -91,9 +179,25 @@ export function FeatureFlagsProvider({ children, TableName ,  availableRooms, da
     },
   );
 
+  const [open, setOpen] = React.useState(false);
+  const isMobile = useIsMobile();
+  const pathname = usePathname();
+
+  // Use hooks at top level - tidak di dalam useMemo
   const availablerooms = availableRooms ? React.use(availableRooms)[0] : null;
   const availablemess = availableMess ? React.use(availableMess)[0] : null;
 
+  // Memoize calculations (tanpa hooks di dalamnya)
+  const { pathCurent, available } = React.useMemo(() => {
+    const pathNames = pathname.split('/').filter(path => path);
+    const pathCurent = TableName ? TableName : pathNames[pathNames.length - 1];
+    
+    const available = availablerooms 
+      ? availablerooms.map(({ mess, rooms }) => ({ mess, room: rooms })) 
+      : [];
+
+    return { pathCurent, available };
+  }, [pathname, TableName, availablerooms]);
 
   const onFilterFlagChange = React.useCallback(
     (value: FilterFlag) => {
@@ -101,6 +205,14 @@ export function FeatureFlagsProvider({ children, TableName ,  availableRooms, da
     },
     [setFilterFlag],
   );
+
+  const handleAddClick = React.useCallback(() => {
+    setOpen(true);
+  }, []);
+
+  const handleOpenChange = React.useCallback((newOpen: boolean) => {
+    setOpen(newOpen);
+  }, []);
 
   const contextValue = React.useMemo<FeatureFlagsContextValue>(
     () => ({
@@ -111,127 +223,49 @@ export function FeatureFlagsProvider({ children, TableName ,  availableRooms, da
     [filterFlag],
   );
 
-
-
-  const available = availablerooms ? availablerooms.map(({ mess, rooms }) => ({ mess, room: rooms })) : []
- const paths = usePathname()
-
-    const pathNames = paths.split('/').filter( path => path )
-    const pathCurent = TableName  ? TableName : pathNames[pathNames.length - 1]
-  const [open, setOpen] = React.useState(false)
-
-const isMobile = useIsMobile()
- const isEmploye = pathCurent == "employe" 
- const isMess = pathCurent == "mess" 
-
-// console.log(TableName)
-
- const renderSheetComponents = () => {
-    if (isEmploye) {
-      return (
-        <CreateEmployeeSheet 
-          availableRooms={available}
-          trigger={true} 
-          open={open} 
-          onOpenChange={setOpen}
-        />
-      );
-    }
-    
-    if (isMess) {
-      return (
-        <CreateMessSheet 
-          trigger={true} 
-          open={open} 
-          onOpenChange={setOpen}
-        />
-      );
-    }
-    
+  // Empty state
+  if (!data) {
     return (
-      <CreateRoom 
-      
-        availableMess={availablemess!} 
-        trigger={true} 
-        open={open} 
-        onOpenChange={setOpen}
-      />
-    );
-  };
-
-
-
-  
-if (!data) {
-  return(
-<>
-<EmptyState
-  icons={[Building, DoorOpen, BriefcaseBusiness]}
-   title={`   No ${pathCurent} data yet`}
+      <>
+        <EmptyState
+          icons={[Building, DoorOpen, BriefcaseBusiness]}
+          title={`No ${pathCurent} data yet`}
           description={`Start by adding your first ${pathCurent}`}
-            action={{
-              label: `Add ${pathCurent}`,
-              onClick: () => setOpen(!open)
-            }}
-       
-/>
-    {renderSheetComponents()}
-</>
-  )
-}
+          action={{
+            label: `Add ${pathCurent}`,
+            onClick: handleAddClick
+          }}
+        />
+        <SheetComponents 
+          pathCurent={pathCurent}
+          available={available}
+          availablemess={availablemess}
+          open={open}
+          onOpenChange={handleOpenChange}
+        />
+      </>
+    );
+  }
 
+  // Main content with data
   return (
     <>
-  
-
-    <FeatureFlagsContext.Provider value={contextValue}>
-      <div className="w-full flex justify-between overflow-x-auto p-1">
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          size="sm"
-          value={filterFlag}
-          onValueChange={onFilterFlagChange}
-          className="w-fit gap-0"
-        >
-          {flagConfig.featureFlags.map((flag) => (
-            <Tooltip key={flag.value} delayDuration={700}>
-              <ToggleGroupItem
-                value={flag.value}
-                className="whitespace-nowrap px-3 text-xs data-[state=on]:bg-accent/70 data-[state=on]:hover:bg-accent/90"
-                asChild
-              >
-                <TooltipTrigger>
-                  <flag.icon className="size-3.5 shrink-0" />
-                  {flag.label}
-                </TooltipTrigger>
-              </ToggleGroupItem>
-              <TooltipContent
-                align="start"
-                side="bottom"
-                sideOffset={6}
-                className="flex flex-col gap-1.5 border bg-background py-2 font-semibold text-foreground [&>span]:hidden"
-              >
-                <div>{flag.tooltipTitle}</div>
-                <p className="text-balance text-muted-foreground text-xs">
-                  {flag.tooltipDescription}
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          ))}
-        </ToggleGroup>
-           <Button onClick={() => setOpen(true)}  className=" bg-primary"  >
-          <Plus />
-          {!isMobile && 
-
-          "Add New" 
-          }
-        </Button>
-        
-      </div>
-      {children}
-    </FeatureFlagsContext.Provider>
-               {renderSheetComponents()}
+      <FeatureFlagsContext.Provider value={contextValue}>
+        <Toolbar 
+          filterFlag={filterFlag}
+          onFilterFlagChange={onFilterFlagChange}
+          onAddClick={handleAddClick}
+          isMobile={isMobile}
+        />
+        {children}
+      </FeatureFlagsContext.Provider>
+      <SheetComponents 
+        pathCurent={pathCurent}
+        available={available}
+        availablemess={availablemess}
+        open={open}
+        onOpenChange={handleOpenChange}
+      />
     </>
   );
 }

@@ -100,3 +100,16 @@ export interface ChartDataType {
   mess?: number;
   rooms?: number;
 }
+
+
+export interface sidebarType {  items: {
+    title: string
+    url: string
+    icon: LucideIcon
+    isActive?: boolean
+    items?: {
+      title: string
+      url: string
+    }[]
+  }[]
+}

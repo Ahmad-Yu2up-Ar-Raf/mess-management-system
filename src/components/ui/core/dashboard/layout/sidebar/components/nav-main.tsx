@@ -18,20 +18,10 @@ import {
   SidebarMenuSubItem,
 } from "@/components/ui/fragments/sidebar"
 import { usePathname } from "next/navigation"
+import { sidebarType } from "@/types"
 export function NavMain({
   items,
-}: {
-  items: {
-    title: string
-    url: string
-    icon: LucideIcon
-    isActive?: boolean
-    items?: {
-      title: string
-      url: string
-    }[]
-  }[]
-}) {
+}: sidebarType) {
    const paths = usePathname()
 
 
