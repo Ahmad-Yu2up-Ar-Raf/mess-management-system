@@ -104,13 +104,13 @@ const dataCards: DataCard[] = [
               />
         
             </div>
-      <div className=" *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs grid grid-cols-1 gap-y-4 lg:gap-4 lg:grid-cols-2    ">
+      <div className=" *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs grid grid-cols-1 gap-y-4      ">
   
               <DetailCard description='Showing detailed rooms information  '
                 roomData={roomDetail}/>
                          
         
-                         <ChartPie className='    col-span-2 lg:col-span-1 ' data={EmployesRoleCounts}/>
+                     
 
 
                          <ChartAreaInteractive chartData={
@@ -130,6 +130,7 @@ const dataCards: DataCard[] = [
                <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs   @5xl/main:grid-cols-3">
                          <ChartPie title='Employee Distribution - Gender' description='Current employee count by gender' className='    col-span-2 lg:col-span-1 ' data={getEmployesGenderCounts}/>
                          <ChartPie title='Employee Distribution - Status' description='Current employee count by status' className='    col-span-2 lg:col-span-1 ' data={getEmployeeStatusCounts}/>
+                  <ChartPie className='    col-span-2 lg:col-span-1 ' data={EmployesRoleCounts}/>
                </div>
           </div>
         </main>

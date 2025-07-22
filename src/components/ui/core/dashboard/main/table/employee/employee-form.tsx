@@ -26,7 +26,7 @@ import { Textarea } from "@/components/ui/fragments/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/fragments/popover";
 import { Button } from "@/components/ui/fragments/button";
 import { cn } from "@/lib/utils";
-import { CalendarIcon, Check, ChevronsUpDown, DoorOpen, Loader2 } from "lucide-react";
+import { CalendarIcon, Check, ChevronsUpDown, DoorOpen, Loader2, LoaderIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/fragments/calendar";
 import { format } from "date-fns";
 import { PhoneInput } from "@/components/ui/fragments/phone-input";
@@ -34,6 +34,8 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Skeleton } from "@/components/ui/fragments/skeleton";
 import { ScrollArea } from "@/components/ui/fragments/scroll-area";
 import { availableRooms } from "@/types";
+import { useSearch } from "@/hooks/useSearch";
+import { useLoadMore } from "@/hooks/useLoadMore";
 
 
 
@@ -45,7 +47,7 @@ interface TaskFormProps<T extends FieldValues>
   isPending: boolean;
    currentEmployee?: Employes;
    availableRooms: availableRooms[]
-
+  totalRooms: number
 }
 
 export function TaskForm<T extends FieldValues>({
@@ -55,12 +57,48 @@ export function TaskForm<T extends FieldValues>({
   currentEmployee,
   isPending,
   availableRooms,
-
+totalRooms
 }: TaskFormProps<T>) {
 
 
+// Hooks for search and load more
+  const { searchValue, handleInputChange, hasSearch, clearSearch, isLoading: isSearchLoading } = useSearch()
+  const { loadMore, canLoadMore, isLoading: isLoadMoreLoading, currentPerPage } = useLoadMore({
+    initialPerPage: 5,
+    incrementBy: 5,
+    paramName: 'perPageAvailable'
+  })
+
+  // Local state for input display
+  const [inputValue, setInputValue] = React.useState("")
+
+  // Sync input value dengan search state
+  React.useEffect(() => {
+    setInputValue(searchValue)
+  }, [searchValue])
+
+  // Handle input change with immediate UI update
+  const handleInputChangeLocal = React.useCallback((value: string) => {
+    setInputValue(value) // Immediate UI update
+    handleInputChange({ target: { value } } as React.ChangeEvent<HTMLInputElement>)
+  }, [handleInputChange])
+
+  // Handle load more
+  const handleLoadMore = React.useCallback(async () => {
+    if (!canLoadMore(availableRooms.length, totalRooms)) return
+    await loadMore()
+  }, [loadMore, canLoadMore, availableRooms.length, totalRooms])
+
+  // Loading states
+  const isAnyLoading = isSearchLoading || isLoadMoreLoading || isPending
 
 
+ const totalRoomsAllMes = React.useMemo(() => {
+  
+   return availableRooms.reduce((total, mess) => total + mess.room.length, 0)
+  },
+  [availableRooms]
+  );
 
 
   return (
@@ -111,10 +149,12 @@ export function TaskForm<T extends FieldValues>({
             <section className="space-y-10">
 
 
-     { availableRooms.length > 0 &&  
-       
-              (
- 
+
+
+
+
+
+
      <FormField
       disabled={isPending}
       control={form.control}
@@ -145,19 +185,27 @@ export function TaskForm<T extends FieldValues>({
                             ) : (
                               "Select room"
                             )}
-                         
+                              {isAnyLoading && (
+                            <LoaderIcon className="ml-2 h-4 w-4 animate-spin" />
+                          )}
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
                       <PopoverContent className="w-full p-0">
-                        <Command>
-                          <CommandInput placeholder="Search room..." />
-                          <CommandList className="  overflow-y-scroll">
+                        <Command >
+                          <CommandInput 
+                            value={inputValue}
+                            onValueChange={handleInputChangeLocal}
+                          placeholder="Search room..." />
+                             {isSearchLoading && (
+                                                      <LoaderIcon className="mr-2 h-4 w-4 animate-spin text-muted-foreground" />
+                                                    )}
+                          <CommandList  >
                           
 
                           
                             <CommandEmpty>
-                             No room found
+                         {isSearchLoading ? "Searching..." : "No mess found"}
                             </CommandEmpty>
                               {availableRooms.map((room, i) => {
                                     const isLast = availableRooms.length === i + 1
@@ -193,8 +241,30 @@ export function TaskForm<T extends FieldValues>({
                             {!isLast && <CommandSeparator/>}
                                   </React.Fragment>
                               )})}
-                      
+               {totalRoomsAllMes <  totalRooms && !hasSearch && (
+                                        <>
+                                          <CommandSeparator />
+                                          <CommandGroup>
+                                            <CommandItem
+                                              onSelect={handleLoadMore}
+                                              className="justify-center text-center"
+                                              disabled={isLoadMoreLoading}
+                                            >
+                                              {isLoadMoreLoading ? (
+                                                <div className="flex items-center gap-2">
+                                                  <LoaderIcon className="h-4 w-4 animate-spin" />
+                                                  Loading more...
+                                                </div>
+                                              ) : (
+                                                `Load More `
+                                              )}
+                                            </CommandItem>
+                                          </CommandGroup>
+                                        </>
+                                      )}
+                 
                           </CommandList>
+                   
                         </Command>
                       </PopoverContent>
                     </Popover>
@@ -208,10 +278,10 @@ export function TaskForm<T extends FieldValues>({
                 )}
               />
                  
-              )
+  
               
       
-            }
+            
 
 
       <FormField

@@ -169,33 +169,60 @@ export async function getRooms({getRoomsInput, user, messId} : querisType ) {
 
 
 
-export async function messAvailable(user: User, ): Promise<schema.Mess[]> {
+export async function messAvailable({user , searchInput } : querisType ) {
   return unstable_cache(
     async () => {
       try {
       
-        const data = await db
-          .select()
+const userFilter = eq(mess.userId, user!.id)
+const MainWhere = and(userFilter, eq(mess.status, "active") ,  eq(mess.statusCapacity, "available"))
+
+             const where = and(
+                  MainWhere,
+                    
+               searchInput &&       searchInput.available ? ilike(mess.name, `%${searchInput.available}%`) : undefined,
+             )
+     const { data, totalCount } = await db.transaction(async (tx) => { 
+      
+      
+      
+            const data = await tx   .select()
           .from(mess)
           .where(
-            and(
-              eq(mess.userId, user!.id),
-              eq(mess.status, "active"),
-              eq(mess.statusCapacity, "available")
-            )
+            where
           )
+            .limit(searchInput?.perPageAvailable!)
     .orderBy(desc(mess.createdAt));
-         
-        return data;
+
+
+       const totalCount = await tx
+            .select({
+              count: count(),
+            })
+            .from(mess)
+            .where(MainWhere)
+            .execute()
+            .then((res) => res[0]?.count ?? 0);
+
+          return { data, totalCount };
+        });
+
+        return {
+          data,
+          totalCount
+        };
       } catch (err) {
         console.error("[messAvailable Error]:", err);
-        return [];
+      return {
+          data: [],
+          totalCount: 0
+        };
       }
     },
-    [`user-mess-available-${user!.id}`],
+    [`user-mess-available-${user!.id}`, JSON.stringify(searchInput)],
     {
       revalidate: 60,
-      tags: [`user-${user!.id}`, "mess", "user-mess"],
+      tags: [`user-${user!.id}`, "mess",   "user-mess"],
     },
   )();
 }

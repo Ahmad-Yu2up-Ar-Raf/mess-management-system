@@ -29,22 +29,30 @@ interface TasksTableProps {
       Awaited<ReturnType<typeof  getRoomsStatusCounts>>,
       Awaited<ReturnType<typeof getroomsTypeCounts>>,
       Awaited<ReturnType<typeof getroomsCapacityCounts>>,
-      Awaited<ReturnType<typeof messAvailable>>,
+  
 
     ]
   >;
+
+
+ availableMess: Promise<[Awaited<ReturnType<typeof messAvailable>>]>;
+
 messId?: number
 }
 
-export function TasksTable({ promises , messId  }: TasksTableProps) {
+export function TasksTable({ promises , messId, availableMess  }: TasksTableProps) {
   const { enableAdvancedFilter, filterFlag } = useFeatureFlags();
+const [ availablemess ] = React.use(availableMess)
+
+
+
 
   const [
     { data, pageCount },
     statusCounts,
    typeCounts ,
     capacityCounts,
-    messAvailable
+
   ] = React.use(promises);
 
   const [rowAction, setRowAction] =
@@ -112,7 +120,8 @@ export function TasksTable({ promises , messId  }: TasksTableProps) {
         )}
       </DataTable>
       <UpdateTaskSheet
-      availableMess={messAvailable}
+      totalCount={availablemess.totalCount}
+      availableMess={availablemess.data}
         open={rowAction?.variant === "update"}
         onOpenChange={() => setRowAction(null)}
         task={rowAction?.row.original ?? null}

@@ -38,14 +38,18 @@ export function DataTableToolbar<TData>({
       role="toolbar"
       aria-orientation="horizontal"
       className={cn(
-        "flex w-full items-start justify-between gap-2 p-1",
+        "flex w-full flex-col sm:flex-row items-start justify-between gap-2 p-1",
         className,
       )}
       {...props}
     >
-      <div className="flex flex-1 flex-wrap items-center gap-2">
+         <div className="flex sm:order-2 justify-end  items-center gap-2">
+        {children}
+        <DataTableViewOptions table={table} />
+      </div>
+      <div className=" w-full grid grid-cols-2 sm:flex sm:flex-1 sm:flex-wrap items-center gap-2">
         {columns.map((column) => (
-          <DataTableToolbarFilter key={column.id} column={column} />
+          <DataTableToolbarFilter  key={column.id} column={column} />
         ))}
         {isFiltered && (
           <Button
@@ -60,10 +64,7 @@ export function DataTableToolbar<TData>({
           </Button>
         )}
       </div>
-      <div className="flex float-start items-center gap-2">
-        {children}
-        <DataTableViewOptions table={table} />
-      </div>
+   
     </div>
   );
 }
@@ -87,7 +88,7 @@ function DataTableToolbarFilter<TData>({
               placeholder={columnMeta.placeholder ?? columnMeta.label}
               value={(column.getFilterValue() as string) ?? ""}
               onChange={(event) => column.setFilterValue(event.target.value)}
-              className="max-w-[20em]   h-8 w-full  "
+              className="md:max-w-[20em]   col-span-2  h-8 w-full  "
             />
           );
 
@@ -100,7 +101,7 @@ function DataTableToolbarFilter<TData>({
                 placeholder={columnMeta.placeholder ?? columnMeta.label}
                 value={(column.getFilterValue() as string) ?? ""}
                 onChange={(event) => column.setFilterValue(event.target.value)}
-                className={cn("h-8 w-[120px]", columnMeta.unit && "pr-8")}
+                className={cn("h-8 w-[120px]  ", columnMeta.unit && "pr-8")}
               />
               {columnMeta.unit && (
                 <span className="absolute top-0 right-0 bottom-0 flex items-center rounded-r-md bg-accent px-2 text-muted-foreground text-sm">

@@ -9,6 +9,8 @@ import { getUser } from "@/queries/user";
 
 import { getRooms, messAvailable, getroomsCapacityCounts, getroomsTypeCounts ,getRoomsStatusCounts, checkUserHasrooms} from "@/queries/rooms/data-table-rooms-queris";
 import { searchParamsCacheRooms } from "@/lib/validations/rooms-validations";
+import { searchParamsCache } from "@/lib/validations";
+import { Mess } from "@/db/schema";
 
 interface PageProps {
   searchParams: Promise<SearchParams>;
@@ -48,10 +50,22 @@ TableSkeleton.displayName = 'TableSkeleton';
 interface TableContentProps {
   userHasData: boolean;
   searchParams?: any;
-  promises?: any;
+  promises: Promise<
+    [
+      Awaited<ReturnType<typeof getRooms>>,
+      Awaited<ReturnType<typeof  getRoomsStatusCounts>>,
+      Awaited<ReturnType<typeof getroomsTypeCounts>>,
+      Awaited<ReturnType<typeof getroomsCapacityCounts>>,
+  
+
+    ]
+  >;
+ 
+ availableMess: Promise<[Awaited<ReturnType<typeof messAvailable>>]>;
+
 }
 
-const TableContent = React.memo(({ userHasData, searchParams, promises }: TableContentProps) => {
+const TableContent = React.memo(({ userHasData, searchParams, promises, availableMess }: TableContentProps) => {
   if (!userHasData) {
     return null; // FeatureFlagsProvider akan handle empty state
   }
@@ -61,7 +75,7 @@ const TableContent = React.memo(({ userHasData, searchParams, promises }: TableC
       key={JSON.stringify(searchParams)}
       fallback={<TableSkeleton />}
     >
-      <TasksTable promises={promises} />
+      <TasksTable promises={promises} availableMess={availableMess} />
     </React.Suspense>
   );
 });
@@ -75,14 +89,22 @@ export default async function Page(props: PageProps) {
   const userHasData = await checkUserHasrooms({ user: user! });
   
   // 2. Siapkan availableMess untuk kedua kondisi (resolve Promise di sini)
-  const availableMessData = await messAvailable(user!);
-  
-  // 3. Hanya jalankan queries tambahan jika user memiliki data
+ 
+     const searchParamsResolved = await props.searchParams;
   let promises: any = null;
   let searchParams: any = null;
+   const searchAvailabeMess = searchParamsCache.parse(searchParamsResolved);
+
+
+ const availableMessData = await messAvailable({ user: user!, searchInput: searchAvailabeMess});
   
+
+
+
+
   if (userHasData) {
-    const searchParamsResolved = await props.searchParams;
+ 
+   
     const search = searchParamsCacheRooms.parse(searchParamsResolved);
     const validFilters = getValidFilters(search.filters);
     
@@ -98,7 +120,7 @@ export default async function Page(props: PageProps) {
       getRoomsStatusCounts({ user: user! }),
       getroomsTypeCounts({ user: user! }),
       getroomsCapacityCounts({ user: user! }),
-      messAvailable(user!)
+     
     ]);
   }
 
@@ -115,6 +137,7 @@ export default async function Page(props: PageProps) {
             userHasData={userHasData}
             searchParams={searchParams}
             promises={promises}
+              availableMess={Promise.resolve([availableMessData])}
           />
         </FeatureFlagsProvider>
       </main>

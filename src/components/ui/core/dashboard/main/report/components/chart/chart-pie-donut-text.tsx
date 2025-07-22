@@ -120,10 +120,10 @@ const highest = chartData[0]
         <CardTitle className=" line-clamp-1">{title}</CardTitle>
         <CardDescription className=" line-clamp-1">{description}</CardDescription>
       </CardHeader>
-      <CardContent className=" w-full pb-0 h-full">
+      <CardContent className="  w-full pb-0 h-full  content-center">
         <ChartContainer
           config={chartConfig}
-          className="mx-auto aspect-square max-h-[35dvh]"
+          className="mx-auto aspect-square my-auto max-h-[35dvh]"
         >
           <PieChart
            

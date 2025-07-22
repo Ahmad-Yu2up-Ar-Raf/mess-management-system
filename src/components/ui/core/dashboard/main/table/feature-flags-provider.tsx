@@ -22,6 +22,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 import { messAvailable } from "@/queries/rooms/data-table-rooms-queris";
 import { RoomsAvailable } from "@/queries/employee/data-table-employee-queries";
+import { Mess } from "@/db/schema";
 
 type FilterFlag = FlagConfig["featureFlags"][number]["value"];
 
@@ -57,17 +58,22 @@ const SheetComponents = React.memo(({
   available, 
   availablemess, 
   open, 
-  onOpenChange 
+   totalCountMess,
+  onOpenChange ,
+  totalRooms
 }: {
   pathCurent: string;
   available: Array<{ mess: any; room: any }>;
-  availablemess: any;
+  availablemess: Mess[];
   open: boolean;
+  totalRooms: number,
+    totalCountMess: number,
   onOpenChange: (open: boolean) => void;
 }) => {
   if (pathCurent === "employe") {
     return (
       <CreateEmployeeSheet 
+      totalRooms={totalRooms}
         availableRooms={available}
         trigger={true} 
         open={open} 
@@ -91,6 +97,7 @@ const SheetComponents = React.memo(({
       availableMess={availablemess} 
       trigger={true} 
       open={open} 
+ totalCount={totalCountMess}
       onOpenChange={onOpenChange}
     />
   );
@@ -184,9 +191,9 @@ export function FeatureFlagsProvider({
   const pathname = usePathname();
 
   // Use hooks at top level - tidak di dalam useMemo
-  const availablerooms = availableRooms ? React.use(availableRooms)[0] : null;
+  const availableroomsa = availableRooms ? React.use(availableRooms)[0] : null;
   const availablemess = availableMess ? React.use(availableMess)[0] : null;
-
+const availablerooms = availableroomsa?.groupedData
   // Memoize calculations (tanpa hooks di dalamnya)
   const { pathCurent, available } = React.useMemo(() => {
     const pathNames = pathname.split('/').filter(path => path);
@@ -237,9 +244,11 @@ export function FeatureFlagsProvider({
           }}
         />
         <SheetComponents 
+        totalRooms={availableroomsa?.totalCount!}
           pathCurent={pathCurent}
           available={available}
-          availablemess={availablemess}
+          totalCountMess={availablemess?.totalCount!}
+          availablemess={availablemess?.data!}
           open={open}
           onOpenChange={handleOpenChange}
         />
@@ -260,9 +269,11 @@ export function FeatureFlagsProvider({
         {children}
       </FeatureFlagsContext.Provider>
       <SheetComponents 
+       totalRooms={availableroomsa?.totalCount!}
+        totalCountMess={availablemess?.totalCount!}
         pathCurent={pathCurent}
         available={available}
-        availablemess={availablemess}
+        availablemess={availablemess?.data!}
         open={open}
         onOpenChange={handleOpenChange}
       />

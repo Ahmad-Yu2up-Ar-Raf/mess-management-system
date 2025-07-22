@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/fragments/badge"
 import { Calendar, MapPin, Clock, CheckCircle,  DoorOpen, UsersRound, Venus, Mars, VenusAndMars, Building2, XCircle, CircleX, UserCheck2, UserRoundX } from "lucide-react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/fragments/card"
 import { Mess, Rooms } from "@/db/schema"
-import { useIsMobile } from "@/hooks/use-mobile"
+
 
 
 
@@ -106,7 +106,7 @@ function DetailCard({
   }
 
 
-const isMobile = useIsMobile()
+
 
   if(messData)
   return (
@@ -252,21 +252,7 @@ if(roomData)
             </CardTitle>
             <CardDescription className="mt-2">{description}</CardDescription>
           </div>
-             {!isMobile && ( 
-
-          <div className="flex gap-2">
-            <Badge  className={cn("py-1 [&>svg]:size-3.5", getStatusColor(roomData.status))} >
-              {roomData.status === 'active' && <CheckCircle className=" mr-1" />}
-              {roomData.status !== 'active' && <CircleX className="mr-1" />}
-              {roomData.status}
-            </Badge>
-            <Badge  className={cn("py-1 [&>svg]:size-3.5", getStatusColor(roomData.statusCapacity))} >
-              {roomData.statusCapacity === 'available' ? <UserCheck2 className=" mr-1" /> : <UserRoundX className="mr-1" />}
-          
-              {roomData.statusCapacity}
-            </Badge>
-          </div>
-             )}
+     
         </div>
       </CardHeader>
       
@@ -285,8 +271,7 @@ if(roomData)
         />
        
         
-   {isMobile && ( 
-  <>
+
    <InfoItem
           icon={DoorOpen}
           label="Status Capacity"
@@ -311,11 +296,6 @@ if(roomData)
           }
         />
    
-  </>
-
-
-
-)}
 
        <InfoItem
          icon={UsersRound}

@@ -42,10 +42,10 @@ interface type  extends React.ComponentPropsWithRef<typeof Sheet>{
   trigger? : boolean
      availableMess: Mess[]
   
-    
+     totalCount?: number
 }
 
-export function CreateTaskSheet({ trigger = false, availableMess, ...props}: type) {
+export function CreateTaskSheet({ trigger = false, totalCount, availableMess, ...props}: type) {
 
   const [isPending, startTransition] = React.useTransition();
    const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -143,7 +143,7 @@ React.useEffect(() => {
             Fill in the details below to create a new task
           </SheetDescription>
         </SheetHeader>
-        <RoomForm  isPending={isPending} form={form} availableMess={availableMess}  onSubmit={onSubmit}>
+        <RoomForm totalAvailableMess={totalCount}  isPending={isPending} form={form} availableMess={availableMess}  onSubmit={onSubmit}>
           <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
             
 
@@ -181,7 +181,7 @@ return(
         </DrawerHeader>
 
 
-         <RoomForm  isPending={isPending} form={form}  availableMess={availableMess}  onSubmit={onSubmit}>
+         <RoomForm   totalAvailableMess={totalCount}  isPending={isPending} form={form}  availableMess={availableMess}  onSubmit={onSubmit}>
 
         <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
              <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>

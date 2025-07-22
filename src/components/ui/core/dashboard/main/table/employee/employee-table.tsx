@@ -36,27 +36,28 @@ interface TasksTableProps {
       Awaited<ReturnType<typeof  getEmployeeStatusCounts>>,
       Awaited<ReturnType<typeof getEmployesRoleCounts>>,
       Awaited<ReturnType<typeof getEmployesGenderCounts>>,
-      Awaited<ReturnType<typeof RoomsAvailable>>,
-
+  
 
   
     ]
   >;
+   availableRooms: Promise<[Awaited<ReturnType<typeof RoomsAvailable>>]>;
   roomId ? : number
   messId ? : number
 }
 
-export function TasksTable({ promises, roomId, messId }: TasksTableProps) {
+export function TasksTable({ promises, roomId, availableRooms, messId }: TasksTableProps) {
   const { enableAdvancedFilter, filterFlag } = useFeatureFlags();
-
+const [ availableroomsa ] = React.use( availableRooms)
+const availablerooms = availableroomsa.groupedData
   const [
     { data, pageCount },
     statusCounts,
     roleCounts ,
     genderCounts,
-    RoomsAvailable
+   
   ] = React.use(promises);
- const available = RoomsAvailable ? RoomsAvailable.map(({ mess, rooms }) => ({ mess, room: rooms })) : []
+ const available = availablerooms ? availablerooms.map(({ mess, rooms }) => ({ mess, room: rooms })) : []
   const [rowAction, setRowAction] =
     React.useState<DataTableRowAction<Employes> | null>(null);
 

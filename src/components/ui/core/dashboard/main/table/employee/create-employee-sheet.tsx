@@ -41,10 +41,10 @@ interface type    extends React.ComponentPropsWithRef<typeof Sheet> {
   trigger? : boolean
    availableRooms: availableRooms[] 
 
-  
+totalRooms : number
 }
 
-export function CreateTaskSheet({ trigger = false, availableRooms,  ...props }: type) {
+export function CreateTaskSheet({ trigger = false, totalRooms, availableRooms,  ...props }: type) {
   const [isPending, startTransition] = React.useTransition();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [internalOpen, setInternalOpen] = React.useState(false);
@@ -136,7 +136,7 @@ export function CreateTaskSheet({ trigger = false, availableRooms,  ...props }: 
             Fill in the details below to create a new task
           </SheetDescription>
         </SheetHeader>
-        <EmployeeForm availableRooms={availableRooms!} isPending={isPending} form={form}  onSubmit={onSubmit}>
+        <EmployeeForm  totalRooms={totalRooms} availableRooms={availableRooms!} isPending={isPending} form={form}  onSubmit={onSubmit}>
           <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
             
 
@@ -174,7 +174,7 @@ return(
         </DrawerHeader>
 
 
-         <EmployeeForm  availableRooms={availableRooms!} isPending={isPending} form={form}  onSubmit={onSubmit}>
+         <EmployeeForm totalRooms={totalRooms}   availableRooms={availableRooms!} isPending={isPending} form={form}  onSubmit={onSubmit}>
 
         <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
              <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>

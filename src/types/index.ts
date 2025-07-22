@@ -39,6 +39,7 @@ export interface DataCard {
 
 export interface querisType {
   input?: GetDateRange,
+
   getEmployeInput?: GetEmployeSchema
   getRoomsInput?: GetRoomsSchema
   getMessInput?: GetMessSchema

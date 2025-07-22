@@ -16,6 +16,7 @@ import {
   checkUserHasrooms 
 } from "@/queries/rooms/data-table-rooms-queris";
 import { searchParamsCacheRooms } from "@/lib/validations/rooms-validations";
+import { searchParamsCache } from "@/lib/validations";
 
 interface PageProps {
   params: Promise<{ id: number }>;
@@ -46,11 +47,22 @@ TableSkeleton.displayName = 'TableSkeleton';
 interface TableContentProps {
   userHasData: boolean;
   searchParams?: any;
-  promises?: any;
+  promises: Promise<
+    [
+      Awaited<ReturnType<typeof getRooms>>,
+      Awaited<ReturnType<typeof  getRoomsStatusCounts>>,
+      Awaited<ReturnType<typeof getroomsTypeCounts>>,
+      Awaited<ReturnType<typeof getroomsCapacityCounts>>,
+  
+
+    ]
+  >;
+ 
+ availableMess: Promise<[Awaited<ReturnType<typeof messAvailable>>]>;
   messId: number;
 }
 
-const TableContent = React.memo(({ userHasData, searchParams, promises, messId }: TableContentProps) => {
+const TableContent = React.memo(({ userHasData, searchParams, availableMess, promises, messId }: TableContentProps) => {
   if (!userHasData) {
     return null; // FeatureFlagsProvider akan handle empty state
   }
@@ -60,7 +72,7 @@ const TableContent = React.memo(({ userHasData, searchParams, promises, messId }
       key={JSON.stringify(searchParams)}
       fallback={<TableSkeleton />}
     >
-      <RoomsTable messId={messId} promises={promises} />
+      <RoomsTable messId={messId} promises={promises}  availableMess={availableMess}/>
     </React.Suspense>
   );
 });
@@ -73,16 +85,19 @@ export default async function Page(props: PageProps) {
   
   // 1. Cek apakah user memiliki data
   const userHasData = await checkUserHasrooms({ user: user!, messId: id });
-  
+      const searchParamsResolved = await props.searchParams;
+
+
+         const searchAvailabeMess = searchParamsCache.parse(searchParamsResolved);
   // 2. Siapkan availableMess untuk kedua kondisi (resolve Promise di sini)
-  const availableMessData = await messAvailable(user!);
+  const availableMessData = await messAvailable({ user: user!, searchInput:searchAvailabeMess });
   
   // 3. Hanya jalankan queries tambahan jika user memiliki data
   let promises: any = null;
   let searchParams: any = null;
   
   if (userHasData) {
-    const searchParamsResolved = await props.searchParams;
+
     const search = searchParamsCacheRooms.parse(searchParamsResolved);
     const validFilters = getValidFilters(search.filters);
     
@@ -99,7 +114,7 @@ export default async function Page(props: PageProps) {
       getRoomsStatusCounts({ user: user!, messId: id }),
       getroomsTypeCounts({ user: user!, messId: id }),
       getroomsCapacityCounts({ user: user!, messId: id }),
-      messAvailable(user!)
+   
     ]);
   }
 
@@ -111,6 +126,7 @@ export default async function Page(props: PageProps) {
         availableMess={Promise.resolve([availableMessData])}
       >
         <TableContent 
+          availableMess={Promise.resolve([availableMessData])}
           userHasData={userHasData}
           searchParams={searchParams}
           promises={promises}

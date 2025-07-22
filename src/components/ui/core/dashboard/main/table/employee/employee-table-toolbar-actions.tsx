@@ -77,7 +77,7 @@ export function TasksTableToolbarActions({ messId, roomId } : querisType) {
         ) : (
           <>
             <Download className="h-4 w-4" />
-            <span className=" hidden md:inline-flex">Export  </span>
+            <span className=" ">Export  </span>
           </>
         )}
       </Button>

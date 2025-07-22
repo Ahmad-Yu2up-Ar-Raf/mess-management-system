@@ -1,71 +1,66 @@
 'use client'
 
-import { useQueryState, parseAsString } from 'nuqs'
-import { useCallback, useMemo } from 'react'
+import { useQueryState, parseAsString, parseAsInteger } from 'nuqs'
+import { useCallback, useMemo, useTransition, useState } from 'react'
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback'
 
 export function useSearch() {
-  // Menggunakan useQueryState untuk mengelola search parameter
+  const [isPending, startTransition] = useTransition()
+  const [isSearching, setIsSearching] = useState(false)
+
+  // Search parameter
   const [search, setSearch] = useQueryState(
-    'search',
+    'available',
     parseAsString.withDefault('').withOptions({
-      // Shallow routing untuk performa yang lebih baik
       shallow: false,
-      // History mode untuk browser back/forward
-      history: 'push',
-      // Throttle untuk menghindari terlalu banyak request
-      throttleMs: 300
+      history: 'replace', // Gunakan replace untuk menghindari history pollution
+      throttleMs: 100 // Kurangi throttle untuk responsivitas
     })
   )
 
-  // Debounced callback untuk menghindari terlalu banyak request saat user mengetik
-  const debouncedSetSearch = useDebouncedCallback(
+  // Debounced search dengan delay yang lebih singkat
+  const debouncedSearch = useDebouncedCallback(
     useCallback(async (value: string) => {
-      const trimmedValue = value.trim()
-      // Hanya set jika ada value yang meaningful, atau null untuk clear
-      await setSearch(trimmedValue || null)
+      setIsSearching(true)
+      try {
+        const trimmedValue = value.trim()
+        await setSearch(trimmedValue || null)
+      } finally {
+        setIsSearching(false)
+      }
     }, [setSearch]),
-    500 // Delay 500ms setelah user berhenti mengetik
+    300 // Reduce delay dari 500ms ke 300ms
   )
 
-  // Handler untuk update search value - langsung untuk UI responsiveness
-  const handleSearchChange = useCallback((value: string) => {
-    // Update debounced untuk URL parameter
-    debouncedSetSearch(value)
-  }, [debouncedSetSearch])
+  // Handler untuk input change - immediate UI update
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value
+    debouncedSearch(value)
+  }, [debouncedSearch])
 
   // Clear search
   const clearSearch = useCallback(async () => {
-    await setSearch(null)
+    setIsSearching(true)
+    try {
+      await setSearch(null)
+    } finally {
+      setIsSearching(false)
+    }
   }, [setSearch])
 
-  // Check if search is active - memoized untuk performa
-  const hasSearch = useMemo(() => {
-    return Boolean(search && search.trim().length > 0)
-  }, [search])
-
-  // Get search value untuk display - memoized
-  const getSearchValue = useCallback(() => {
-    return search || ''
-  }, [search])
-
-  // Handler untuk input onChange - immediate update untuk UI
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
-    handleSearchChange(value)
-  }, [handleSearchChange])
+  // Memoized computed values
+  const computedValues = useMemo(() => ({
+    hasSearch: Boolean(search && search.trim().length > 0),
+    searchValue: search || '',
+    isLoading: isPending || isSearching
+  }), [search, isPending, isSearching])
 
   return {
-    search,
-    handleSearchChange,
+    ...computedValues,
     handleInputChange,
     clearSearch,
-    hasSearch,
-    getSearchValue,
-    // Raw search untuk dikirim ke server queries
     rawSearch: search,
-    // Computed values
-    searchValue: search || '',
-    isSearching: hasSearch
+    // Expose transition untuk digunakan di komponen lain
+    startTransition
   }
 }

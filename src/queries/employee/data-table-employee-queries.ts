@@ -543,15 +543,26 @@ tx
 
 
 
-export async function RoomsAvailable(user: User) {
+export async function RoomsAvailable({ user , searchInput }: querisType) {
   return unstable_cache(
     async () => {
       try {
         const Room = schema.rooms;
         const mess = schema.mess;
+        const userFilter = eq(Room.userId, user!.id)
+        const MainWhere = and(userFilter, eq(Room.status, "active") ,   eq(Room.statusCapacity, "available"))
         
+                     const where = and(
+                          MainWhere,
+                            
+                       searchInput &&       searchInput.available ? ilike(Room.name, `%${searchInput.available}%`) : undefined,
+                     )
         // Query untuk mendapatkan data flat
-        const rawData = await db
+          const { rawData, totalCount } = await db.transaction(async (tx) => { 
+      
+      
+      
+            const rawData = await tx 
           .select({
          
             messName: mess.name,
@@ -562,13 +573,24 @@ export async function RoomsAvailable(user: User) {
           .from(Room)
           .leftJoin(mess, eq(Room.meesId, mess.id))
           .where(
-            and(
-              eq(Room.userId, user!.id),
-              eq(Room.status, "active"),
-              eq(Room.statusCapacity, "available")
-            )
+           where
           )
+          .limit(searchInput?.perPageAvailable!)
           .orderBy(desc(Room.createdAt));
+
+              const totalCount = await tx
+                      .select({
+                        count: count(),
+                      })
+                      .from(Room)
+                      .where(MainWhere)
+                      .execute()
+                      .then((res) => res[0]?.count ?? 0);
+          
+                    return { rawData, totalCount };
+      })
+
+
 
         // Kelompokkan data berdasarkan mess
         const groupedData = rawData.reduce((acc, item) => {
@@ -605,13 +627,19 @@ export async function RoomsAvailable(user: User) {
           }>;
         }>);
 
-        return groupedData;
+           return {
+          groupedData,
+          totalCount
+        };
       } catch (err) {
         console.error("[RoomsAvailable Error]:", err);
-        return [];
+      return {
+          data: [],
+          totalCount: 0
+        };
       }
     },
-    [`user-rooms-available-${user!.id}`],
+    [`user-rooms-available-${user!.id}`,  JSON.stringify(searchInput)],
     {
       revalidate: 60,
       tags: [`user-${user!.id}`, "rooms", "mess", "user-rooms"],

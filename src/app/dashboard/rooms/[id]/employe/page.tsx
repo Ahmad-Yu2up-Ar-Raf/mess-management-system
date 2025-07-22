@@ -16,6 +16,7 @@ import {
   RoomsAvailable 
 } from "@/queries/employee/data-table-employee-queries";
 import { searchParamsCacheEmployee } from "@/lib/validations/employee-validations";
+import { searchParamsCache } from "@/lib/validations";
 
 interface PageProps {
   params: Promise<{ id: number }>;
@@ -46,11 +47,22 @@ TableSkeleton.displayName = 'TableSkeleton';
 interface TableContentProps {
   userHasData: boolean;
   searchParams?: any;
-  promises?: any;
+   promises: Promise<
+    [
+      Awaited<ReturnType<typeof getEmploye>>,
+      Awaited<ReturnType<typeof  getEmployeeStatusCounts>>,
+      Awaited<ReturnType<typeof getEmployesRoleCounts>>,
+      Awaited<ReturnType<typeof getEmployesGenderCounts>>,
+  
+
+  
+    ]
+  >;
+   availableRooms: Promise<[Awaited<ReturnType<typeof RoomsAvailable>>]>;
   roomId: number;
 }
 
-const TableContent = React.memo(({ userHasData, searchParams, promises, roomId }: TableContentProps) => {
+const TableContent = React.memo(({ userHasData, searchParams, promises, roomId, availableRooms }: TableContentProps) => {
   if (!userHasData) {
     return null; // FeatureFlagsProvider akan handle empty state
   }
@@ -60,7 +72,7 @@ const TableContent = React.memo(({ userHasData, searchParams, promises, roomId }
       key={JSON.stringify(searchParams)}
       fallback={<TableSkeleton />}
     >
-      <EmployeeTable  roomId={roomId} promises={promises} />
+      <EmployeeTable  roomId={roomId} availableRooms={availableRooms} promises={promises} />
     </React.Suspense>
   );
 });
@@ -73,16 +85,19 @@ export default async function Page(props: PageProps) {
   
   // 1. Cek apakah user memiliki data
   const userHasData = await checkUserHasEmployees({ user: user!, roomId: id });
-  
+     const searchParamsResolved = await props.searchParams;
+
+
+   const searchAvailabeRooms = searchParamsCache.parse(searchParamsResolved);
   // 2. Siapkan availableRooms untuk kedua kondisi (resolve Promise di sini)
-  const availableRoomsData = await RoomsAvailable(user!);
+  const availableRoomsData = await RoomsAvailable({ user : user!, searchInput: searchAvailabeRooms});
   
   // 3. Hanya jalankan queries tambahan jika user memiliki data
   let promises: any = null;
   let searchParams: any = null;
   
   if (userHasData) {
-    const searchParamsResolved = await props.searchParams;
+ 
     const search = searchParamsCacheEmployee.parse(searchParamsResolved);
     const validFilters = getValidFilters(search.filters);
     
@@ -99,7 +114,7 @@ export default async function Page(props: PageProps) {
       getEmployeeStatusCounts({ user: user!, roomId: id }),
       getEmployesRoleCounts({ user: user!, roomId: id }),
       getEmployesGenderCounts({ user: user!, roomId: id }),
-      RoomsAvailable(user!)
+  
     ]);
   }
 
@@ -111,6 +126,7 @@ export default async function Page(props: PageProps) {
         availableRooms={Promise.resolve([availableRoomsData])}
       >
         <TableContent 
+      availableRooms={Promise.resolve([availableRoomsData])}
           userHasData={userHasData}
           searchParams={searchParams}
           promises={promises}

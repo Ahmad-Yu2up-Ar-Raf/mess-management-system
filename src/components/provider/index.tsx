@@ -5,6 +5,7 @@ import { ProgressProvider } from '@bprogress/next/app';
 import { Toaster } from "@/components/ui/fragments/sonner";
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { ActiveThemeProvider } from '@/components/provider/active-theme';
+import { Suspense } from 'react';
 const Providers = ({  activeThemeValue, children }:
      {   activeThemeValue: string;
         children: React.ReactNode; }) => {
@@ -36,7 +37,11 @@ color={'var(--accent-foreground)'}
             }}
             shallowRouting
         >
-    <NuqsAdapter>{children}</NuqsAdapter>
+    <NuqsAdapter>
+       <Suspense fallback={null}>
+        {children}
+      </Suspense>
+    </NuqsAdapter>
         </ProgressProvider>
    <Toaster />
    </ThemeProvider>

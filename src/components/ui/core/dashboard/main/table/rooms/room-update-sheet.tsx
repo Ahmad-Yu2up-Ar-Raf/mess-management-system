@@ -37,9 +37,12 @@ interface UpdateTaskSheetProps
   extends React.ComponentPropsWithRef<typeof Sheet> {
   task: Rooms | null;
   availableMess: Mess[]
+
+    totalCount: number;
+
 }
 
-export function UpdateTaskSheet({ task, availableMess, ...props }: UpdateTaskSheetProps) {
+export function UpdateTaskSheet({ task, availableMess, totalCount, ...props }: UpdateTaskSheetProps) {
   const [isPending, startTransition] = React.useTransition();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
@@ -134,6 +137,7 @@ export function UpdateTaskSheet({ task, availableMess, ...props }: UpdateTaskShe
             </SheetDescription>
           </SheetHeader>
           <TaskForm
+          totalAvailableMess={totalCount}
             form={form}
             onSubmit={onSubmit}
             isPending={isPending}
@@ -173,6 +177,7 @@ export function UpdateTaskSheet({ task, availableMess, ...props }: UpdateTaskShe
           </DrawerDescription>
         </DrawerHeader>
         <TaskForm
+         totalAvailableMess={totalCount}
           form={form}
           onSubmit={onSubmit}
           isPending={isPending}
