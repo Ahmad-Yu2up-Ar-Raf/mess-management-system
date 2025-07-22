@@ -38,10 +38,10 @@ interface UpdateTaskSheetProps
   task: Employes | null;
    availableRooms: availableRooms[]
    
-    
+    totalRooms: number
 }
 
-export function UpdateTaskSheet({ task, availableRooms, ...props }: UpdateTaskSheetProps) {
+export function UpdateTaskSheet({ task, availableRooms, totalRooms, ...props }: UpdateTaskSheetProps) {
 const [isPending, startTransition] = React.useTransition();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
@@ -143,7 +143,7 @@ React.useEffect(() => {
                          Fill in the details below to update the task
                        </SheetDescription>
                      </SheetHeader>
-              <TaskForm<UpdateEmployeSchema>   form={form} onSubmit={onSubmit} isPending={isPending}  availableRooms={availableRooms} currentEmployee={task as any }>
+              <TaskForm<UpdateEmployeSchema>   form={form} onSubmit={onSubmit} isPending={isPending}  availableRooms={availableRooms} totalRooms={totalRooms} currentEmployee={task as any }>
                 <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
                           
               
@@ -180,7 +180,7 @@ React.useEffect(() => {
                        </DrawerDescription>
           
         </DrawerHeader>
-          <TaskForm<UpdateEmployeSchema>  form={form} onSubmit={onSubmit} isPending={isPending} availableRooms={availableRooms} currentEmployee={task as any} >
+          <TaskForm<UpdateEmployeSchema>   form={form} onSubmit={onSubmit} isPending={isPending} availableRooms={availableRooms} totalRooms={totalRooms} currentEmployee={task as any} >
 
         <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
              <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>

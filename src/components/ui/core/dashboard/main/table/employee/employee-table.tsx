@@ -127,7 +127,7 @@ const availablerooms = availableroomsa.groupedData
       </DataTable>
       <UpdateTaskSheet
       availableRooms={available}
-   
+     totalRooms={availableroomsa.totalCount}
         open={rowAction?.variant === "update"}
         onOpenChange={() => setRowAction(null)}
         task={rowAction?.row.original ?? null}
