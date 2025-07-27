@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/fragments/sidebar"
 import Link from "next/link"
 import { ThemeSelector } from "@/components/ui/core/Theme/theme-selector";
-import { CommandDialogDemo } from "../../siteheader/component/command-search";
+// import { CommandDialogDemo } from "../../siteheader/component/command-search";
 
 export function NavSecondary({
   isMobile,

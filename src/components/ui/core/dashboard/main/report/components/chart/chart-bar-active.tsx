@@ -162,10 +162,10 @@ export function ChartBarActive({
       </CardContent>
         <CardFooter className="flex-col  items-start gap-2 text-sm">
         <div className="flex gap-2 leading-none font-medium">
-          5 room data with the most employee occupants
+          5 mess data with the most employee occupants
         </div>
         <div className="text-muted-foreground leading-none">
-          Showing top 5 Rooms with the most occupants
+          Showing top 5 Mess with the most occupants
         </div>
       </CardFooter>
     </Card>

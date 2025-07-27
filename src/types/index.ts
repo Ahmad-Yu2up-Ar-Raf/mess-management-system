@@ -1,5 +1,5 @@
 import { GetEmployeSchema } from "@/lib/validations/employee-validations";
-import { GetDateRange, GetSearch } from "@/lib/validations/index";
+import { GetDateRange, GetSearchAvailable } from "@/lib/validations/index";
 import { GetMessSchema } from "@/lib/validations/mess-validations";
 import { GetRoomsSchema } from "@/lib/validations/rooms-validations";
 import { User } from "@supabase/supabase-js";
@@ -43,7 +43,7 @@ export interface querisType {
   getEmployeInput?: GetEmployeSchema
   getRoomsInput?: GetRoomsSchema
   getMessInput?: GetMessSchema
-  searchInput?: GetSearch
+  searchInput?: GetSearchAvailable
    user?: User
    messId? : number
    roomId?: number

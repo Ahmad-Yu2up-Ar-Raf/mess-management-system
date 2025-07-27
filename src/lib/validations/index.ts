@@ -14,9 +14,18 @@ export const searchParamsCache = createSearchParamsCache({
   available: parseAsString.withDefault(""),
   perPageAvailable: parseAsInteger.withDefault(3),
 });
+export const searchParamsCacheData = createSearchParamsCache({
+  search: parseAsString.withDefault(""),
+  
+});
+
+export type GetSearchAvailable = Awaited<
+  ReturnType<typeof searchParamsCache.parse>
+>;
+
 
 export type GetSearch = Awaited<
-  ReturnType<typeof searchParamsCache.parse>
+  ReturnType<typeof searchParamsCacheData.parse>
 >;
 
 
