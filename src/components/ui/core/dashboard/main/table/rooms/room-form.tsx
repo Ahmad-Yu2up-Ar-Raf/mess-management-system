@@ -37,7 +37,7 @@ interface TaskFormProps<T extends FieldValues>
   form: UseFormReturn<T>;
   onSubmit: (data: T) => void;
   isPending: boolean;
-  currentEmployee?: Rooms;
+  isOpenaa?: boolean;
   availableMess: Mess[];
   totalAvailableMess: number;
 }
@@ -46,7 +46,7 @@ export function TaskForm<T extends FieldValues>({
   form,
   onSubmit,
   children,
-  currentEmployee,
+  isOpenaa = false,
   availableMess,
   totalAvailableMess,
   isPending,
@@ -54,9 +54,9 @@ export function TaskForm<T extends FieldValues>({
 
   // Hooks for search and load more
   const { searchValue, handleInputChange, hasSearch, clearSearch, isLoading: isSearchLoading } = useSearch()
-  const { loadMore, canLoadMore, isLoading: isLoadMoreLoading, currentPerPage } = useLoadMore({
-    initialPerPage: 5,
-    incrementBy: 5,
+  const { loadMore, canLoadMore, isLoading: isLoadMoreLoading, currentPerPage , resetPerPage} = useLoadMore({
+    initialPerPage: 3,
+    incrementBy: 3,
     paramName: 'perPageAvailable'
   })
 
@@ -68,6 +68,21 @@ export function TaskForm<T extends FieldValues>({
   React.useEffect(() => {
     setInputValue(searchValue)
   }, [searchValue])
+   
+
+  // Handle input change with form state update
+  React.useEffect(() => {
+   
+    if (!isOpenaa ) {
+    if(hasSearch){
+      clearSearch()
+    }
+    if (currentPerPage > 3) {
+
+resetPerPage() 
+    }
+  }
+  },[isOpenaa])
 
   // Handle input change with immediate UI update
   const handleInputChangeLocal = React.useCallback((value: string) => {
@@ -93,7 +108,7 @@ export function TaskForm<T extends FieldValues>({
         <main className="space-y-6 mb-6">
           <section className="space-y-10 border-b pb-8 pt-2 px-4 sm:px-7">
             <FormField
-              defaultValue={currentEmployee?.name as any}
+              
               disabled={isPending}
               control={form.control}
               name={"name" as FieldPath<T>}
@@ -116,7 +131,7 @@ export function TaskForm<T extends FieldValues>({
             <FormField
               disabled={isPending}
               control={form.control}
-              defaultValue={currentEmployee?.meesId && currentEmployee.meesId as any}
+            
               name={"mess" as FieldPath<T>}
               render={({ field }) => (
                 <FormItem className="flex flex-col">
@@ -159,12 +174,15 @@ export function TaskForm<T extends FieldValues>({
                             <LoaderIcon className="mr-2 h-4 w-4 animate-spin text-muted-foreground" />
                           )}
                     
-                        <CommandList>
+                        <CommandList  className="max-h-72 overflow-y-auto"
+  style={{ 
+    WebkitOverflowScrolling: 'touch',
+    overscrollBehavior: 'contain'
+  }}>
                           <CommandEmpty>
                             {isSearchLoading ? "Searching..." : "No mess found"}
                           </CommandEmpty>
-                          
-                          {availableMess.length > 0 && (
+                      
                             <CommandGroup>
                               {availableMess.map((room) => (
                                 <CommandItem
@@ -191,7 +209,7 @@ export function TaskForm<T extends FieldValues>({
                                 </CommandItem>
                               ))}
                             </CommandGroup>
-                          )}
+                      
                           
                           {/* Load More Button */}
                           {availableMess.length < totalAvailableMess && !hasSearch && (
@@ -230,7 +248,7 @@ export function TaskForm<T extends FieldValues>({
             />
 
             <FormField
-              defaultValue={currentEmployee?.capacity as any}
+            
               disabled={isPending}
               control={form.control}
               name={"capacityEmployee" as FieldPath<T>}
@@ -261,7 +279,7 @@ export function TaskForm<T extends FieldValues>({
               <FormField
                 disabled={isPending}
                 control={form.control}
-                defaultValue={currentEmployee?.deskripcion || undefined as any}
+            
                 name={"deskripcion" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem>
@@ -283,7 +301,7 @@ export function TaskForm<T extends FieldValues>({
                 disabled={isPending}
                 control={form.control}
                 name={"status" as FieldPath<T>}
-                defaultValue={currentEmployee?.status || undefined as any}
+             
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className={cn(isPending && "text-muted-foreground")}>Status</FormLabel>
@@ -316,7 +334,7 @@ export function TaskForm<T extends FieldValues>({
               <FormField
                 disabled={isPending}
                 control={form.control}
-                defaultValue={currentEmployee?.type || undefined as any}
+            
                 name={"type" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem>

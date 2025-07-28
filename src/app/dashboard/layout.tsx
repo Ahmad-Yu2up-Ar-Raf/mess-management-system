@@ -1,15 +1,11 @@
-import { AppSidebar } from "@/components/ui/core/dashboard/layout/sidebar"
-import DashboardLayoutHeader from "@/components/ui/core/dashboard/layout/siteheader";
+
 import { redirect } from "next/navigation";
 import { getUser } from "@/queries/user";
 
-import {
-  SidebarInset,
-  SidebarProvider,
-} from "@/components/ui/fragments/sidebar"
-import ScrollToTop from "@/components/ui/core/dashboard/layout/ScrollToTop";
+
 
 import { getProfiles } from "@/queries/getUser";
+import Wrapper from "@/components/ui/core/dashboard/layout/wrapper";
 
 
 interface PageProps {
@@ -41,17 +37,9 @@ const profiles = await getProfiles({ user: user!})
 
  
   return (
-    <SidebarProvider>
-      <AppSidebar user={profiles?.data!} />
-      <SidebarInset className="flex w-full flex-col flex-1 overflow-hidden">
-        <DashboardLayoutHeader />
-        <section className="flex-1 w-full bg-background overflow-y-auto">
-          <main className="space-y-4 w-full py-6 md:px-5 px-3.5">
-            {children}
-          </main>
-        </section>
-      </SidebarInset>
-      <ScrollToTop />
-    </SidebarProvider>
+    <Wrapper user={profiles.data!}>
+
+      {children}
+    </Wrapper>
   )
 }

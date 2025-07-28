@@ -45,7 +45,7 @@ interface TaskFormProps<T extends FieldValues>
   form: UseFormReturn<T>;
   onSubmit: (data: T) => void;
   isPending: boolean;
-   currentEmployee?: Employes;
+  isOpenaa?: boolean;
    availableRooms: availableRooms[]
   totalRooms: number
 }
@@ -54,7 +54,7 @@ export function TaskForm<T extends FieldValues>({
   form,
   onSubmit,
   children,
-  currentEmployee,
+isOpenaa,
   isPending,
   availableRooms,
 totalRooms
@@ -63,14 +63,29 @@ totalRooms
 
 // Hooks for search and load more
   const { searchValue, handleInputChange, hasSearch, clearSearch, isLoading: isSearchLoading } = useSearch()
-  const { loadMore, canLoadMore, isLoading: isLoadMoreLoading, currentPerPage } = useLoadMore({
-    initialPerPage: 5,
-    incrementBy: 5,
+  const { loadMore, canLoadMore, isLoading: isLoadMoreLoading, currentPerPage , resetPerPage} = useLoadMore({
+    initialPerPage: 3,
+    incrementBy: 3,
     paramName: 'perPageAvailable'
   })
-
+  const [isOpen, setIsOpen] = React.useState(false)
   // Local state for input display
   const [inputValue, setInputValue] = React.useState("")
+
+
+
+React.useEffect(() => {
+   
+    if (!isOpenaa ) {
+    if(hasSearch){
+      clearSearch()
+    }
+    if (currentPerPage > 3) {
+
+resetPerPage() 
+    }
+  }
+  },[isOpenaa])
 
   // Sync input value dengan search state
   React.useEffect(() => {
@@ -110,7 +125,7 @@ totalRooms
         <main className="space-y-6 mb-6">
           <section className="space-y-10 border-b pb-8 pt-2 px-4 sm:px-7">
             <FormField
-                  defaultValue={currentEmployee?.name as any }
+              
               disabled={isPending}
               control={form.control}
               name={"name" as FieldPath<T>}
@@ -158,14 +173,14 @@ totalRooms
      <FormField
       disabled={isPending}
       control={form.control}
-      defaultValue={ currentEmployee?.roomId && currentEmployee.roomId as any }
+    
       name={"room" as FieldPath<T>}
       render={({ field }) => (
-                  <FormItem className="flex flex-col">
+                  <FormItem className="flex flex-col items-start">
                     <FormLabel className={cn(isPending && "text-muted-foreground")}>Room</FormLabel>
-                    <Popover>
+                        <FormControl className=" w-full">
+                    <Popover open={isOpen} onOpenChange={setIsOpen}>
                       <PopoverTrigger asChild>
-                        <FormControl>
                           <Button
                             variant="outline"
                             role="combobox"
@@ -180,7 +195,7 @@ totalRooms
                                 const found = availableRooms
                                   .flatMap((room) => room.room)
                                   .find((item) => item.id === field.value);
-                                return found?.name || `Room ${field.value}` || "Room not found";
+                                return found?.name || "Room not found";
                               })()
                             ) : (
                               "Select room"
@@ -189,7 +204,7 @@ totalRooms
                             <LoaderIcon className="ml-2 h-4 w-4 animate-spin" />
                           )}
                           </Button>
-                        </FormControl>
+                      
                       </PopoverTrigger>
                       <PopoverContent className="w-full p-0">
                         <Command >
@@ -200,7 +215,13 @@ totalRooms
                              {isSearchLoading && (
                                                       <LoaderIcon className="mr-2 h-4 w-4 animate-spin text-muted-foreground" />
                                                     )}
-                          <CommandList  >
+                <CommandList 
+  className="max-h-72 overflow-y-auto"
+  style={{ 
+    WebkitOverflowScrolling: 'touch',
+    overscrollBehavior: 'contain'
+  }}
+>
                           
 
                           
@@ -220,6 +241,8 @@ totalRooms
                                   key={item.id}
                                   onSelect={() => {
                                     form.setValue("room" as FieldPath<T>,  item.id as any);
+                                      setIsOpen(false);
+                                
                                   }}
                                   className=" flex justify-between items-center"
                                 >
@@ -268,6 +291,7 @@ totalRooms
                         </Command>
                       </PopoverContent>
                     </Popover>
+                      </FormControl>
                     <FormDescription>
                       {availableRooms.length > 0 
                           ? "Select an available room for the employee." 
@@ -285,7 +309,7 @@ totalRooms
 
 
       <FormField
-               defaultValue={currentEmployee?.nik! as any }
+            
               disabled={isPending}
               control={form.control}
               name={"nik" as FieldPath<T>}
@@ -313,7 +337,7 @@ totalRooms
                       <FormField 
                 disabled={isPending}
                 control={form.control}
-                     defaultValue={currentEmployee?.phone || undefined as any}
+                 
                 name={"phone" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem className="flex flex-col items-start">
@@ -330,8 +354,11 @@ totalRooms
                   </FormItem>
                 )}
               />
+
+
+              
               <FormField
-                 defaultValue={currentEmployee?.email || undefined as any  }
+             
                 disabled={isPending}
                 control={form.control}
                 name={"email" as FieldPath<T>}
@@ -355,7 +382,7 @@ totalRooms
               <FormField
                 disabled={isPending}
                 control={form.control}
-                   defaultValue={currentEmployee?.address || undefined as any }
+                 
                 name={"address" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem>
@@ -379,7 +406,7 @@ totalRooms
               <FormField
                 disabled={isPending}
                 control={form.control}
-                defaultValue={currentEmployee?.role || undefined as any}
+        
                 name={"role" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem>
@@ -413,7 +440,7 @@ totalRooms
                 disabled={isPending}
                 control={form.control}
                 name={"status" as FieldPath<T>}
-                  defaultValue={currentEmployee?.status || undefined as any}
+                
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className={cn(isPending && "text-muted-foreground")}>Status</FormLabel>
@@ -446,7 +473,7 @@ totalRooms
               <FormField
                 disabled={isPending}
                 control={form.control}
-                  defaultValue={currentEmployee?.gender || undefined as any}
+                
                 name={"gender" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem>
@@ -480,7 +507,7 @@ totalRooms
               <FormField
                 disabled={isPending}
                 control={form.control}
-                     defaultValue={currentEmployee?.birth || undefined as any}
+           
                 name={"birth" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem className="flex flex-col">

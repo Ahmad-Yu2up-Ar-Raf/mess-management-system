@@ -129,7 +129,7 @@ const CountrySelect = ({
             }}
             placeholder="Search country..."
           />
-          <CommandList>
+      <CommandList className="max-h-none overflow-visible">
             <ScrollArea ref={scrollAreaRef} className="h-72">
               <CommandEmpty>No country found.</CommandEmpty>
               <CommandGroup>

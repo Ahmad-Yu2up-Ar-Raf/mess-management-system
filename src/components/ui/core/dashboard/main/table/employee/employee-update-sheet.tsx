@@ -52,6 +52,7 @@ const [isPending, startTransition] = React.useTransition();
         birth: task?.birth ? new Date(task?.birth) : undefined,
       address: task?.address ? task.address :  "",
       email: task?.email ? task.email : "",
+      nik: task?.nik!  ,
       phone: task?.phone ? task.phone  : undefined ,
       room: task?.roomId ? task.roomId : undefined,
       name: task?.name ?? task?.name,
@@ -72,6 +73,7 @@ React.useEffect(() => {
       room: task?.roomId ? task.roomId : undefined,
     name: task?.name ?? task?.name,
       role: task?.role,
+            nik: task?.nik!  ,
       gender: task?.gender,
       status: task?.status,
   
@@ -143,7 +145,7 @@ React.useEffect(() => {
                          Fill in the details below to update the task
                        </SheetDescription>
                      </SheetHeader>
-              <TaskForm<UpdateEmployeSchema>   form={form} onSubmit={onSubmit} isPending={isPending}  availableRooms={availableRooms} totalRooms={totalRooms} currentEmployee={task as any }>
+              <TaskForm<UpdateEmployeSchema>   form={form} onSubmit={onSubmit} isOpenaa={props.open}  isPending={isPending}  availableRooms={availableRooms} totalRooms={totalRooms} >
                 <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
                           
               
@@ -180,7 +182,7 @@ React.useEffect(() => {
                        </DrawerDescription>
           
         </DrawerHeader>
-          <TaskForm<UpdateEmployeSchema>   form={form} onSubmit={onSubmit} isPending={isPending} availableRooms={availableRooms} totalRooms={totalRooms} currentEmployee={task as any} >
+          <TaskForm<UpdateEmployeSchema>   form={form} onSubmit={onSubmit} isOpenaa={props.open} isPending={isPending} availableRooms={availableRooms} totalRooms={totalRooms}  >
 
         <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
              <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>

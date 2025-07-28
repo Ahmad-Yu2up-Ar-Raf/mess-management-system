@@ -132,7 +132,7 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
                      Fill in the details below to update the task
                    </SheetDescription>
                  </SheetHeader>
-          <TaskForm<UpdateMessSchema>   form={form} onSubmit={onSubmit} isPending={isPending} currentEmployee={task as any}>
+          <TaskForm<UpdateMessSchema>   form={form} onSubmit={onSubmit} isPending={isPending} >
             <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
                       
           
@@ -167,7 +167,7 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
                    </DrawerDescription>
       
     </DrawerHeader>
-      <TaskForm<UpdateMessSchema>  form={form} onSubmit={onSubmit} isPending={isPending} currentEmployee={task as any} >
+      <TaskForm<UpdateMessSchema>  form={form} onSubmit={onSubmit} isPending={isPending}  >
 
     <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
          <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>

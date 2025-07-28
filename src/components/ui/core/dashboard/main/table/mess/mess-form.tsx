@@ -35,14 +35,14 @@ interface TaskFormProps<T extends FieldValues>
   form: UseFormReturn<T>;
   onSubmit: (data: T) => void;
   isPending: boolean;
-   currentEmployee?: UpdateMessSchema;
+
 }
 
 export function TaskForm<T extends FieldValues>({
   form,
   onSubmit,
   children,
-  currentEmployee,
+
   isPending,
 }: TaskFormProps<T>) {
 
@@ -64,7 +64,7 @@ export function TaskForm<T extends FieldValues>({
         <main className="space-y-6 mb-6">
           <section className="space-y-10 border-b pb-8 pt-2 px-4 sm:px-7">
             <FormField
-                  defaultValue={currentEmployee?.name as any }
+                 
               disabled={isPending}
               control={form.control}
               name={"name" as FieldPath<T>}
@@ -89,7 +89,7 @@ export function TaskForm<T extends FieldValues>({
             />
             
             <FormField
-               defaultValue={currentEmployee?.capacityRoom as any }
+             
               disabled={isPending}
               control={form.control}
               name={"capacityRoom" as FieldPath<T>}
@@ -120,7 +120,7 @@ export function TaskForm<T extends FieldValues>({
             
             <section className="space-y-10">
              <FormField
-               defaultValue={currentEmployee?.capacityEmploye as any }
+              
               disabled={isPending}
               control={form.control}
               name={"capacityEmploye" as FieldPath<T>}
@@ -144,7 +144,7 @@ export function TaskForm<T extends FieldValues>({
               <FormField
                 disabled={isPending}
                 control={form.control}
-                   defaultValue={currentEmployee?.location || undefined as any }
+                   
                 name={"location" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem>
@@ -167,7 +167,7 @@ export function TaskForm<T extends FieldValues>({
               <FormField
                 disabled={isPending}
                 control={form.control}
-                   defaultValue={currentEmployee?.deskripcion || undefined as any }
+                  
                 name={"deskripcion" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem>
@@ -194,7 +194,7 @@ export function TaskForm<T extends FieldValues>({
                 disabled={isPending}
                 control={form.control}
                 name={"status" as FieldPath<T>}
-                  defaultValue={currentEmployee?.status || undefined as any}
+                 
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className={cn(isPending && "text-muted-foreground")}>Status</FormLabel>
@@ -227,7 +227,7 @@ export function TaskForm<T extends FieldValues>({
               <FormField
                 disabled={isPending}
                 control={form.control}
-                  defaultValue={currentEmployee?.type || undefined as any}
+                 
                 name={"type" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem>

@@ -136,7 +136,7 @@ export function CreateTaskSheet({ trigger = false, totalRooms, availableRooms,  
             Fill in the details below to create a new task
           </SheetDescription>
         </SheetHeader>
-        <EmployeeForm  totalRooms={totalRooms} availableRooms={availableRooms!} isPending={isPending} form={form}  onSubmit={onSubmit}>
+        <EmployeeForm  totalRooms={totalRooms} availableRooms={availableRooms!} isPending={isPending} form={form}  onSubmit={onSubmit}  isOpenaa={isOpen as boolean}>
           <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
             
 
@@ -174,7 +174,7 @@ return(
         </DrawerHeader>
 
 
-         <EmployeeForm totalRooms={totalRooms}   availableRooms={availableRooms!} isPending={isPending} form={form}  onSubmit={onSubmit}>
+         <EmployeeForm totalRooms={totalRooms}   isOpenaa={isOpen as boolean}  availableRooms={availableRooms!} isPending={isPending} form={form}  onSubmit={onSubmit}>
 
         <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
              <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>

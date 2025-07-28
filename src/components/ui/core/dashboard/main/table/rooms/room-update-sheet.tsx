@@ -142,7 +142,7 @@ export function UpdateTaskSheet({ task, availableMess, totalCount, ...props }: U
             onSubmit={onSubmit}
             isPending={isPending}
             availableMess={availableMess}
-            currentEmployee={task as any}
+           isOpenaa={props.open}
           >
             <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end flex border-t sm:space-x-0">
               <SheetClose disabled={isPending} asChild onClick={() => form.reset()}>
@@ -182,9 +182,9 @@ export function UpdateTaskSheet({ task, availableMess, totalCount, ...props }: U
           onSubmit={onSubmit}
           isPending={isPending}
           availableMess={availableMess}
-          currentEmployee={task as any}
+        isOpenaa={props.open}
         >
-          <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end flex border-t sm:space-x-0">
+          <DrawerFooter  className="gap-3 px-3 py-4 w-full flex-row justify-end flex border-t sm:space-x-0">
             <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>
               <Button disabled={isPending} type="button" className="w-fit" size={"sm"} variant="outline">
                 {isPending && <Loader className="animate-spin" />}

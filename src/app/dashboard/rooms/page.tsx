@@ -103,12 +103,12 @@ export default async function Page(props: PageProps) {
 
 
   if (userHasData) {
- 
-   
     const search = searchParamsCacheRooms.parse(searchParamsResolved);
     const validFilters = getValidFilters(search.filters);
+ 
+   
     
-    searchParams = searchParamsResolved;
+    searchParams = search;
     promises = Promise.all([
       getRooms({
         getRoomsInput: {

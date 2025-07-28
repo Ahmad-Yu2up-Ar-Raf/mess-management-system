@@ -139,6 +139,7 @@ export async function getMess({getMessInput, user}: querisType ) {
               count: count(schema.rooms.id).as('roomCount')
             })
             .from(schema.rooms)
+            .limit(30)
             .groupBy(schema.rooms.meesId)
             .as('roomCounts');
 
@@ -150,6 +151,7 @@ export async function getMess({getMessInput, user}: querisType ) {
               count: count(schema.employes.id).as('employeeCount')
             })
             .from(schema.rooms)
+             .limit(30)
             .leftJoin(schema.employes, eq(schema.rooms.id, schema.employes.roomId))
             .groupBy(schema.rooms.meesId)
             .as('employeeCounts');

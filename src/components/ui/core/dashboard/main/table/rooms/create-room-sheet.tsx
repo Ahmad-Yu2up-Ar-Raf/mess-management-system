@@ -143,7 +143,7 @@ React.useEffect(() => {
             Fill in the details below to create a new task
           </SheetDescription>
         </SheetHeader>
-        <RoomForm totalAvailableMess={totalCount}  isPending={isPending} form={form} availableMess={availableMess}  onSubmit={onSubmit}>
+        <RoomForm totalAvailableMess={totalCount}  isOpenaa={isOpen}  isPending={isPending} form={form} availableMess={availableMess}  onSubmit={onSubmit} onOpenChange={setIsOpen}>
           <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
             
 
@@ -181,7 +181,7 @@ return(
         </DrawerHeader>
 
 
-         <RoomForm   totalAvailableMess={totalCount}  isPending={isPending} form={form}  availableMess={availableMess}  onSubmit={onSubmit}>
+         <RoomForm   totalAvailableMess={totalCount} isOpenaa={isOpen}  isPending={isPending} form={form}  availableMess={availableMess}  onSubmit={onSubmit}>
 
         <DrawerFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
              <DrawerClose disabled={isPending} asChild onClick={() => form.reset()}>

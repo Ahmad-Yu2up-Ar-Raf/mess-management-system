@@ -101,7 +101,7 @@ export default async function Page(props: PageProps) {
     const search = searchParamsCacheEmployee.parse(searchParamsResolved);
     const validFilters = getValidFilters(search.filters);
     
-    searchParams = searchParamsResolved;
+    searchParams = search;
     promises = Promise.all([
       getEmploye({
         getEmployeInput: {
