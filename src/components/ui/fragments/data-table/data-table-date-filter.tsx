@@ -175,7 +175,7 @@ export function DataTableDateFilter<TData>({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="border-dashed">
+        <Button variant="outline" size="sm" className="border-dashed overflow-x-hidden">
           {hasValue ? (
             <div
               role="button"
