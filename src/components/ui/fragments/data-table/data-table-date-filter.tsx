@@ -14,6 +14,7 @@ import {
 } from "../popover";
 import { Separator } from "../separator";
 import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 type DateSelection = Date[] | DateRange;
 
@@ -175,7 +176,7 @@ export function DataTableDateFilter<TData>({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="border-dashed overflow-x-hidden">
+        <Button variant="outline" size="sm" className={cn("border-dashed ", hasValue && " col-span-2")}>
           {hasValue ? (
             <div
               role="button"
