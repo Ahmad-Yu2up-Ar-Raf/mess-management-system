@@ -32,8 +32,8 @@ export const searchParamsCacheRooms = createSearchParamsCache({
 export const createRoomschema = z.object({
   name: z.string().min(1),
   capacityEmployee: z.coerce.number().min(1),
-  status: z.enum(rooms.status.enumValues).default("active"),
-  type: z.enum(rooms.type.enumValues).default("mixture"),
+  status: z.enum(rooms.status.enumValues).default("active").optional(),
+  type: z.enum(rooms.type.enumValues).default("mixture").optional(),
   deskripcion: z.string().optional(),
   mess: z.coerce.number({ invalid_type_error: 'required to specify the location of the room' }),
 });

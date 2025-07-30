@@ -143,7 +143,7 @@ React.useEffect(() => {
             Fill in the details below to create a new task
           </SheetDescription>
         </SheetHeader>
-        <RoomForm totalAvailableMess={totalCount!}  isOpenaa={isOpen}  isPending={isPending} form={form} availableMess={availableMess}  onSubmit={onSubmit} onOpenChange={setIsOpen}>
+        <RoomForm totalAvailableMess={totalCount!}  isOpenaa={isOpen}  isPending={isPending} form={form} availableMess={availableMess}  onSubmit={onSubmit} >
           <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end  flex  border-t sm:space-x-0">
             
 
