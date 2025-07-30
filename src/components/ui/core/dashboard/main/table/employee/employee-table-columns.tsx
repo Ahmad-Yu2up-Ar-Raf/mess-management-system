@@ -50,6 +50,7 @@ import { getGenderIcon, getRoleIcon, getStatusIcon } from "@/lib/utils/employee-
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { exportDataToExcel } from "@/lib/export";
+import { EmployeeWithRelations } from "@/types";
 
 interface GetTasksTableColumnsProps {
   statusCounts: Record<Employes["status"], number>;
@@ -66,16 +67,6 @@ interface GetTasksTableColumnsProps {
 
 
 
-interface Colum extends Employes {
-  room: {
-    id:number,
-  name:  string
-  }
-  mess:  {
-    id:number,
-  name:  string
-  }
-}
 
 export function getTasksTableColumns({
   statusCounts,
@@ -83,7 +74,7 @@ export function getTasksTableColumns({
   genderCounts,
  
   setRowAction,
-}: GetTasksTableColumnsProps): ColumnDef<Colum >[] {
+}: GetTasksTableColumnsProps): ColumnDef<EmployeeWithRelations>[] {
  
   return [
     {

@@ -49,6 +49,7 @@ import { exportDataAction, updateMess } from "@/lib/action/mess-actions";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { exportDataToExcel } from "@/lib/export";
+import { typeMessColum } from "@/types";
 
 interface GetTasksTableColumnsProps {
   statusCounts: Record<Mess["status"] , number>;
@@ -61,11 +62,6 @@ interface GetTasksTableColumnsProps {
 }
 
 
-interface type extends Mess {
-
-   roomCount: number
-      employeeCount: number
-}
 
 export function getTasksTableColumns({
   statusCounts,
@@ -73,7 +69,7 @@ export function getTasksTableColumns({
    capacityCounts,
  
   setRowAction,
-}: GetTasksTableColumnsProps): ColumnDef<type>[] {
+}: GetTasksTableColumnsProps): ColumnDef<typeMessColum>[] {
   return [
       {
         id: "select",

@@ -69,7 +69,7 @@ setTimeout(() => {
   toast.success("room deleted successfully", {
 id: "room-deleted-dialog"
 });
-},700)
+},2000)
           
           ;
           props.onOpenChange?.(false);

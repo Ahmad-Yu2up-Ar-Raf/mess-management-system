@@ -68,7 +68,7 @@ setTimeout(() => {
   toast.success("Employee deleted successfully", {
      id: "employee-deleted-dialog"
    });
-},700)
+},2000)
       
       ;
       props.onOpenChange?.(false);

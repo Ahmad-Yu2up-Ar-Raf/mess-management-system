@@ -22,7 +22,7 @@ const eslintConfig = [
     "react/no-unescaped-entities": "off",
       "@typescript-eslint/no-non-null-asserted-optional-chain": "off",
       "react-hooks/rules-of-hooks": "off",
-      "@typescript-eslint/ban-ts-comment": "off"
+      // "@typescript-eslint/ban-ts-comment": "off"
     },
   }),
 ];

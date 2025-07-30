@@ -74,7 +74,7 @@ setTimeout(() => {
   toast.success("mess deleted successfully", {
 id: "mess-deleted-dialog"
 });
-},700)
+},2000)
         
       
         props.onOpenChange?.(false);

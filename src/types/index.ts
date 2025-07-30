@@ -1,3 +1,4 @@
+import { Employes, Mess, Rooms } from "@/db/schema";
 import { GetEmployeSchema } from "@/lib/validations/employee-validations";
 import { GetDateRange, GetSearchAvailable } from "@/lib/validations/index";
 import { GetMessSchema } from "@/lib/validations/mess-validations";
@@ -35,6 +36,30 @@ export interface DataCard {
  label?: string;
 }
 
+export interface EmployeeWithRelations extends Employes {
+  room: {
+    id: number;
+    name: string;
+  } | null;
+  mess: {
+    id: number;
+    name: string;
+  } | null;
+}
+
+
+export interface RoomsColumType extends Rooms {
+   mess: {
+    id:number,
+    name:string}
+   employeeCount: number
+}
+
+export interface typeMessColum extends Mess {
+
+   roomCount: number
+      employeeCount: number
+}
 
 
 export interface querisType {
