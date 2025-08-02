@@ -62,7 +62,7 @@ React.useEffect(() => {
       });
     } else if (!isPending && isSubmitting) {
       
-      toast.success("Mess created successfully", {
+      toast.success("Room created successfully", {
         id: "room-created"
       });
       
