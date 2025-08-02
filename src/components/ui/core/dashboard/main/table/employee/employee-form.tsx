@@ -209,12 +209,13 @@ resetPerPage()
                       <PopoverContent className="w-full p-0">
                         <Command >
                           <CommandInput 
+                          isLoading={isSearchLoading}
                             value={inputValue}
                             onValueChange={handleInputChangeLocal}
                           placeholder="Search room..." />
-                             {isSearchLoading && (
+                             {/* {isSearchLoading && (
                                                       <LoaderIcon className="mr-2 h-4 w-4 animate-spin text-muted-foreground" />
-                                                    )}
+                                                    )} */}
                 <CommandList 
   className="max-h-72 overflow-y-auto"
   style={{ 
@@ -226,9 +227,11 @@ resetPerPage()
 
                           
                             <CommandEmpty>
-                         {isSearchLoading ? "Searching..." : "No mess found"}
+                         {isSearchLoading ? "Searching..." : "No rooms found"}
                             </CommandEmpty>
-                              {availableRooms.map((room, i) => {
+                            {!isSearchLoading && (
+<>
+    {availableRooms.map((room, i) => {
                                     const isLast = availableRooms.length === i + 1
                               return(
                                   <React.Fragment key={i}>
@@ -285,6 +288,13 @@ resetPerPage()
                                           </CommandGroup>
                                         </>
                                       )}
+</>
+                            )
+                            
+                            
+                            
+                            }
+                          
                  
                           </CommandList>
                    

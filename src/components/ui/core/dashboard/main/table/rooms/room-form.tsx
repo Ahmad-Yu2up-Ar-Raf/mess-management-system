@@ -30,6 +30,7 @@ import { Building2, Check, LoaderIcon, Search } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/fragments/command";
 import { useSearch } from "@/hooks/useSearch";
 import { useLoadMore } from "@/hooks/useLoadMore";
+import { Skeleton } from "@/components/ui/fragments/skeleton";
 
 interface TaskFormProps<T extends FieldValues>
   extends Omit<React.ComponentPropsWithRef<"form">, "onSubmit"> {
@@ -165,16 +166,13 @@ resetPerPage()
                       <Command shouldFilter={false}>
                        
                           <CommandInput 
+                          isLoading={isSearchLoading}
                             value={inputValue}
                             onValueChange={handleInputChangeLocal}
                             placeholder="Search mess..."
                             className="flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                           />
-                          {isSearchLoading && (
-                            <LoaderIcon className="mr-2 h-4 w-4 animate-spin text-muted-foreground" />
-                          )}
-                    
-                        <CommandList  className="max-h-72 overflow-y-auto"
+                                             <CommandList  className="max-h-72 overflow-y-auto"
   style={{ 
     WebkitOverflowScrolling: 'touch',
     overscrollBehavior: 'contain'
@@ -183,6 +181,9 @@ resetPerPage()
                             {isSearchLoading ? "Searching..." : "No mess found"}
                           </CommandEmpty>
                       
+                          {!isSearchLoading && (
+
+     <>
                             <CommandGroup>
                               {availableMess.map((room) => (
                                 <CommandItem
@@ -233,7 +234,10 @@ resetPerPage()
                               </CommandGroup>
                             </>
                           )}
+     </>
+                        )}
                         </CommandList>
+                    
                       </Command>
                     </PopoverContent>
                   </Popover>

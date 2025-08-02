@@ -3,6 +3,7 @@
 import { useQueryState, parseAsString, parseAsInteger } from 'nuqs'
 import { useCallback, useMemo, useTransition, useState } from 'react'
 import { useDebouncedCallback } from '@/hooks/use-debounced-callback'
+import { se } from 'date-fns/locale'
 
 export function useSearch() {
   const [isPending, startTransition] = useTransition()
@@ -25,8 +26,12 @@ export function useSearch() {
       try {
         const trimmedValue = value.trim()
         await setSearch(trimmedValue || null)
+  
       } finally {
-        setIsSearching(false)
+        setTimeout(() => {
+
+          setIsSearching(false)
+        }, 5000)
       }
     }, [setSearch]),
     300 // Reduce delay dari 500ms ke 300ms

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
-import { SearchIcon } from "lucide-react"
+import { LoaderIcon, SearchIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -62,14 +62,19 @@ function CommandDialog({
 
 function CommandInput({
   className,
+  isLoading = false,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & {
+  isLoading?: boolean
+}) {
   return (
     <div
       data-slot="command-input-wrapper"
       className="flex h-9 items-center gap-3 border-b px-3"
     >
-      <SearchIcon className="size-3.5 shrink-0 opacity-60" />
+      {isLoading ? <LoaderIcon className="size-3.5 shrink-0 opacity-60 animate-spin"/>
+       :    <SearchIcon className="size-3.5 shrink-0 opacity-60" />}
+   
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(
