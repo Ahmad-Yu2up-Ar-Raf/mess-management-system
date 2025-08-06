@@ -31,8 +31,7 @@ import { Calendar } from "@/components/ui/fragments/calendar";
 import { format } from "date-fns";
 import { PhoneInput } from "@/components/ui/fragments/phone-input";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/fragments/command";
-import { Skeleton } from "@/components/ui/fragments/skeleton";
-import { ScrollArea } from "@/components/ui/fragments/scroll-area";
+
 import { availableRooms } from "@/types";
 import { useSearch } from "@/hooks/useSearch";
 import { useLoadMore } from "@/hooks/useLoadMore";
@@ -62,12 +61,30 @@ totalRooms
 
 
 // Hooks for search and load more
-  const { searchValue, handleInputChange, hasSearch, clearSearch, isLoading: isSearchLoading } = useSearch()
-  const { loadMore, canLoadMore, isLoading: isLoadMoreLoading, currentPerPage , resetPerPage} = useLoadMore({
-    initialPerPage: 3,
-    incrementBy: 3,
-    paramName: 'perPageAvailable'
-  })
+  const { 
+     searchValue, 
+     currentInputValue,
+     handleInputChange, 
+     hasSearch, 
+     clearSearch, 
+     isLoading: isSearchLoading,
+     isTyping,
+     isPending: isSearchPending,
+     isSearchSynced,
+     syncInput
+   } = useSearch()
+ 
+   const { 
+     loadMore, 
+     canLoadMore, 
+     isLoading: isLoadMoreLoading, 
+     currentPerPage, 
+     resetPerPage 
+   } = useLoadMore({
+     initialPerPage: 3,
+     incrementBy: 3,
+     paramName: 'perPageAvailable'
+   })
   const [isOpen, setIsOpen] = React.useState(false)
   // Local state for input display
   const [inputValue, setInputValue] = React.useState("")
@@ -94,7 +111,6 @@ resetPerPage()
 
   // Handle input change with immediate UI update
   const handleInputChangeLocal = React.useCallback((value: string) => {
-    setInputValue(value) // Immediate UI update
     handleInputChange({ target: { value } } as React.ChangeEvent<HTMLInputElement>)
   }, [handleInputChange])
 
@@ -105,16 +121,29 @@ resetPerPage()
   }, [loadMore, canLoadMore, availableRooms.length, totalRooms])
 
   // Loading states
-  const isAnyLoading = isSearchLoading || isLoadMoreLoading || isPending
+ const isAnyLoading = isSearchLoading || isLoadMoreLoading || !isSearchSynced
 
 
+  const getMessLoadingMessage = React.useCallback(() => {
+    if (isTyping && !isSearchSynced) return "Searching..."
+    if (isSearchPending) return "Processing search..."
+    if (isLoadMoreLoading) return "Loading more..."
+    if (isSearchLoading && !isSearchSynced) return "Updating results..."
+    return null
+  }, [isTyping, isSearchSynced, isSearchPending, isLoadMoreLoading, isSearchLoading])
+  const messLoadingMessage = getMessLoadingMessage()
  const totalRoomsAllMes = React.useMemo(() => {
   
    return availableRooms.reduce((total, mess) => total + mess.room.length, 0)
   },
   [availableRooms]
   );
-
+ const getResultsInfo = React.useCallback(() => {
+    if (isAnyLoading) return ""
+    if (hasSearch && availableRooms.length === 0) return " (No results)"
+    if (hasSearch) return ` (${availableRooms.length} found)`
+    return ` (${availableRooms.length} available)`
+  }, [isAnyLoading, hasSearch, availableRooms.length])
 
   return (
     <Form {...form}>
@@ -177,7 +206,20 @@ resetPerPage()
       name={"room" as FieldPath<T>}
       render={({ field }) => (
                   <FormItem className="flex flex-col items-start">
-                    <FormLabel className={cn(isPending && "text-muted-foreground")}>Room</FormLabel>
+                        <FormLabel className={cn(isPending && "text-muted-foreground")}>
+                                      Employee
+                                      {/* More accurate loading indicator */}
+                                      {isAnyLoading && (
+                                        <span className="ml-2 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                          <LoaderIcon className="h-3 w-3 animate-spin" />
+                                          {messLoadingMessage}
+                                        </span>
+                                      )}
+                                      {/* Show results count when not loading */}
+                                      <span className="text-xs text-muted-foreground">
+                                        {getResultsInfo()}
+                                      </span>
+                                    </FormLabel>
                         <FormControl className=" w-full">
                     <Popover open={isOpen} onOpenChange={setIsOpen}>
                       <PopoverTrigger asChild>
@@ -207,15 +249,21 @@ resetPerPage()
                       
                       </PopoverTrigger>
                       <PopoverContent className="w-full p-0">
-                        <Command >
-                          <CommandInput 
-                          isLoading={isSearchLoading}
-                            value={inputValue}
-                            onValueChange={handleInputChangeLocal}
-                          placeholder="Search room..." />
-                             {/* {isSearchLoading && (
-                                                      <LoaderIcon className="mr-2 h-4 w-4 animate-spin text-muted-foreground" />
-                                                    )} */}
+                 <Command shouldFilter={false}>
+                                   <div className="relative">
+                                     <CommandInput 
+                                       value={currentInputValue}
+                                       onValueChange={handleInputChangeLocal}
+                                       placeholder="Search mess..."
+                                       className="flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                                     />
+                                     {/* More accurate search loading indicator */}
+                                     {(isTyping || !isSearchSynced) && (
+                                       <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                                         <LoaderIcon className="h-4 w-4 animate-spin text-muted-foreground" />
+                                       </div>
+                                     )}
+                                   </div>
                 <CommandList 
   className="max-h-72 overflow-y-auto"
   style={{ 

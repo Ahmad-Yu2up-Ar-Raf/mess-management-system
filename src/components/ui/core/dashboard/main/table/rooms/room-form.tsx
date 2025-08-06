@@ -26,11 +26,10 @@ import { Textarea } from "@/components/ui/fragments/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/fragments/popover";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/fragments/button";
-import { Building2, Check, LoaderIcon, Search } from "lucide-react";
+import { Building2, Check, LoaderIcon, Search, Wifi } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/fragments/command";
 import { useSearch } from "@/hooks/useSearch";
 import { useLoadMore } from "@/hooks/useLoadMore";
-import { Skeleton } from "@/components/ui/fragments/skeleton";
 
 interface TaskFormProps<T extends FieldValues>
   extends Omit<React.ComponentPropsWithRef<"form">, "onSubmit"> {
@@ -38,7 +37,7 @@ interface TaskFormProps<T extends FieldValues>
   form: UseFormReturn<T>;
   onSubmit: (data: T) => void;
   isPending: boolean;
-  isOpenaa?:  boolean | ((url?: string | URL, target?: string, features?: string) => WindowProxy | null);
+  isOpenaa?: boolean | ((url?: string | URL, target?: string, features?: string) => WindowProxy | null);
   availableMess: Mess[];
   totalAvailableMess: number;
 }
@@ -53,52 +52,84 @@ export function TaskForm<T extends FieldValues>({
   isPending,
 }: TaskFormProps<T>) {
 
-  // Hooks for search and load more
-  const { searchValue, handleInputChange, hasSearch, clearSearch, isLoading: isSearchLoading } = useSearch()
-  const { loadMore, canLoadMore, isLoading: isLoadMoreLoading, currentPerPage , resetPerPage} = useLoadMore({
+  // Enhanced search with accurate loading states
+  const { 
+    searchValue, 
+    currentInputValue,
+    handleInputChange, 
+    hasSearch, 
+    clearSearch, 
+    isLoading: isSearchLoading,
+    isTyping,
+    isPending: isSearchPending,
+    isSearchSynced,
+    syncInput
+  } = useSearch()
+
+  const { 
+    loadMore, 
+    canLoadMore, 
+    isLoading: isLoadMoreLoading, 
+    currentPerPage, 
+    resetPerPage 
+  } = useLoadMore({
     initialPerPage: 3,
     incrementBy: 3,
     paramName: 'perPageAvailable'
   })
 
-  // Local state for input display
-  const [inputValue, setInputValue] = React.useState("")
   const [isOpen, setIsOpen] = React.useState(false)
+  const [dataVersion, setDataVersion] = React.useState(0)
 
-  // Sync input value dengan search state
+  // Track when availableMess data actually changes
   React.useEffect(() => {
-    setInputValue(searchValue)
-  }, [searchValue])
-   
+    setDataVersion(prev => prev + 1)
+  }, [availableMess.length, JSON.stringify(availableMess.map(m => m.id))])
 
-  // Handle input change with form state update
+  // Reset when form closes
   React.useEffect(() => {
-   
-    if (!isOpenaa ) {
-    if(hasSearch){
-      clearSearch()
+    if (!isOpenaa) {
+      if (hasSearch) {
+        clearSearch()
+      }
+      if (currentPerPage > 3) {
+        resetPerPage()
+      }
     }
-    if (currentPerPage > 3) {
+  }, [isOpenaa, hasSearch, clearSearch, currentPerPage, resetPerPage])
 
-resetPerPage() 
-    }
-  }
-  },[isOpenaa])
-
-  // Handle input change with immediate UI update
+  // Handle input change - use the search hook directly
   const handleInputChangeLocal = React.useCallback((value: string) => {
-    setInputValue(value) // Immediate UI update
     handleInputChange({ target: { value } } as React.ChangeEvent<HTMLInputElement>)
   }, [handleInputChange])
 
-  // Handle load more
+  // Handle load more with better loading tracking
   const handleLoadMore = React.useCallback(async () => {
     if (!canLoadMore(availableMess.length, totalAvailableMess)) return
     await loadMore()
   }, [loadMore, canLoadMore, availableMess.length, totalAvailableMess])
 
-  // Loading states
-  const isAnyLoading = isSearchLoading || isLoadMoreLoading || isPending
+  // More accurate loading state detection
+  const getMessLoadingMessage = React.useCallback(() => {
+    if (isTyping && !isSearchSynced) return "Searching..."
+    if (isSearchPending) return "Processing search..."
+    if (isLoadMoreLoading) return "Loading more..."
+    if (isSearchLoading && !isSearchSynced) return "Updating results..."
+    return null
+  }, [isTyping, isSearchSynced, isSearchPending, isLoadMoreLoading, isSearchLoading])
+
+  const messLoadingMessage = getMessLoadingMessage()
+
+  // Determine if any mess-related loading is happening - more accurate
+  const isMessDataLoading = isSearchLoading || isLoadMoreLoading || !isSearchSynced
+
+  // Show results count for better UX
+  const getResultsInfo = React.useCallback(() => {
+    if (isMessDataLoading) return ""
+    if (hasSearch && availableMess.length === 0) return " (No results)"
+    if (hasSearch) return ` (${availableMess.length} found)`
+    return ` (${availableMess.length} available)`
+  }, [isMessDataLoading, hasSearch, availableMess.length])
 
   return (
     <Form {...form}>
@@ -109,7 +140,6 @@ resetPerPage()
         <main className="space-y-6 mb-6">
           <section className="space-y-10 border-b pb-8 pt-2 px-4 sm:px-7">
             <FormField
-              
               disabled={isPending}
               control={form.control}
               name={"name" as FieldPath<T>}
@@ -129,14 +159,28 @@ resetPerPage()
               )}
             />
             
+            {/* Enhanced Mess Field with Loading Indicators */}
             <FormField
               disabled={isPending}
               control={form.control}
-            
               name={"mess" as FieldPath<T>}
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel className={cn(isPending && "text-muted-foreground")}>Mess</FormLabel>
+                  <FormLabel className={cn(isPending && "text-muted-foreground")}>
+                    Mess
+                    {/* More accurate loading indicator */}
+                    {isMessDataLoading && (
+                      <span className="ml-2 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                        <LoaderIcon className="h-3 w-3 animate-spin" />
+                        {messLoadingMessage}
+                      </span>
+                    )}
+                    {/* Show results count when not loading */}
+                    <span className="text-xs text-muted-foreground">
+                      {getResultsInfo()}
+                    </span>
+                  </FormLabel>
+                  
                   <Popover open={isOpen} onOpenChange={setIsOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
@@ -146,113 +190,170 @@ resetPerPage()
                           disabled={isPending}
                           className={cn(
                             "w-full justify-between",
-                            !field.value && "text-muted-foreground"
+                            !field.value && "text-muted-foreground",
+                            isMessDataLoading && "opacity-70"
                           )}
                         >
                           {field.value ? (
                             availableMess.find(
                               (mess) => mess.id === field.value
                             )?.name || "Mess not found"
+                          ) : isMessDataLoading ? (
+                            <span className="flex items-center gap-2">
+                              <LoaderIcon className="h-4 w-4 animate-spin" />
+                              {messLoadingMessage || "Loading mess..."}
+                            </span>
                           ) : (
                             "Select mess"
                           )}
-                          {isAnyLoading && (
-                            <LoaderIcon className="ml-2 h-4 w-4 animate-spin" />
+                          
+                          {!isMessDataLoading && (
+                            <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           )}
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
+                    
                     <PopoverContent className="w-full p-0">
                       <Command shouldFilter={false}>
-                       
+                        <div className="relative">
                           <CommandInput 
-                          isLoading={isSearchLoading}
-                            value={inputValue}
+                            value={currentInputValue}
                             onValueChange={handleInputChangeLocal}
                             placeholder="Search mess..."
                             className="flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                           />
-                                             <CommandList  className="max-h-72 overflow-y-auto"
-  style={{ 
-    WebkitOverflowScrolling: 'touch',
-    overscrollBehavior: 'contain'
-  }}>
+                          {/* More accurate search loading indicator */}
+                          {(isTyping || !isSearchSynced) && (
+                            <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                              <LoaderIcon className="h-4 w-4 animate-spin text-muted-foreground" />
+                            </div>
+                          )}
+                        </div>
+                        
+                        <CommandList className="max-h-72 overflow-y-auto">
                           <CommandEmpty>
-                            {isSearchLoading ? "Searching..." : "No mess found"}
+                            {isMessDataLoading ? (
+                              <div className="flex items-center justify-center gap-2 py-4">
+                                <LoaderIcon className="h-4 w-4 animate-spin" />
+                                <span>
+                                  {isTyping ? "Searching..." : 
+                                   !isSearchSynced ? "Updating results..." : 
+                                   "Loading..."}
+                                </span>
+                              </div>
+                            ) : hasSearch ? (
+                              <div className="py-4 text-center">
+                                <p className="text-sm text-muted-foreground">
+                                  No mess found for "{searchValue}"
+                                </p>
+                              </div>
+                            ) : (
+                              "No mess found"
+                            )}
                           </CommandEmpty>
                       
-                          {!isSearchLoading && (
-
-     <>
-                            <CommandGroup>
-                              {availableMess.map((room) => (
-                                <CommandItem
-                                  value={room.name || `Mess ${room.id}`}
-                                  key={room.id}
-                                  onSelect={() => {
-                                    form.setValue("mess" as FieldPath<T>, room.id as any);
-                                    setIsOpen(false);
-                                  }}
-                                  className="flex justify-between items-center"
-                                >
-                                  <div className="flex gap-3 items-center">
-                                    <Building2 className="size-4 text-accent-foreground" />
-                                    {room.name || `Mess ${room.id}`}
-                                  </div>
-                                  <Check
-                                    className={cn(
-                                      "mr-2 h-4 w-4",
-                                      room.id === field.value
-                                        ? "opacity-100"
-                                        : "opacity-0"
-                                    )}
-                                  />
-                                </CommandItem>
-                              ))}
-                            </CommandGroup>
-                      
-                          
-                          {/* Load More Button */}
-                          {availableMess.length < totalAvailableMess && !hasSearch && (
+                          {!isMessDataLoading && (
                             <>
-                              <CommandSeparator />
                               <CommandGroup>
-                                <CommandItem
-                                  onSelect={handleLoadMore}
-                                  className="justify-center text-center"
-                                  disabled={isLoadMoreLoading}
-                                >
-                                  {isLoadMoreLoading ? (
-                                    <div className="flex items-center gap-2">
-                                      <LoaderIcon className="h-4 w-4 animate-spin" />
-                                      Loading more...
+                                {availableMess.map((mess) => (
+                                  <CommandItem
+                                    value={mess.name || `Mess ${mess.id}`}
+                                    key={mess.id}
+                                    onSelect={() => {
+                                      form.setValue("mess" as FieldPath<T>, mess.id as any);
+                                      setIsOpen(false);
+                                    }}
+                                    className="flex justify-between items-center"
+                                  >
+                                    <div className="flex gap-3 items-center">
+                                      <Building2 className="size-4 text-accent-foreground" />
+                                      <div className="flex flex-col">
+                                        <span>{mess.name || `Mess ${mess.id}`}</span>
+                                        {/* Show highlight if this matches search */}
+                                        {hasSearch && mess.name?.toLowerCase().includes(searchValue.toLowerCase()) && (
+                                          <span className="text-xs text-muted-foreground">
+                                            Matches search
+                                          </span>
+                                        )}
+                                      </div>
                                     </div>
-                                  ) : (
-                                    `Load More `
-                                  )}
-                                </CommandItem>
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        mess.id === field.value
+                                          ? "opacity-100"
+                                          : "opacity-0"
+                                      )}
+                                    />
+                                  </CommandItem>
+                                ))}
                               </CommandGroup>
+                          
+                              {/* Load More with better loading state */}
+                              {availableMess.length < totalAvailableMess && !hasSearch && (
+                                <>
+                                  <CommandSeparator />
+                                  <CommandGroup>
+                                    <CommandItem
+                                      onSelect={handleLoadMore}
+                                      className="justify-center text-center"
+                                      disabled={isLoadMoreLoading}
+                                    >
+                                      {isLoadMoreLoading ? (
+                                        <div className="flex items-center gap-2">
+                                          <LoaderIcon className="h-4 w-4 animate-spin" />
+                                          Loading more mess...
+                                        </div>
+                                      ) : (
+                                        <div className="text-center">
+                                          <p>Load More</p>
+                                          <p className="text-xs text-muted-foreground">
+                                            Showing {availableMess.length} of {totalAvailableMess}
+                                          </p>
+                                        </div>
+                                      )}
+                                    </CommandItem>
+                                  </CommandGroup>
+                                </>
+                              )}
                             </>
                           )}
-     </>
-                        )}
                         </CommandList>
-                    
                       </Command>
                     </PopoverContent>
                   </Popover>
+                  
                   <FormDescription>
-                    {availableMess.length > 0 
-                      ? "In which mess is this room located?" 
-                      : "No mess available at the moment."}
+                    {availableMess.length > 0 ? (
+                      <>
+                        In which mess is this room located?
+                        {isMessDataLoading && (
+                          <span className="text-blue-600 dark:text-blue-400"> (Updating...)</span>
+                        )}
+                        {hasSearch && !isMessDataLoading && (
+                          <span className="text-green-600 dark:text-green-400">
+                            {` Found ${availableMess.length} result${availableMess.length !== 1 ? 's' : ''} for "${searchValue}"`}
+                          </span>
+                        )}
+                      </>
+                    ) : isMessDataLoading ? (
+                      <span className="text-blue-600 dark:text-blue-400">Loading available mess...</span>
+                    ) : hasSearch ? (
+                      <span className="text-amber-600 dark:text-amber-400">
+                        No mess found for "{searchValue}". Try a different search term.
+                      </span>
+                    ) : (
+                      "No mess available at the moment."
+                    )}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
+            {/* Rest of your form fields remain the same */}
             <FormField
-            
               disabled={isPending}
               control={form.control}
               name={"capacityEmployee" as FieldPath<T>}
@@ -273,6 +374,7 @@ resetPerPage()
             />
           </section>
           
+          {/* Optional fields section - same as before */}
           <section className="space-y-10 px-4 sm:px-7">
             <header>
               <h1 className="text-lg font-semibold">Optional Fields</h1>
@@ -283,19 +385,18 @@ resetPerPage()
               <FormField
                 disabled={isPending}
                 control={form.control}
-            
                 name={"deskripcion" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={cn(isPending && "text-muted-foreground")}>Deskripcion</FormLabel>
+                    <FormLabel className={cn(isPending && "text-muted-foreground")}>Description</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Mess deskripcion"
+                        placeholder="Room description"
                         className="resize-none"
                         {...field}
                       />
                     </FormControl>
-                    <FormDescription className="sr-only">You can add your mess location</FormDescription>
+                    <FormDescription className="sr-only">You can add room description</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -305,7 +406,6 @@ resetPerPage()
                 disabled={isPending}
                 control={form.control}
                 name={"status" as FieldPath<T>}
-             
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className={cn(isPending && "text-muted-foreground")}>Status</FormLabel>
@@ -338,7 +438,6 @@ resetPerPage()
               <FormField
                 disabled={isPending}
                 control={form.control}
-            
                 name={"type" as FieldPath<T>}
                 render={({ field }) => (
                   <FormItem>
@@ -346,7 +445,7 @@ resetPerPage()
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger disabled={isPending} className="capitalize">
-                          <SelectValue placeholder="Select a mess type" />
+                          <SelectValue placeholder="Select a room type" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
