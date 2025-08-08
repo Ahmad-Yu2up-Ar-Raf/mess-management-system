@@ -35,6 +35,7 @@ type Action = (typeof actions)[number];
 
 
 interface TasksTableActionBarProps {
+  exportLoading: boolean,
   table: Table<RoomsColumType>;
     getIsActionPending: (action: Action) => boolean
   onTaskDelete: () => void;
@@ -45,9 +46,11 @@ interface TasksTableActionBarProps {
 }) => void
 }
 
-export function TasksTableActionBar({ table , onTaskDelete, onTaskExport, onTaskUpdate, getIsActionPending}: TasksTableActionBarProps) {
+export function TasksTableActionBar({ table , exportLoading, onTaskDelete, onTaskExport, onTaskUpdate, getIsActionPending}: TasksTableActionBarProps) {
   const rows = table.getFilteredSelectedRowModel().rows;
- 
+
+
+
 
   return (
     <DataTableActionBar table={table} visible={rows.length > 0}>
@@ -113,7 +116,7 @@ export function TasksTableActionBar({ table , onTaskDelete, onTaskExport, onTask
         <DataTableActionBarAction
           size="icon"
           tooltip="Export tasks"
-          isPending={getIsActionPending("export")}
+          isPending={exportLoading}
           onClick={onTaskExport}
         >
           <Download />

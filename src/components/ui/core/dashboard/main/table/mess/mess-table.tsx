@@ -28,10 +28,11 @@ import { TasksTableActionBar } from "./mess-table-action-bar";
 import { getTasksTableColumns } from "./mess-table-columns";
 import { UpdateTaskSheet } from "./mess-update-sheet";
 import { toast } from "sonner";
-import { deleteMesss, updateMess, updateMesss } from "@/lib/action/mess-actions";
-import { exportTableToCSV } from "@/lib/export";
+import { deleteMesss, exportDataAction, updateMess, updateMesss } from "@/lib/action/mess-actions";
+import { exportDataToExcel } from "@/lib/export";
 import { typeMessColum } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
+
 
 interface TasksTableProps {
   promises: Promise<
@@ -99,7 +100,7 @@ const rows = table.getFilteredSelectedRowModel().rows;
  const [isPending, startTransition] = React.useTransition();
   const [currentAction, setCurrentAction] = React.useState<Action | null>(null);
   const [lastAction, setLastAction] = React.useState<Action | null>(null);
-
+ const [isExporting, setIsExporting] = React.useState(false);
   const getIsActionPending = React.useCallback(
     (action: Action) => isPending && currentAction === action,
     [isPending, currentAction],
@@ -108,7 +109,7 @@ const rows = table.getFilteredSelectedRowModel().rows;
   // Better approach: Monitor isPending state changes
   React.useEffect(() => {
 
-const actionDelete = currentAction == "delete"
+const actionDelete = currentAction == "delete" || currentAction == "export"
 
     if (isPending && currentAction && !actionDelete) {
       // Show loading toast when action starts
@@ -142,6 +143,9 @@ const actionDelete = currentAction == "delete"
     }
   }, [isPending, currentAction, lastAction]);
 
+
+const Ids =  rows.map((row) => row.original.id)
+
   const onTaskUpdate = React.useCallback(
     ({
       field,
@@ -159,7 +163,7 @@ const actionDelete = currentAction == "delete"
       startTransition(async () => {
         try {
           const { error } = await updateMesss({
-            ids: rows.map((row) => row.original.id),
+            ids: Ids ,
             [field]: value as Mess[typeof field],
           });
 
@@ -183,13 +187,41 @@ const actionDelete = currentAction == "delete"
   const onTaskExport = React.useCallback(() => {
     setCurrentAction("export");
 
-    startTransition(() => {
+    startTransition(async () => {
       try {
-        exportTableToCSV(table, {
-          excludeColumns: ["select", "actions"],
-          onlySelected: true,
+    setIsExporting(true);
+      
+      // Show loading toast
+      toast.loading("Exporting mess data...", {
+        id: "export"
+      });
+
+      // Fetch data from server
+      const result = await exportDataAction({ Ids: Ids});
+      
+      if (!result.success) {
+        toast.error(result.error || "Failed to export data", {
+          id: "export"
         });
-        // Success will be handled by useEffect
+        return;
+      }
+
+      if (!result.data || result.data.length === 0) {
+        toast.warning("No mess data to export", {
+          id: "export"
+        });
+        return;
+      }
+
+      // Export menggunakan function baru
+      exportDataToExcel(
+        result.data, 
+        `mess-data-${new Date().toISOString().split('T')[0]}`
+      );
+
+      // Success toast
+
+
       } catch(error) {
         console.error('Error exporting data:', error);
         toast.error(`Export failed: ${error}`, {
@@ -197,9 +229,17 @@ const actionDelete = currentAction == "delete"
         });
         setCurrentAction(null);
         setLastAction(null);
-      }
+      }finally {
+              
+              toast.success(`Successfully exported  mess records`, {
+        id: "export"
+      });
+            setIsExporting(false);
+               table.toggleAllRowsSelected(false);
+           
+          }
     });
-  }, [table]);
+  }, [rows]);
 
   const onTaskDelete = React.useCallback(() => {
     setCurrentAction("delete");
@@ -209,7 +249,7 @@ const actionDelete = currentAction == "delete"
     startTransition(async () => {
       try {
         const { error } = await deleteMesss({
-          ids: rows.map((row) => row.original.id),
+          ids: Ids,
         });
 
         if (error) {
@@ -238,7 +278,7 @@ const actionDelete = currentAction == "delete"
     <>
       <DataTable
         table={table}
-        actionBar={<TasksTableActionBar onTaskDelete={onTaskDelete} onTaskUpdate={onTaskUpdate} onTaskExport={onTaskExport} table={table}  getIsActionPending={getIsActionPending} />}
+        actionBar={<TasksTableActionBar onTaskDelete={onTaskDelete} onTaskUpdate={onTaskUpdate} onTaskExport={onTaskExport} table={table}  getIsActionPending={getIsActionPending} pendingExport={isExporting} />}
       >
         {enableAdvancedFilter ? (
           <DataTableAdvancedToolbar table={table}>

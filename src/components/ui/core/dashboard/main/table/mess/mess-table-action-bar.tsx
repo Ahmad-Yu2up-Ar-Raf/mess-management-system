@@ -34,6 +34,7 @@ type Action = (typeof actions)[number];
 
 interface TasksTableActionBarProps {
   table: Table<typeMessColum>;
+  pendingExport:boolean,
     getIsActionPending: (action: Action) => boolean
   onTaskDelete: () => void;
   onTaskExport: () => void;
@@ -43,7 +44,7 @@ interface TasksTableActionBarProps {
 }) => void
 }
 
-export function TasksTableActionBar({ table, onTaskDelete, onTaskUpdate, onTaskExport, getIsActionPending }: TasksTableActionBarProps) {
+export function TasksTableActionBar({ table, pendingExport, onTaskDelete, onTaskUpdate, onTaskExport, getIsActionPending }: TasksTableActionBarProps) {
   const rows = table.getFilteredSelectedRowModel().rows;
  
   return (
@@ -110,7 +111,7 @@ export function TasksTableActionBar({ table, onTaskDelete, onTaskUpdate, onTaskE
         <DataTableActionBarAction
           size="icon"
           tooltip="Export tasks"
-          isPending={getIsActionPending("export")}
+          isPending={pendingExport}
           onClick={onTaskExport}
         >
           <Download />

@@ -71,6 +71,7 @@ export interface querisType {
   searchInput?: GetSearchAvailable
    user?: User
    messId? : number
+   Ids?: number[]
    roomId?: number
   employeId?: number
     RoomsstatusCapacity?: 'full' | 'available'

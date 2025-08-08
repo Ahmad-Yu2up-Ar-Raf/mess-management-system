@@ -207,7 +207,7 @@ resetPerPage()
       render={({ field }) => (
                   <FormItem className="flex flex-col items-start">
                         <FormLabel className={cn(isPending && "text-muted-foreground")}>
-                                      Employee
+                                    Rooms
                                       {/* More accurate loading indicator */}
                                       {isAnyLoading && (
                                         <span className="ml-2 inline-flex items-center gap-1 text-xs text-muted-foreground">

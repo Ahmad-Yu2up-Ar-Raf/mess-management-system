@@ -205,7 +205,7 @@ export async function deleteMesss(input: { ids: number[] }) {
 
 
 
-export async function exportDataAction({ messId }: querisType) {
+export async function exportDataAction({ messId, Ids }: querisType) {
   unstable_noStore();
   try {
     const user = await getUser();
@@ -216,7 +216,7 @@ export async function exportDataAction({ messId }: querisType) {
       };
     }
 
-    const result = messId ?  await exportData({ user: user, messId : messId}) : await exportData({ user: user})  ;
+    const result =  messId ?  await exportData({ user: user, messId : messId}) : Ids ?  await exportData({ user: user , Ids: Ids}) : await exportData({ user: user})  ;
     
     if (!result.success) {
       return {
@@ -241,7 +241,7 @@ export async function exportDataAction({ messId }: querisType) {
       "Total Penghuni": messData.totalEmployees,
       "Nama-nama Penghuni": messData.employeesNames,
       // Detail per ruangan (jika diperlukan)
-
+ 'Created At': messData.createdAt ? new Date(messData.createdAt).toLocaleDateString('en-US') : 'N/A'
     }));
 
     revalidateEmployeeTags(user?.id!);

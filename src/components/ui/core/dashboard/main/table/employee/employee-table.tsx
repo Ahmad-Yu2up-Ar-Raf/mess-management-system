@@ -26,8 +26,8 @@ import { getTasksTableColumns } from "./employee-table-columns";
 import { UpdateTaskSheet } from "./employee-update-sheet";
 import { TasksTableToolbarActions } from "./employee-table-toolbar-actions";
 import { toast } from "sonner";
-import { deleteEmployes, updateEmployes } from "@/lib/action/employee-actions";
-import { exportTableToCSV } from "@/lib/export";
+import { deleteEmployes, exportEmployeeAction, updateEmployes } from "@/lib/action/employee-actions";
+import { exportDataToExcel, exportTableToCSV } from "@/lib/export";
 import { ColumnDef } from "@tanstack/react-table";
 import { EmployeeWithRelations } from "@/types";
 
@@ -106,7 +106,7 @@ export function TasksTable({ promises, roomId, availableRooms, messId }: TasksTa
   const [isPending, startTransition] = React.useTransition();
   const [currentAction, setCurrentAction] = React.useState<Action | null>(null);
   const [lastAction, setLastAction] = React.useState<Action | null>(null);
-  
+   const [isExporting, setIsExporting] = React.useState(false);
   const getIsActionPending = React.useCallback(
     (action: Action) => isPending && currentAction === action,
     [isPending, currentAction],
@@ -149,7 +149,7 @@ export function TasksTable({ promises, roomId, availableRooms, messId }: TasksTa
   }, [isPending, currentAction, lastAction]);
 
   const rows = table.getFilteredSelectedRowModel().rows;
-
+ const Ids = rows.map((row) => row.original.id)
   const onTaskUpdate = React.useCallback(
     ({
       field,
@@ -168,7 +168,7 @@ export function TasksTable({ promises, roomId, availableRooms, messId }: TasksTa
       startTransition(async () => {
         try {
           const { error } = await updateEmployes({
-            ids: rows.map((row) => row.original.id),
+            ids:  Ids,
             [field]: value as Employes[typeof field],
           });
 
@@ -191,13 +191,37 @@ export function TasksTable({ promises, roomId, availableRooms, messId }: TasksTa
 
   const onTaskExport = React.useCallback(() => {
     setCurrentAction("export");
-
-    startTransition(() => {
+    setIsExporting(true);
+    startTransition(async() => {
       try {
-        exportTableToCSV(table, {
-          excludeColumns: ["select", "actions"],
-          onlySelected: true,
+   toast.loading("Exporting employee data...", {
+        id: "export"
+      });
+
+      // Fetch data from server
+      const result =  await exportEmployeeAction({  Ids: Ids })   ;
+      
+      if (!result.success) {
+        toast.error(result.error || "Failed to export data", {
+          id: "export"
         });
+        return;
+      }
+
+      if (!result.data || result.data.length === 0) {
+        toast.warning("No employee data to export", {
+          id: "export"
+        });
+        return;
+      }
+
+      // Export menggunakan function baru
+      exportDataToExcel(
+        result.data, 
+        `employee-data-${new Date().toISOString().split('T')[0]}`
+      );
+
+
         // Success will be handled by useEffect
       } catch (error) {
         console.error('Error exporting data:', error);
@@ -206,9 +230,17 @@ export function TasksTable({ promises, roomId, availableRooms, messId }: TasksTa
         });
         setCurrentAction(null);
         setLastAction(null);
-      }
+      }finally {
+                    setIsExporting(false);   
+             toast.success(`Successfully exported employee records`, {
+        id: "export"
+      });
+                 
+                     table.toggleAllRowsSelected(false);
+                 
+                } 
     });
-  }, [table]);
+  }, [rows]);
 
   const onTaskDelete = React.useCallback(() => {
     setCurrentAction("delete");
@@ -216,7 +248,7 @@ export function TasksTable({ promises, roomId, availableRooms, messId }: TasksTa
     startTransition(async () => {
       try {
         const { error } = await deleteEmployes({
-          ids: rows.map((row) => row.original.id),
+          ids: Ids,
         });
 
         if (error) {
@@ -248,6 +280,7 @@ export function TasksTable({ promises, roomId, availableRooms, messId }: TasksTa
         table={table}
         actionBar={
           <TasksTableActionBar 
+          isPendingExport={isExporting}
             onTaskDelete={onTaskDelete} 
             onTaskUpdate={onTaskUpdate} 
             onTaskExport={onTaskExport} 

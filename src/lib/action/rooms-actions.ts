@@ -205,7 +205,7 @@ export async function deleteRooms(input: { ids: number[] }) {
 
 
 
-export async function exportRoomsAction({ roomId , messId}:  querisType) {
+export async function exportRoomsAction({ roomId , messId, Ids}:  querisType) {
   unstable_noStore();
   try {
    
@@ -218,7 +218,7 @@ export async function exportRoomsAction({ roomId , messId}:  querisType) {
             };
           }
       
-          const result = roomId ? await exportRoomData({user : user, roomId:  roomId}) : messId ?  await exportRoomData({user : user, messId: messId} ) : await exportRoomData({user : user})  ;
+          const result = Ids ? await exportRoomData({user : user, Ids: Ids}) : roomId ? await exportRoomData({user : user, roomId:  roomId}) : messId ?  await exportRoomData({user : user, messId: messId} ) :   await exportRoomData({user : user})  ;
            
           if (!result.success) {
             return {
@@ -241,7 +241,7 @@ export async function exportRoomsAction({ roomId , messId}:  querisType) {
             'Total Penghuni': emp.totalEmployees,
             'Daftar Penghuni':  emp.employeesNames,
           
-           
+              'Created At': emp.createdAt ? new Date(emp.createdAt).toLocaleDateString('en-US') : 'N/A'
           }));
           
 
@@ -250,7 +250,8 @@ export async function exportRoomsAction({ roomId , messId}:  querisType) {
           return {
             success: true,
             data: formattedData,
-            count: result.count
+            count: result.count,
+            error:null
           };
    
 
@@ -258,7 +259,7 @@ export async function exportRoomsAction({ roomId , messId}:  querisType) {
     console.error('Export Action Error:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Export failed'
+     error: getErrorMessage(error),
     };
   }
 }

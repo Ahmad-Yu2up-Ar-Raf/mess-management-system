@@ -9,6 +9,7 @@ import {
   count,
   desc,
   eq,
+  inArray,
 
 } from "drizzle-orm";
 
@@ -24,14 +25,16 @@ const mess = schema.mess
 
 
 
-export async function exportData({user,  messId} : querisType ) {
+export async function exportData({user,  messId, Ids} : querisType ) {
   return unstable_cache(
     async () => {
       try {
 const rooms = schema.rooms
 const employes = schema.employes
 const messData = messId ? eq(mess.id, messId) : undefined
-const where = and(eq(mess.userId, user!.id), messData)
+const selectedExport  = Ids ? inArray(mess.id, Ids) : undefined
+const where = and(eq(mess.userId, user!.id), messData, selectedExport)
+
 
         const { data, total } = await db.transaction(async (tx) => {
 
@@ -50,7 +53,7 @@ const where = and(eq(mess.userId, user!.id), messData)
               messStatusCapacity: mess.statusCapacity,
                messCapacityEmploye: mess.capacityEmploye,
               // Room data
-              
+              createdAt: mess.createdAt,
               roomName: rooms.name,
             
               
@@ -73,6 +76,7 @@ const where = and(eq(mess.userId, user!.id), messData)
               acc[messKey] = {
                 id: row.messId,
                 name: row.messName,
+                createdAt: row.createdAt,
                 Statuscapacity: row.messStatusCapacity,
                 location: row.messLocation || "N/A",
                 deskripcion: row.messDesckripcion || "N/A",
@@ -147,7 +151,7 @@ const where = and(eq(mess.userId, user!.id), messData)
         };
       }
     },
-  [`export-mess-data-${user!.id}${messId && `-mess-${messId}`}`, `export-data-mess-${messId}`],
+  [`export-mess-data-${user!.id}${messId ? `-mess-${messId}` : Ids ? `-mess-${Ids}` : ''}`, `export-data-mess-table-${Ids}`, `export-data-mess-${messId}`],
     {
       revalidate: 1, // Cache 1 detik saja untuk data export
       tags: [`user-${user!.id}`, "mess", "export"],

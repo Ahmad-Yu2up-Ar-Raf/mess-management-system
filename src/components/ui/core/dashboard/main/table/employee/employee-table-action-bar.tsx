@@ -39,13 +39,15 @@ interface TasksTableActionBarProps {
   getIsActionPending: (action: Action) => boolean
   onTaskDelete: () => void;
   onTaskExport: () => void;
+   isPendingExport: boolean
    onTaskUpdate: ({ field, value, }: {
     field: "status" | "role" | "gender";
     value: string;
+   
 }) => void
 }
 
-export function TasksTableActionBar({ table, onTaskDelete, onTaskExport, onTaskUpdate , getIsActionPending}: TasksTableActionBarProps) {
+export function TasksTableActionBar({ isPendingExport, table, onTaskDelete, onTaskExport, onTaskUpdate , getIsActionPending}: TasksTableActionBarProps) {
   const rows = table.getFilteredSelectedRowModel().rows;
 
 
@@ -142,7 +144,7 @@ export function TasksTableActionBar({ table, onTaskDelete, onTaskExport, onTaskU
         <DataTableActionBarAction
           size="icon"
           tooltip="Export tasks"
-          isPending={getIsActionPending("export")}
+          isPending={isPendingExport}
           onClick={onTaskExport}
         >
           <Download />

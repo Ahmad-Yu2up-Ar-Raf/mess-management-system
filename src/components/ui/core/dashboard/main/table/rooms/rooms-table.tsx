@@ -23,7 +23,7 @@ import { UpdateTaskSheet } from "./room-update-sheet";
 import { getRooms, getroomsCapacityCounts, getroomsTypeCounts,    getRoomsStatusCounts, messAvailable } from "@/queries/rooms/data-table-rooms-queris";
 import { TasksTableToolbarActions } from "./rooms-table-toolbar-actions";
 import { toast } from "sonner";
-import { deleteRooms, updateRooms } from "@/lib/action/rooms-actions";
+import { deleteRooms, exportRoomsAction, updateRooms } from "@/lib/action/rooms-actions";
 import { exportDataToExcel, exportTableToCSV } from "@/lib/export";
 import { RoomsColumType } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
@@ -103,16 +103,23 @@ type Action = (typeof actions)[number];
   const [isPending, startTransition] = React.useTransition();
   const [currentAction, setCurrentAction] = React.useState<Action | null>(null);
   const [lastAction, setLastAction] = React.useState<Action | null>(null);
+ const [isExporting, setIsExporting] = React.useState(false);
+
+const ids = rows.map((row) => row.original.id)
 
   const getIsActionPending = React.useCallback(
-    (action: Action) => isPending && currentAction === action,
-    [isPending, currentAction],
+    (action: Action) =>     isPending && currentAction === action ,
+    [isPending, currentAction, isExporting],
   );
+
+
+
+
 
   // Better approach: Monitor isPending state changes
   React.useEffect(() => {
 
-const actionDelete = currentAction == "delete"
+const actionDelete = currentAction == "delete"  || currentAction == "export"
 
     if (isPending && currentAction && !actionDelete) {
       // Show loading toast when action starts
@@ -161,7 +168,7 @@ const actionDelete = currentAction == "delete"
       startTransition(async () => {
         try {
           const { error } = await updateRooms({
-            ids: rows.map((row) => row.original.id),
+            ids: ids,
             [field]: value as Rooms[typeof field],
           });
 
@@ -183,16 +190,46 @@ const actionDelete = currentAction == "delete"
   );
 
 
+
+
+
   const onTaskExport = React.useCallback(() => {
     setCurrentAction("export");
+     setIsExporting(true);
+     toast.loading("Exporting rooms data...", {
+       id: "export"
+     });
+    startTransition(async () => {
+    try {
 
-    startTransition(() => {
-      try {
-        exportTableToCSV(table, {
-          excludeColumns: ["select", "actions"],
-          onlySelected: true,
-        });
-        // Success will be handled by useEffect
+ 
+
+      const result = await exportRoomsAction({ Ids : ids});
+     if (result.error) {
+     toast.error(`error while exporting`, { id: `export` });
+
+            setCurrentAction(null);
+            setLastAction(null);
+            return;
+       }
+ 
+       if (!result.data || result.data.length === 0) {
+      toast.error(`error while exporting`, { id: `export` });
+            setCurrentAction(null);
+            setLastAction(null);
+            return;
+       }
+      exportDataToExcel(
+        result.data, 
+        `rooms-data-${new Date().toISOString().split('T')[0]}`
+      );
+
+
+        //       setCurrentAction(null);
+        // setLastAction(null);
+
+
+        
       } catch(error) {
         console.error('Error exporting data:', error);
         toast.error(`Export failed: ${error}`, {
@@ -200,9 +237,17 @@ const actionDelete = currentAction == "delete"
         });
         setCurrentAction(null);
         setLastAction(null);
-      }
+      }finally {
+        
+          toast.success(`Successfully exported  rooms records`, {
+                id: "export"
+              });
+      setIsExporting(false);
+         table.toggleAllRowsSelected(false);
+     
+    }
     });
-  }, [table]);
+  }, [rows]);
 
   const onTaskDelete = React.useCallback(() => {
     setCurrentAction("delete");
@@ -212,7 +257,7 @@ const actionDelete = currentAction == "delete"
     startTransition(async () => {
       try {
         const { error } = await deleteRooms({
-          ids: rows.map((row) => row.original.id),
+          ids: ids,
         });
 
         if (error) {
@@ -222,17 +267,22 @@ const actionDelete = currentAction == "delete"
           return;
         }
 
-        table.toggleAllRowsSelected(false);
-        setTimeout(() => {
+       
+        
+   
+     
+      } catch (error) {
+        toast.error("Failed to delete items", { id: "delete" });
+        setCurrentAction(null);
+        setLastAction(null);
+      }finally {
+         table.toggleAllRowsSelected(false);
+            setTimeout(() => {
 
           toast.success("Items deleted successfully" , {
         id: "delete"
       });
         },2000)
-      } catch (error) {
-        toast.error("Failed to delete items", { id: "delete" });
-        setCurrentAction(null);
-        setLastAction(null);
       }
     });
   }, [rows, table]);
@@ -242,7 +292,7 @@ const actionDelete = currentAction == "delete"
     <>
       <DataTable
         table={table}
-        actionBar={<TasksTableActionBar  onTaskDelete={onTaskDelete} onTaskUpdate={onTaskUpdate} onTaskExport={onTaskExport} table={table}  getIsActionPending={getIsActionPending} />}
+        actionBar={<TasksTableActionBar  onTaskDelete={onTaskDelete} onTaskUpdate={onTaskUpdate} onTaskExport={onTaskExport} table={table}  getIsActionPending={getIsActionPending}  exportLoading={isExporting}/>}
       >
         {enableAdvancedFilter ? (
           <DataTableAdvancedToolbar table={table}>

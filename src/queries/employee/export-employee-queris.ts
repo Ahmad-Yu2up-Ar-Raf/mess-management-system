@@ -8,6 +8,7 @@ import {
   asc,
   desc,
   eq,
+  inArray,
 
 } from "drizzle-orm";
 
@@ -36,14 +37,15 @@ const employee = schema.employes
 
 
 
-export async function exportEmployeeData({user , employeId, messId, roomId}: querisType) {
+export async function exportEmployeeData({user , employeId, messId, roomId, Ids}: querisType) {
   return unstable_cache(
     async () => {
       try {
         const employeFilter = employeId ?  eq(employee.id, employeId) : undefined
 const userFilter = eq(employee.userId, user!.id)
 const whereRoom = roomId ? eq(employee.roomId, roomId) : undefined
-const where = messId ? and(userFilter, employeFilter, whereRoom, eq(schema.rooms.meesId, messId)) :   and(userFilter, employeFilter, whereRoom)
+const selectedExport  = Ids ? inArray(employee.id, Ids) : undefined
+const where = messId ? and(userFilter, employeFilter, whereRoom, eq(schema.rooms.meesId, messId)) :   and(userFilter, employeFilter, whereRoom, selectedExport)
         const employees = await db
           .select({
             id: employee.id,
@@ -82,7 +84,7 @@ const where = messId ? and(userFilter, employeFilter, whereRoom, eq(schema.rooms
         };
       }
     },
-    [`export-employee-data-${user!.id}${employeId && `-employe-${employeId}`}`, `export-user-rooms-${roomId}-employe`, `export-user-mess-${messId}-employe` , `export-employe-${employeId}`],
+    [`export-employee-data-${user!.id}${employeId ? `-employe-${employeId}` : Ids ? `-employee-${Ids}` : ''}`, `export-user-rooms-${roomId}-employe`, `export-user-mess-${messId}-employe` , `export-employe-${employeId}`],
     {
       revalidate: 1, // Cache 1 detik saja untuk data export
       tags: [`user-${user!.id}`, "employee", "export"],

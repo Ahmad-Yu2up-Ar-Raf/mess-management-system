@@ -195,7 +195,7 @@ export async function deleteEmployes(input: { ids: number[] }) {
 
 
 
-export async function exportEmployeeAction({ employeId, messId, roomId }: querisType) {
+export async function exportEmployeeAction({ employeId, messId, roomId , Ids}: querisType) {
   unstable_noStore();
   try {
    
@@ -208,7 +208,7 @@ export async function exportEmployeeAction({ employeId, messId, roomId }: queris
             };
           }
       
-          const result = employeId ?  await exportEmployeeData({ user: user, employeId: employeId}) : messId ? await exportEmployeeData({ user: user, messId: messId}) :  roomId ? await exportEmployeeData({ user: user, roomId: roomId}) : await exportEmployeeData({ user: user})  ;
+          const result = employeId ?  await exportEmployeeData({ user: user, employeId: employeId}) : messId ? await exportEmployeeData({ user: user, messId: messId}) :  roomId ? await exportEmployeeData({ user: user, roomId: roomId}) :  Ids ?  await exportEmployeeData({ Ids : Ids, user: user})  : await exportEmployeeData({ user: user})  ;
           
           if (!result.success) {
             return {
@@ -234,7 +234,7 @@ export async function exportEmployeeAction({ employeId, messId, roomId }: queris
         
 
         
-            // 'Created At': emp.createdAt ? new Date(emp.createdAt).toLocaleDateString('en-US') : 'N/A'
+            'Created At': emp.createdAt ? new Date(emp.createdAt).toLocaleDateString('en-US') : 'N/A'
           }));
           
 

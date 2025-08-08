@@ -9,6 +9,7 @@ import {
   count,
 
   eq,
+  inArray,
 
 
 } from "drizzle-orm";
@@ -25,7 +26,7 @@ const Room = schema.rooms
 
 
 
-export async function exportRoomData({user, roomId, messId}: querisType) {
+export async function exportRoomData({user, roomId, messId, Ids}: querisType) {
   return unstable_cache(
     async () => {
       try {
@@ -36,7 +37,7 @@ export async function exportRoomData({user, roomId, messId}: querisType) {
 const roomFilter = messId ? eq(room.meesId, messId ) : undefined
 
 
-
+const selectedFilter = Ids ?  inArray(room.id, Ids)   : undefined
         const messFilter = roomId ? eq(room.id, roomId) : undefined
          const { data, total } = await db.transaction(async (tx) => { 
 
@@ -58,12 +59,13 @@ const roomFilter = messId ? eq(room.meesId, messId ) : undefined
                   MessName: mess.name,
                  
                   employeeName: employe.name,
+             
             })
             .from(Room)    
               .leftJoin(mess, eq(mess.id, room.meesId))
             
    .leftJoin(employe, eq(room.id, employe.roomId))
-    .where(and(eq(Room.userId, user!.id), messFilter, roomFilter))
+    .where(and(eq(Room.userId, user!.id), messFilter, roomFilter , selectedFilter) )
             .orderBy(asc(room.createdAt), employe.name);
 
 
@@ -148,7 +150,7 @@ const roomFilter = messId ? eq(room.meesId, messId ) : undefined
         };
       }
     },
-    [`export-Room-data-${user!.id}${roomId && `-rooms-${roomId}`}`, `export-rooms-data-${roomId}`, `export-rooms-mess-data-${messId}`],
+    [`export-Room-data-${user!.id}${roomId ? `-room-${roomId}` : Ids ? `-rooms-${Ids}` : '' }`, `export-rooms-selected-id-${Ids}`, `export-rooms-data-${roomId}`, `export-rooms-mess-data-${messId}`],
     {
       revalidate: 1, // Cache 1 detik saja untuk data export
       tags: [`user-${user!.id}`, "rooms", "export"],
