@@ -233,7 +233,7 @@ export async function exportDataAction({ messId, Ids }: querisType) {
       "Kapasitas Ruangan Mess": messData.capacity,
       "Kapasitas Karyawan Mess": messData.capacityEmploye,
       "Tipe Mess": messData.type,
-        Deskskripcion: messData.deskripcion || 'N/A',
+        deskripcion: messData.deskripcion || 'N/A',
       "Status Mess": messData.status,
       "Status Kapasitas": messData.Statuscapacity,
       "Jumlah Ruangan": messData.rooms.length,

@@ -234,7 +234,7 @@ export async function exportRoomsAction({ roomId , messId, Ids}:  querisType) {
             
             'Capacity Room': emp.capacity || 'N/A',
             Type: emp.type,
-            Deskskripcion: emp.deskripcion  || 'N/A',
+            deskripcion: emp.deskripcion  || 'N/A',
             'Status Capacity': emp.statusCapacity ,
             Status: emp.status  ,
             'Lokasi Mess': emp.MessName  , // Ini akan terisi karena dari join

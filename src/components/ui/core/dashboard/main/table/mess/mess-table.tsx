@@ -186,10 +186,10 @@ const Ids =  rows.map((row) => row.original.id)
 
   const onTaskExport = React.useCallback(() => {
     setCurrentAction("export");
-
+    setIsExporting(true);
     startTransition(async () => {
       try {
-    setIsExporting(true);
+
       
       // Show loading toast
       toast.loading("Exporting mess data...", {
