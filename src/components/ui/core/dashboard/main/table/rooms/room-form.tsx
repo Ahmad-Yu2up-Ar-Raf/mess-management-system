@@ -176,7 +176,7 @@ export function TaskForm<T extends FieldValues>({
                       </span>
                     )}
                     {/* Show results count when not loading */}
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs sr-only text-muted-foreground">
                       {getResultsInfo()}
                     </span>
                   </FormLabel>
@@ -218,17 +218,18 @@ export function TaskForm<T extends FieldValues>({
                       <Command shouldFilter={false}>
                         <div className="relative">
                           <CommandInput 
+                          isLoading={isTyping || !isSearchSynced }
                             value={currentInputValue}
                             onValueChange={handleInputChangeLocal}
                             placeholder="Search mess..."
                             className="flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                           />
                           {/* More accurate search loading indicator */}
-                          {(isTyping || !isSearchSynced) && (
+                          {/* {(isTyping || !isSearchSynced) && (
                             <div className="absolute right-2 top-1/2 -translate-y-1/2">
                               <LoaderIcon className="h-4 w-4 animate-spin text-muted-foreground" />
                             </div>
-                          )}
+                          )} */}
                         </div>
                         
                         <CommandList className="max-h-72 overflow-y-auto">
@@ -308,7 +309,7 @@ export function TaskForm<T extends FieldValues>({
                                       ) : (
                                         <div className="text-center">
                                           <p>Load More</p>
-                                          <p className="text-xs text-muted-foreground">
+                                          <p className="text-xs sr-only text-muted-foreground">
                                             Showing {availableMess.length} of {totalAvailableMess}
                                           </p>
                                         </div>

@@ -26,7 +26,7 @@ import { Textarea } from "@/components/ui/fragments/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/fragments/popover";
 import { Button } from "@/components/ui/fragments/button";
 import { cn } from "@/lib/utils";
-import { CalendarIcon, Check, ChevronsUpDown, DoorOpen, Loader2, LoaderIcon } from "lucide-react";
+import { CalendarIcon, Check, ChevronsUpDown, DoorOpen, Loader2, LoaderIcon, Search } from "lucide-react";
 import { Calendar } from "@/components/ui/fragments/calendar";
 import { format } from "date-fns";
 import { PhoneInput } from "@/components/ui/fragments/phone-input";
@@ -216,7 +216,7 @@ resetPerPage()
                                         </span>
                                       )}
                                       {/* Show results count when not loading */}
-                                      <span className="text-xs text-muted-foreground">
+                                      <span className="text-xs sr-only text-muted-foreground">
                                         {getResultsInfo()}
                                       </span>
                                     </FormLabel>
@@ -243,8 +243,13 @@ resetPerPage()
                               "Select room"
                             )}
                               {isAnyLoading && (
-                            <LoaderIcon className="ml-2 h-4 w-4 animate-spin" />
+                            <LoaderIcon className="ml-2 sr-only h-4 w-4 animate-spin" />
                           )}
+
+
+                                 {!isAnyLoading && (
+                                                      <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                    )}
                           </Button>
                       
                       </PopoverTrigger>
@@ -252,17 +257,18 @@ resetPerPage()
                  <Command shouldFilter={false}>
                                    <div className="relative">
                                      <CommandInput 
+                                     isLoading={isTyping || !isSearchSynced }
                                        value={currentInputValue}
                                        onValueChange={handleInputChangeLocal}
                                        placeholder="Search rooms..."
                                        className="flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                                      />
                                      {/* More accurate search loading indicator */}
-                                     {(isTyping || !isSearchSynced) && (
+                                     {/* {(isTyping || !isSearchSynced) && (
                                        <div className="absolute right-2 top-1/2 -translate-y-1/2">
                                          <LoaderIcon className="h-4 w-4 animate-spin text-muted-foreground" />
                                        </div>
-                                     )}
+                                     )} */}
                                    </div>
                 <CommandList 
   className="max-h-72 overflow-y-auto"

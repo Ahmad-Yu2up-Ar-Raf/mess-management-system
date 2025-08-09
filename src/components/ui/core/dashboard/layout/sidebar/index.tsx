@@ -33,6 +33,10 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 
 export function AppSidebar({ user, ...props }: AppSidebarProps) {
 
+const number : string = "628999069933"
+  const massage : string = "Hi Yusuf, I want to discuss a project with you!"
+const link : string = `https://api.whatsapp.com/send?phone=${number}&text=${massage}&type=phone_number&app_absent=0`
+
   const data = {
     user: {
       name: user?.name,
@@ -73,12 +77,12 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
     navSecondary: [
       {
         title: "Support",
-        url: "#",
+        url: "https://github.com/Ahmad-Yu2up-Ar-Raf",
         icon: LifeBuoy,
       },
       {
         title: "Feedback",
-        url: "#",
+        url: link,
         icon: Send,
       },
     ],
