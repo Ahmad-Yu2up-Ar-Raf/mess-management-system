@@ -3,19 +3,17 @@ import React from 'react'
 import { SectionCards } from './section-card'
 import {  messsEmployeeCounts } from '@/queries/mess/dashboard-mess-queris';
 
-import {getroomsCapacityCounts, getRoomsStatusCounts, getroomsTypeCounts} from "@/queries/rooms/data-table-rooms-queris";
-import {  getEmployesCountsByDate } from '@/queries/employee/dashboard-employee-queris';
-import { getEmployeeStatusCounts, getEmployesGenderCounts, getEmployesRoleCounts } from '@/queries/employee/data-table-employee-queries';
+
+import { getEmployesRoleCounts } from '@/queries/employee/data-table-employee-queries';
 import { BriefcaseBusiness, Building2,  DoorOpen, UsersRound } from "lucide-react";
-import {  TabsContent } from '@/components/ui/fragments/tabs'
-import { ChartBarInteractive } from './chart/chart-bar-interactive';
+
 import { ChartPie } from './chart/chart-pie-donut-text';
 // import { ChartAreaGradient } from './chart/chart-area-gradient';
 import {  ChartAreaInteractive } from './chart/chart-area-interactive';
 import { ChartBarActive } from './chart/chart-bar-active';
 import { getMessCapacityCounts } from '@/queries/mess/data-table-mess-queris';
 import { DataCard } from '@/types';
-import {  ReportDataQueris,  getCountsByDate,  RoomsMessDataCounts } from '@/queries/dashboard-queris';
+import {  ReportDataQueris,  getCountsByDate,  } from '@/queries/dashboard-queris';
 
 
 

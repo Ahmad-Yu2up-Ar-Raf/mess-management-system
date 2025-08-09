@@ -29,7 +29,7 @@ import { getTasksTableColumns } from "./mess-table-columns";
 import { UpdateTaskSheet } from "./mess-update-sheet";
 import { toast } from "sonner";
 import { deleteMesss, exportDataAction, updateMess, updateMesss } from "@/lib/action/mess-actions";
-import { exportDataToExcel } from "@/lib/export";
+import { exportDataToExcel, exportMessDataToExcel } from "@/lib/export";
 import { typeMessColum } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 
@@ -214,11 +214,7 @@ const Ids =  rows.map((row) => row.original.id)
       }
 
       // Export menggunakan function baru
-      exportDataToExcel(
-        result.data, 
-        `mess-data-${new Date().toISOString().split('T')[0]}`
-      );
-
+    await exportMessDataToExcel(result.data);
       // Success toast
 
 

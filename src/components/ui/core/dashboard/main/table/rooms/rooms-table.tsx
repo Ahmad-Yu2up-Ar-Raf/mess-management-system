@@ -24,7 +24,7 @@ import { getRooms, getroomsCapacityCounts, getroomsTypeCounts,    getRoomsStatus
 import { TasksTableToolbarActions } from "./rooms-table-toolbar-actions";
 import { toast } from "sonner";
 import { deleteRooms, exportRoomsAction, updateRooms } from "@/lib/action/rooms-actions";
-import { exportDataToExcel, exportTableToCSV } from "@/lib/export";
+import { exportDataToExcel, exportRoomsDataToExcel, exportTableToCSV } from "@/lib/export";
 import { RoomsColumType } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 interface TasksTableProps {
@@ -202,7 +202,6 @@ const actionDelete = currentAction == "delete"  || currentAction == "export"
     startTransition(async () => {
     try {
 
- 
 
       const result = await exportRoomsAction({ Ids : ids});
      if (result.error) {
@@ -219,10 +218,7 @@ const actionDelete = currentAction == "delete"  || currentAction == "export"
             setLastAction(null);
             return;
        }
-      exportDataToExcel(
-        result.data, 
-        `rooms-data-${new Date().toISOString().split('T')[0]}`
-      );
+    await exportRoomsDataToExcel(result.data);
 
 
         //       setCurrentAction(null);

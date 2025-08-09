@@ -1,7 +1,7 @@
 import { unstable_cache } from "@/lib/unstable-cache"
 import * as schema from "@/db/schema";
 import { ChartDataType, querisType } from "@/types";
-import { and, count, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { union } from "drizzle-orm/pg-core";
 
@@ -42,8 +42,11 @@ export async function exportReportData({user, Employeestatus, input, gender, Roo
                    const userFilterMess = eq(mess.userId, user!.id);
                const statusFilterRooms = Roomsstatus ? eq(Room.status, Roomsstatus) : undefined
                const status_capacityRooms = RoomsstatusCapacity ? eq(Room.statusCapacity, RoomsstatusCapacity) : undefined
+               const status_capacityRooms_full =  eq(Room.statusCapacity, "full") 
               const whereRooms =  and( userFilterRooms, datePickerRooms,   statusFilterRooms    ,
               status_capacityRooms , messFilter) 
+              const whereRoomsFull =  and( userFilterRooms, datePickerRooms,   statusFilterRooms    ,
+              status_capacityRooms_full , messFilter) 
 
 
       const datePickerMess = input && input.createdAt.length > 0
@@ -76,14 +79,18 @@ export async function exportReportData({user, Employeestatus, input, gender, Roo
                const status_capacityFull = eq(mess.statusCapacity, "full") 
               const whereMess =  and( userFilterMess, datePickerMess,   statusFilterMess    ,
               status_capacityMess ) 
-              const whereMessFull =  and( userFilterMess, datePickerMess,   statusFilterMess    ,
-              status_capacityFull ) 
+              
 
 
 
 
 
 
+
+   type StatusType = "active" | "not-active";
+        function isValidStatus(status: string): status is StatusType {
+  return status === "active" || status === "not-active";
+}
 
 
 
@@ -113,6 +120,11 @@ export async function exportReportData({user, Employeestatus, input, gender, Roo
                        const EmployeestatusFilter = Employeestatus ? eq(employee.status, Employeestatus) : undefined
                        const genderFilter = gender ? eq(employee.gender, gender) : undefined
      const roomFilter = roomId ? eq(employee.roomId, roomId) : undefined
+              // const statusActiveEmploye = eq(employee.status, "active")
+              // const statusActiveMess = eq(mess.status, "active")
+              // const statusActiveRooms = eq(Room.status, "active")
+
+
               
                const whereEmploye = messId ?   and(userFilterEmploye, datePickerEmploye, eq(schema.rooms.meesId, messId), EmployeestatusFilter, genderFilter )  : and( userFilterEmploye, datePickerEmploye, roomFilter, EmployeestatusFilter, genderFilter ) 
 
@@ -142,31 +154,151 @@ export async function exportReportData({user, Employeestatus, input, gender, Roo
 
 
 
-           const messCountQueryFull =  tx
-          .select({ count: count() })
-          .from(mess)
-          .where(
-          whereMessFull
-          )
-  .execute()
-            .then((res) => res[0]?.count ?? 0)
-            ;
-        
-            const messQueryFull =  tx
-          .select({ 
-            name: mess.name
-           })
-          .from(mess)
-          .where(
-          whereMessFull
-          )
-  .execute()
-          .then((res) => {
-            // Format array objek menjadi string yang dipisahkan koma
-            return res.map(item => item.name).join(', ');
-          });
 
-        
+
+         
+
+const employeeStatusCount = tx
+                   .select({
+                     status: employee.status,
+                     count: count(),
+                   })
+                   .from(employee) 
+         .where(and(whereEmploye))
+                  .groupBy(employee.status)
+                  .having(gt(count(employee.status), 0))
+                  .then((res) =>
+                    res.reduce(
+                      (acc, { status, count }) => {
+                        if (isValidStatus(status)) {
+                          acc[status] = count;
+                        }
+                        return acc;
+                      },
+                      { active: 0, "not-active": 0 } as Record<StatusType, number>,
+                    ),
+                  );
+
+
+
+const messStatusCount = tx
+  .select({
+            status: mess.status,
+            count: count(),
+          })
+          .from(mess)
+          .where(whereMess)
+          .groupBy(mess.status)
+          .having(gt(count(mess.status), 0))
+          .then((res) =>
+            res.reduce(
+              (acc, { status, count }) => {
+                // Hanya assign jika status valid
+                if (isValidStatus(status)) {
+                  acc[status] = count;
+                }
+                return acc;
+              },
+              { active: 0, "not-active": 0 } as Record<StatusType, number>,
+            ),
+          );
+
+
+
+          const roomsStatusCount = tx
+                    .select({
+                      status: Room.status,
+                      count: count(),
+                    })
+                    .from(Room)
+                    .where(whereRooms)
+                    .groupBy(Room.status)
+                    .having(gt(count(Room.status), 0))
+                    .then((res) =>
+                      res.reduce(
+                        (acc, { status, count }) => {
+                          // Hanya assign jika status valid
+                          if (isValidStatus(status)) {
+                            acc[status] = count;
+                          }
+                          return acc;
+                        },
+                        { active: 0, "not-active": 0 } as Record<StatusType, number>,
+                      ),
+                    );
+
+
+const genderEmployee =   tx
+.select({
+              gender: employee.gender,
+              count: count(),
+            })
+            .from(employee)
+  .where(whereEmploye)
+            .groupBy(employee.gender)
+            .having(gt(count(), 0))
+            .then((res) =>
+              res.reduce(
+                (acc, { gender, count }) => {
+                  acc[gender!] = count;
+                  return acc;
+                },
+                {
+                  male: 0,
+                  female: 0,
+                },
+              ),
+            );
+
+
+
+const roomsTypeGender = tx
+.select({
+            type: Room.type,
+            count: count(),
+          })
+          .from(Room)
+          .where(whereRooms)
+          .groupBy(Room.type)
+          .having(gt(count(), 0))
+          .then((res) =>
+            res.reduce(
+              (acc , { type, count }) => {
+                acc[type!] = count;
+                return acc;
+              },
+              {
+                male: 0,
+                female: 0,
+                mixture: 0,
+              },
+            ),
+          );
+
+
+          const messTypeGender = tx
+               .select({
+                      type: mess.type,
+                      count: count(),
+                    })
+                    .from(mess)
+                    .where(whereMess)
+                    .groupBy(mess.type)
+                    .having(gt(count(), 0))
+                    .then((res) =>
+                      res.reduce(
+                        (acc , { type, count }) => {
+                          acc[type!] = count;
+                          return acc;
+                        },
+                        {
+                          male: 0,
+                          female: 0,
+                          mixture: 0,
+                        },
+                      ),
+                    );
+
 
 
            const roomCountQuery = !messId ? tx
@@ -187,13 +319,68 @@ export async function exportReportData({user, Employeestatus, input, gender, Roo
 .leftJoin(mess, eq(mess.id, Room.meesId))
             .then((res) => res[0]?.count ?? 0)
             ;
-            
-              const [employeeResult, messResult, roomResult, messFullCount, messFullList] = await Promise.all([
+
+
+
+
+
+const messStatusCapacityQuery = tx
+          .select({
+            type: mess.statusCapacity,
+            count: count(),
+          })
+          .from(mess)
+          .where(whereMess)
+          .groupBy(mess.statusCapacity)
+          .having(gt(count(), 0))
+          .then((res) =>
+            res.reduce(
+              (acc , { type, count }) => {
+                acc[type!] = count;
+                return acc;
+              },
+              {
+                full: 0,
+                available: 0
+              },
+            ),
+          );
+
+const RoomsstatusCapacityQuery = tx
+          .select({
+            type: Room.statusCapacity,
+            count: count(),
+          })
+          .from(Room)
+          .where(whereRooms)
+          .groupBy(Room.statusCapacity)
+          .having(gt(count(), 0))
+         
+          .then((res) =>
+            res.reduce(
+              (acc , { type, count }) => {
+                acc[type!] = count;
+                return acc;
+              },
+              {
+                full: 0,
+                available: 0
+              },
+            ),
+          );
+
+              const [employeeResult, messResult, roomResult, employeeStatus,messStatus, roomsStatus, genderEmploye, roomsType, messType, messStatusCapacity, RoomsstatusCapacity ] = await Promise.all([
                   employeeCountQuery,
                   messCountQuery,
                   roomCountQuery,
-                  messCountQueryFull,
-                  messQueryFull
+                employeeStatusCount,
+                messStatusCount,
+                roomsStatusCount,
+                genderEmployee,
+                roomsTypeGender,
+                messTypeGender,
+                messStatusCapacityQuery,
+                RoomsstatusCapacityQuery
                 ]);
 
 
@@ -201,8 +388,15 @@ export async function exportReportData({user, Employeestatus, input, gender, Roo
                        "Total Mess": messResult,
                        "Total Ruangan": roomResult,
             "Total Karyawan":  employeeResult,
-            "Total Mess Full" : messFullCount,
-            "Daftar Mess FUll": messFullList
+         
+             "Employee Status" : employeeStatus,
+             "Mess Status" : messStatus,
+             "Rooms Status": roomsStatus,
+             "Gender Employee" : genderEmploye,
+             "Rooms Type": roomsType,
+             "Mess Type": messType,
+             "Mess Status Capacity" : messStatusCapacity,
+             "Rooms Status Capacity" : RoomsstatusCapacity
           };
       })
 
@@ -224,8 +418,31 @@ export async function exportReportData({user, Employeestatus, input, gender, Roo
                "Total Mess": 0,
                "Total Ruangan": 0,
             "Total Karyawan":  0,
-                    "Total Mess Full" : 0,
-                      "Daftar Mess FUll": "",
+                             "Employee Status" : { active: 0, "not-active": 0 },
+                             "Mess Status" : { active: 0, "not-active": 0 },
+                             "Rooms Status" : { active: 0, "not-active": 0 },
+                             "Gender Employee": {
+          male: 0,
+          female: 0,
+        },
+        "Rooms Type":  {
+                male: 0,
+                female: 0,
+                mixture: 0,
+              },
+        "Mess Type":  {
+                male: 0,
+                female: 0,
+                mixture: 0,
+              },
+              "Mess Status Capacity" : {
+                full: 0,
+                available: 0
+              },
+              "Rooms Status Capacity" : {
+                full: 0,
+                available: 0
+              },
           },
 
         };

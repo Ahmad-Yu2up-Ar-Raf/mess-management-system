@@ -18,7 +18,7 @@ import {
 
 import { unstable_cache } from "@/lib/unstable-cache";
 
-import { union } from "drizzle-orm/pg-core";
+
 import { querisType } from "@/types";
 
 const Room = schema.rooms

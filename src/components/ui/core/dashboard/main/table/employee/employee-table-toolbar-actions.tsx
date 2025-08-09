@@ -5,7 +5,7 @@ import { Download, Loader2, LoaderIcon } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/fragments/button";
-import { exportDataToExcel } from "@/lib/export";
+import { exportDataToExcel, exportEmployeeDataToExcel } from "@/lib/export";
 import { exportEmployeeAction } from "@/lib/action/employee-actions";
 import { toast } from "sonner"; // Assuming you're using sonner for toasts
 import { querisType } from "@/types";
@@ -41,10 +41,13 @@ export function TasksTableToolbarActions({ messId, roomId } : querisType) {
       }
 
       // Export menggunakan function baru
-      exportDataToExcel(
-        result.data, 
-        `employee-data-${new Date().toISOString().split('T')[0]}`
-      );
+     await exportEmployeeDataToExcel(result.data, {
+        subtitle: messId 
+          ? `Data Karyawan Mess • Total: ${result.count} karyawan`
+          : roomId 
+          ? `Data Karyawan Ruangan • Total: ${result.count} karyawan`
+          : `Semua Data Karyawan • Total: ${result.count} karyawan`
+      });
 
       // Success toast
       toast.success(`Successfully exported ${result.count} employee records`, {

@@ -27,7 +27,7 @@ import { UpdateTaskSheet } from "./employee-update-sheet";
 import { TasksTableToolbarActions } from "./employee-table-toolbar-actions";
 import { toast } from "sonner";
 import { deleteEmployes, exportEmployeeAction, updateEmployes } from "@/lib/action/employee-actions";
-import { exportDataToExcel, exportTableToCSV } from "@/lib/export";
+import { exportDataToExcel, exportEmployeeDataToExcel, exportTableToCSV } from "@/lib/export";
 import { ColumnDef } from "@tanstack/react-table";
 import { EmployeeWithRelations } from "@/types";
 
@@ -216,10 +216,7 @@ export function TasksTable({ promises, roomId, availableRooms, messId }: TasksTa
       }
 
       // Export menggunakan function baru
-      exportDataToExcel(
-        result.data, 
-        `employee-data-${new Date().toISOString().split('T')[0]}`
-      );
+  await exportEmployeeDataToExcel(result.data);
 
 
         // Success will be handled by useEffect

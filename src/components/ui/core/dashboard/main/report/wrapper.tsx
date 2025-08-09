@@ -9,7 +9,7 @@ import { useDashboardFilters } from '@/hooks/use-dashboard-filters';
 import { GetDateRange } from '@/lib/validations/index';
 import { toast } from 'sonner';
 import { exportDataReportAction } from '@/lib/action/mess-actions';
-import { exportDataToExcel } from '@/lib/export';
+import { exportDataToExcel, exportReportDataToExcel } from '@/lib/export';
 import TabsLink from '@/components/ui/fragments/Tabs-Link';
 import { tabsLinktype } from '@/types';
 
@@ -55,8 +55,8 @@ function Wrapper({ children, input, title = "Overviews"}: type) {
       }
 
       // Export menggunakan function baru
-      exportDataToExcel(
-        result.data, 
+     await exportReportDataToExcel(
+        result, 
         `report-data-${new Date().toISOString().split('T')[0]}`
       );
 
@@ -98,7 +98,7 @@ const Tabslink: tabsLinktype[] = [
        
         </div>
         <div className='flex flex-wrap items-center gap-2'>
-             {hasActiveFilters && (
+             {/* {hasActiveFilters && (
             <Button 
               variant="outline" 
               size="sm" 
@@ -107,7 +107,7 @@ const Tabslink: tabsLinktype[] = [
             >
               Clear Filters
             </Button>
-          )}
+          )} */}
           <CalendarDateRangePicker />
 
             <Button className=''

@@ -5,7 +5,7 @@ import { Download, Loader2, LucideLoader } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/fragments/button";
-import { exportDataToExcel } from "@/lib/export";
+import { exportDataToExcel, exportMessDataToExcel } from "@/lib/export";
 
 import { toast } from "sonner"; // Assuming you're using sonner for toasts
 import { exportDataAction } from "@/lib/action/mess-actions";
@@ -40,11 +40,7 @@ export function TasksTableToolbarActions() {
         return;
       }
 
-      // Export menggunakan function baru
-      exportDataToExcel(
-        result.data, 
-        `mess-data-${new Date().toISOString().split('T')[0]}`
-      );
+  await exportMessDataToExcel(result.data);
 
       // Success toast
       toast.success(`Successfully exported ${result.count} mess records`, {

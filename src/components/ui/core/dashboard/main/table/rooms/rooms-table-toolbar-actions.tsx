@@ -5,7 +5,7 @@ import { Download, Loader2, LoaderIcon } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/fragments/button";
-import { exportDataToExcel } from "@/lib/export";
+import { exportDataToExcel, exportRoomsDataToExcel } from "@/lib/export";
 
 import { toast } from "sonner"; // Assuming you're using sonner for toasts
 import { exportRoomsAction } from "@/lib/action/rooms-actions";
@@ -43,10 +43,7 @@ export function TasksTableToolbarActions({ messId } : querisType) {
       }
 
       // Export menggunakan function baru
-      exportDataToExcel(
-        result.data, 
-        `rooms-data-${new Date().toISOString().split('T')[0]}`
-      );
+  await exportRoomsDataToExcel(result.data);
 
       // Success toast
       toast.success(`Successfully exported  rooms records`, {
