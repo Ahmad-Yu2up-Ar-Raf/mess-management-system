@@ -5,7 +5,7 @@ export const bussinesDo = pgEnum("bussines_do", ['Animation', 'Analytics', 'Mini
 export const capacity = pgEnum("capacity", ['full', 'available'])
 export const gender = pgEnum("gender", ['male', 'female'])
 export const messType = pgEnum("mess_type", ['male', 'female', 'mixture'])
-export const role = pgEnum("role", ['supervisor', 'operator', 'engineer', 'mechanic', 'technician', 'driver'])
+export const role = pgEnum("role", ['supervisor', 'operator', 'engineer', 'mechanic', 'technician', 'driver', 'HRD', 'other'])
 export const status = pgEnum("status", ['active', 'not-active'])
 
 
@@ -69,7 +69,7 @@ export const employes = pgTable("employes", {
 	email: text(),
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 	gender: gender().default('male').notNull(),
-	role: role().default('engineer').notNull(),
+	role: role().default('other').notNull(),
 	status: status().default('active').notNull(),
 	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
 	roomId: bigint({ mode: "number" }),
