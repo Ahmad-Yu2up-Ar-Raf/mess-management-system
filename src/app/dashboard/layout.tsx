@@ -25,9 +25,8 @@ export default async function DashboardLayout(props: PageProps) {
   }
 const profiles = await getProfiles({ user: user!})
   
-  if(profiles.data?.name == null && profiles.data?.bussinesName == null ){
+  if(profiles.data?.name == null  ){
     redirect("/getting_started");
-
   }
   
 

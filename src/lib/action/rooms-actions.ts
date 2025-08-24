@@ -120,7 +120,7 @@ export async function updateRooms(input: {
   unstable_noStore();
   try {
 
-   const user = await getUser(); //
+   const user = await getUser(); 
 
     const data = await db
       .update(rooms)
