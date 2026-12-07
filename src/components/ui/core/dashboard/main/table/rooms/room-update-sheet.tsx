@@ -1,6 +1,7 @@
 "use client";
 
-import type { Mess, Rooms } from "@/db/schema";
+import type { Mess } from "@/db/schema";
+import type { RoomsColumType } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader } from "lucide-react";
 import * as React from "react";
@@ -35,7 +36,7 @@ import { updateRoom } from "@/lib/action/rooms-actions";
 
 interface UpdateTaskSheetProps
   extends React.ComponentPropsWithRef<typeof Sheet> {
-  task: Rooms | null;
+  task: RoomsColumType | null;
   availableMess: Mess[]
 
     totalCount: number;
@@ -71,6 +72,12 @@ export function UpdateTaskSheet({ task, availableMess, totalCount, ...props }: U
       });
     }
   }, [task, form]);
+
+  const currentMess = task?.mess;
+  const messOptions =
+    currentMess && !availableMess.some((m) => m.id === currentMess.id)
+      ? [...availableMess, currentMess]
+      : availableMess;
 
   React.useEffect(() => {
     if (isPending && isSubmitting) {
@@ -141,7 +148,7 @@ export function UpdateTaskSheet({ task, availableMess, totalCount, ...props }: U
             form={form}
             onSubmit={onSubmit}
             isPending={isPending}
-            availableMess={availableMess}
+            availableMess={messOptions}
            isOpenaa={props.open}
           >
             <SheetFooter className="gap-3 px-3 py-4 w-full flex-row justify-end flex border-t sm:space-x-0">
@@ -181,7 +188,7 @@ export function UpdateTaskSheet({ task, availableMess, totalCount, ...props }: U
           form={form}
           onSubmit={onSubmit}
           isPending={isPending}
-          availableMess={availableMess}
+          availableMess={messOptions}
         isOpenaa={props.open}
         >
           <DrawerFooter  className="gap-3 px-3 py-4 w-full flex-row justify-end flex border-t sm:space-x-0">

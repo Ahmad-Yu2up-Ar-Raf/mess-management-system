@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "db:indexes": "tsx src/db/apply-indexes.ts",
-    "db:seed": "tsx src/db/seed.ts"
+    "db:seed": "tsx src/db/seed.ts",
+    "test:room-eligibility": "tsx scripts/verify-room-eligibility.ts"
   },
   "dependencies": {
     "@bprogress/next": "^3.2.10",

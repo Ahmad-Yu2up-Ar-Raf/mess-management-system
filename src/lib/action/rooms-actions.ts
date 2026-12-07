@@ -14,6 +14,7 @@ import {  getErrorMessage } from "@/lib/handle-error";
 
 import type { CreateRoomsSchema, UpdateRoomsSchema } from "../validations/rooms-validations";
 import { exportRoomData } from "@/queries/rooms/export-rooms-queris";
+import { assertRoomSlotAvailable } from "@/queries/rooms/room-eligibility";
 import { querisType } from "@/types";
 
 
@@ -31,30 +32,38 @@ function revalidateEmployeeTags(userId: string) {
 
 
 export async function createRoom(input: CreateRoomsSchema) {
-  unstable_noStore();  try {
+  unstable_noStore();
+  try {
+    const user = await getUser();
 
+    if (!user) {
+      return {
+        data: null,
+        error: "You must be signed in to create a room.",
+      };
+    }
 
-     const user = await getUser();
+    await db.transaction(async (tx) => {
+      await assertRoomSlotAvailable(tx, user.id, input.mess);
 
-   await db
-      .insert(rooms)
-      .values({
-        userId: user!.id,
-        name: input.name,
-       capacity: input.capacityEmployee,
-        type: input.type,
-         deskripcion: input.deskripcion,
-        status: input.status,
-      
-       meesId: input.mess
-      })
-      .returning({
-        id: rooms.id,
-      })
-      .then(takeFirstOrThrow);
+      await tx
+        .insert(rooms)
+        .values({
+          userId: user.id,
+          name: input.name,
+          capacity: input.capacityEmployee,
+          type: input.type,
+          deskripcion: input.deskripcion,
+          status: input.status,
+          meesId: input.mess,
+        })
+        .returning({
+          id: rooms.id,
+        })
+        .then(takeFirstOrThrow);
+    });
 
-
-        revalidateEmployeeTags(user?.id!);
+    revalidateEmployeeTags(user.id);
     return {
       data: null,
       error: null,
@@ -71,31 +80,51 @@ export async function createRoom(input: CreateRoomsSchema) {
 export async function updateRoom(input: UpdateRoomsSchema & { id: number }) {
   unstable_noStore();
   try {
-        const user = await getUser(); //
-    const data = await db
-      .update(rooms)
-      .set({
-  
-        
-        name: input.name,
-      
-        
-      capacity: input.capacityEmployee,
-        type: input.type,
-       meesId: input.mess,
-         deskripcion: input.deskripcion,
-        status: input.status,
-      
-      })
-      .where(and(eq(rooms.id, input.id), eq(rooms.userId, user!.id)))
-      .returning({
-        type: rooms.type,
-        status: rooms.status,
-        statusCapacity: rooms.statusCapacity
-      })
-      .then(takeFirstOrThrow);
+    const user = await getUser();
 
-revalidateEmployeeTags(user?.id!);
+    if (!user) {
+      return {
+        data: null,
+        error: "You must be signed in to update a room.",
+      };
+    }
+
+    await db.transaction(async (tx) => {
+      const [current] = await tx
+        .select({ meesId: rooms.meesId })
+        .from(rooms)
+        .where(and(eq(rooms.id, input.id), eq(rooms.userId, user.id)))
+        .for("update");
+
+      if (!current) {
+        throw new Error("Room not found.");
+      }
+
+      // Keeping the current Mess is always allowed, even when it is now full.
+      if (current.meesId !== input.mess) {
+        await assertRoomSlotAvailable(tx, user.id, input.mess);
+      }
+
+      await tx
+        .update(rooms)
+        .set({
+          name: input.name,
+          capacity: input.capacityEmployee,
+          type: input.type,
+          meesId: input.mess,
+          deskripcion: input.deskripcion,
+          status: input.status,
+        })
+        .where(and(eq(rooms.id, input.id), eq(rooms.userId, user.id)))
+        .returning({
+          type: rooms.type,
+          status: rooms.status,
+          statusCapacity: rooms.statusCapacity,
+        })
+        .then(takeFirstOrThrow);
+    });
+
+    revalidateEmployeeTags(user.id);
 
     return {
       data: null,

@@ -38,7 +38,7 @@ interface TaskFormProps<T extends FieldValues>
   onSubmit: (data: T) => void;
   isPending: boolean;
   isOpenaa?: boolean | ((url?: string | URL, target?: string, features?: string) => WindowProxy | null);
-  availableMess: Mess[];
+  availableMess: Array<Pick<Mess, "id" | "name">>;
   totalAvailableMess: number;
 }
 

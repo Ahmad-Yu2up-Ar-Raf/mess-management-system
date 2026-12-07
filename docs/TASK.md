@@ -1,27 +1,44 @@
-# Role & Mission
-Act as a senior engineer in OpenCode. Fix how total employee counts are displayed in DormFlow’s Mess and Rooms master-data tables.
+# Role and Mission
+Act as a senior full-stack engineer and QA specialist in OpenCode. Diagnose and fix the room-to-mess assignment bug in DormFlow, then verify the complete flow.
 
-# Project
+# Project Context
 - Repository: `C:\Dev\web\dormflow-management-system`
-- Relevant areas: `src/`, `src/components/`, `src/db/`, `src/queries/`
-- Reported stack: Next.js, TypeScript, Supabase, Drizzle. Verify it before relying on it.
+- Relevant code: `src/`, `src/components/`, `src/db/`, `src/queries/`
+- Reported room form: `src/components/ui/core/dashboard/main/table/rooms/room-form.tsx`
+- Reported stack: Next.js, React, TypeScript, Supabase, and Drizzle. Verify it first.
+- User’s intended behavior: a Mess may be at full employee capacity while still having room slots available. Users must be able to add a room to that Mess until its configured `rooms_max` is reached.
+- Do not use or repeat credentials found in previous messages. Treat exposed credentials as compromised and recommend rotation.
 
-# Required Discovery
-Before editing, check Git status and preserve existing changes. Read applicable `AGENTS.md` instructions and relevant project documentation. Inspect the Mess and Rooms table components, their data queries, relationships, and existing tests. Identify how employee counts are currently calculated and whether they incorrectly use paginated or client-loaded rows.
+# Phase 1 — Discover, Diagnose, and Plan
+Before changing application code:
+1. Check Git status and preserve existing user changes. Read applicable `AGENTS.md` instructions, repository documentation, and relevant skills in `/.agents` and `skills-lock.json`.
+2. Trace the room form’s Mess options through its data queries, validation, server actions, database schema, constraints, and tests.
+3. Verify how `capacity_status`, `rooms_max`, and the actual number of related rooms are defined and updated. Confirm whether the current dropdown filters Mess records by `capacity_status = AVAILABLE`.
+4. Identify the intended eligibility rule from actual schema and code: allow selecting a Mess when its related-room count is below `rooms_max`, regardless of employee `capacity_status`; prevent selection when the room limit is reached. Do not conflate employee capacity with room count.
+5. Record findings, assumptions, risks, affected files, and a prioritized implementation plan in Markdown under:
+   - `docs/reports/analysis`
+   - `docs/plan`
+6. Present a concise audit summary before implementation. Do not perform database writes or destructive changes during discovery.
 
-Write a brief findings and implementation plan to `docs/reports/analysis` and `docs/plan` before changing application code. Use relevant available repository skills; report if none are available.
+# Phase 2 — Implement
+- Update the frontend and any necessary query/action validation so the room form offers eligible Mess records based on remaining room slots, not employee capacity status.
+- Enforce the same rule on the server/database boundary; the UI filter alone is insufficient.
+- Preserve authorization, ownership scoping, validation, existing relationships, and project conventions.
+- Handle edge cases: `rooms_max` reached, no rooms yet, full employee capacity but room slots available, and concurrent room creation where applicable.
+- Add or update focused automated tests. Use a migration only if discovery proves a schema change is necessary; avoid unrelated refactors.
 
-# Implementation
-- Display the exact employee total for each Mess and Room. Never abbreviate counts as `30+`, `1K`, or similar. Formatting with digit separators is fine if the full value remains clear.
-- A Mess count must include all employees belonging to that Mess, according to the verified schema and relationships. A Room count must include all employees assigned to that Room.
-- Counts must not be limited to the current page, visible rows, or a partial client-side dataset. Use an accurate, efficient count query consistent with existing authorization, ownership, and filtering behavior.
-- Preserve existing table layout and responsive usability. Avoid unrelated refactors or database changes unless discovery proves they are necessary.
-- Do not use or reproduce credentials from prior messages. Never expose secrets in code, logs, or documentation.
+# Phase 3 — QA and Report
+- Use `@agent-browser` if available to test creating a room under a Mess whose employee capacity is FULL but whose room count is below `rooms_max`.
+- Also verify that a Mess at its room limit is unavailable, and that existing validation, authorization, edit flows, and error states still work.
+- Run relevant tests, lint, type-check, and build commands available in the repository. Report exact outcomes and blockers.
+- Save QA results under `docs/reports/testing`. Rescan relevant Markdown and inspect `git diff` for unintended changes or secrets.
 
-# Acceptance and Verification
-Test counts of zero, fewer than 30, more than 30, and a large value; verify Mess and Room counts against their employee relationships. Confirm pagination and filters do not produce misleading totals, and check responsive display. Run relevant tests, lint, type-check, and build where available. Report exact results and any blocked checks.
-
-Rescan relevant Markdown after implementation and review `git diff` for unrelated changes or secrets. Save a concise test report under `docs/reports/testing`.
+# Acceptance Criteria
+- Room creation is allowed for a full-capacity Mess when it still has room slots.
+- Room creation is rejected when the Mess has reached `rooms_max`, including server-side validation.
+- Existing data, ownership, and unrelated behavior remain unchanged.
+- Audit, plan, and test reports are saved in the requested directories.
+- Do not claim unrun checks passed; clearly mark incomplete or blocked work.
 
 # Final Response
-Summarize findings, files changed, verification results, and remaining limitations. Clearly mark any incomplete checks; do not claim unrun tests passed.
+Summarize findings, files changed, implementation behavior, skills/tools used, exact verification results, QA status, and remaining risks.

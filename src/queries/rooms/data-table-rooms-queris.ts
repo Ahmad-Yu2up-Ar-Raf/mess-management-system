@@ -21,6 +21,8 @@ import { filterColumns } from "@/lib/filter-columns";
 import { unstable_cache } from "@/lib/unstable-cache";
 import { User } from "@supabase/supabase-js";
 
+import { assignableMessWhere } from "@/queries/rooms/room-eligibility";
+
 
 import { querisType } from "@/types";
 
@@ -174,8 +176,7 @@ export async function messAvailable({user , searchInput } : querisType ) {
     async () => {
       try {
       
-const userFilter = eq(mess.userId, user!.id)
-const MainWhere = and(userFilter, eq(mess.status, "active") ,  eq(mess.statusCapacity, "available"))
+const MainWhere = assignableMessWhere(user!.id)
 
              const where = and(
                   MainWhere,
