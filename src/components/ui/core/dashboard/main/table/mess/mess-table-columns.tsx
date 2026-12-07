@@ -176,7 +176,7 @@ export function getTasksTableColumns({
        <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
             <DoorOpen />
             <Link href={`mess/${row.id}/rooms`}>
-            <span className="capitalize font-mono! underline-offset-4  hover:underline">{roomCount  > 30  || roomCount == 30 ? '30+' : roomCount  }</span>
+            <span className="capitalize font-mono! underline-offset-4  hover:underline">{roomCount}</span>
             </Link>
           </Badge>
         );
@@ -215,7 +215,7 @@ export function getTasksTableColumns({
        <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
             <Users2Icon />
             <Link href={`mess/${row.id}/employe`}>
-            <span className="capitalize font-mono! underline-offset-4  hover:underline">{employeeCount  > 30  || employeeCount == 30 ? '30+' : employeeCount  }</span>
+            <span className="capitalize font-mono! underline-offset-4  hover:underline">{employeeCount}</span>
             </Link>
           </Badge>
            

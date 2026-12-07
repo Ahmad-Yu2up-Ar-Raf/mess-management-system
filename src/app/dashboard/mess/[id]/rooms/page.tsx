@@ -19,7 +19,7 @@ import { searchParamsCacheRooms } from "@/lib/validations/rooms-validations";
 import { searchParamsCache } from "@/lib/validations";
 
 interface PageProps {
-  params: Promise<{ id: number }>;
+  params: Promise<{ id: string }>;
   searchParams: Promise<SearchParams>;
 }
 
@@ -81,7 +81,7 @@ TableContent.displayName = 'TableContent';
 
 export default async function Page(props: PageProps) {
   const user = await getUser();
-  const { id } = await props.params;
+  const id = Number((await props.params).id);
   
   // 1. Cek apakah user memiliki data
   const userHasData = await checkUserHasrooms({ user: user!, messId: id });

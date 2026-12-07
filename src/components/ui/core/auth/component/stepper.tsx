@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import type { FieldPath, FieldValues, UseFormReturn } from "react-hook-form";
+import type { FieldPath, FieldValues, Resolver, UseFormReturn } from "react-hook-form";
 import { Button } from '@/components/ui/fragments/button';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/fragments/form';
 import { Input } from '@/components/ui/fragments/input';
@@ -57,15 +57,13 @@ function StepperMain() {
       location: allFormData.location || "",
       do: allFormData.do || undefined,
     },
-    resolver: zodResolver(stepper.current.schema),
+    resolver: zodResolver(stepper.current.schema) as Resolver<CreateMessSchema>,
   });
 
   // Function untuk merge data dari step saat ini dengan data sebelumnya
   const mergeFormData = (currentData: any) => {
     // Merge data tanpa filter untuk menjaga semua field
     const mergedData = { ...allFormData, ...currentData };
-    console.log("Current step data:", currentData);
-    console.log("Merged data:", mergedData);
     setAllFormData(mergedData);
     return mergedData;
   };
@@ -85,11 +83,8 @@ function StepperMain() {
         do: finalData.do || undefined,
       };
       
-      console.log("Final data before validation:", preparedData);
-      
       // Validate dengan schema lengkap sebelum submit
       const validatedData = welcomeSchema.parse(preparedData);
-      console.log("Validated data:", validatedData);
       
       // Call your action
       const result = await updateProfile(validatedData);
@@ -106,8 +101,8 @@ function StepperMain() {
     } catch (error) {
       console.error("Submit error:", error);
       if (error instanceof z.ZodError) {
-        console.error("Validation errors:", error.errors);
-        const errorMessages = error.errors.map(e => `${e.path.join('.')}: ${e.message}`);
+        console.error("Validation errors:", error.issues);
+        const errorMessages = error.issues.map(e => `${e.path.join('.')}: ${e.message}`);
         toast.error("Validation failed", {
           description: errorMessages.join(", "),
         });
@@ -120,8 +115,6 @@ function StepperMain() {
   };
 
   const onSubmit = async (values: z.infer<typeof stepper.current.schema>) => {
-    console.log("Form submitted with values:", values);
-    
     // Merge data dari step saat ini dengan data sebelumnya
     const mergedData = mergeFormData(values);
     

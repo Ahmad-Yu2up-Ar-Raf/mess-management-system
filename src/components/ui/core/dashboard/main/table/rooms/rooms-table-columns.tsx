@@ -162,7 +162,7 @@ export function getTasksTableColumns({
        <Badge variant="outline" className="py-1 [&>svg]:size-3.5">
             <Users2Icon />
                 <Link href={`/dashboard/rooms/${row.id}/employe`}>
-            <span className="capitalize font-mono! underline-offset-4 hover:underline ">{employeeCount  > 30  || employeeCount == 30 ? '30+' : employeeCount  }</span>
+            <span className="capitalize font-mono! underline-offset-4 hover:underline ">{employeeCount}</span>
                 </Link>
           </Badge>
            

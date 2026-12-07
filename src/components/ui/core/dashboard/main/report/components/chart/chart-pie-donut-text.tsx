@@ -178,7 +178,7 @@ const highest = chartData[0]
                   value: item.name,
                   color: item.fill,}  ))}   
               />}
-              className=" flex-wrap gap-x-4   gap-y-2   *:justify-center"
+              wrapperStyle={{ display: "flex", flexWrap: "wrap", columnGap: "1rem", rowGap: "0.5rem", justifyContent: "center" }}
             />
           </PieChart>
         </ChartContainer>

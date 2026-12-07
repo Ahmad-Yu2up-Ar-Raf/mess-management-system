@@ -110,7 +110,6 @@ export async function getRooms({getRoomsInput, user, messId} : querisType ) {
             })
             .from(schema.employes)
             .groupBy(schema.employes.roomId)
-            .limit(30)
             .as('employeeCounts');
 
           const data = await tx

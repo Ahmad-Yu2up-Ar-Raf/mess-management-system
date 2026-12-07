@@ -5,7 +5,7 @@
 import { db } from "@/db/index";
 import { type  Rooms, rooms,} from "@/db/schema";
 import { takeFirstOrThrow } from "@/db/utils";
-import {  eq, inArray, } from "drizzle-orm";
+import {  and, eq, inArray, } from "drizzle-orm";
 
 import { revalidateTag, unstable_noStore } from "next/cache";
 import { getUser } from "@/queries/user";
@@ -39,7 +39,7 @@ export async function createRoom(input: CreateRoomsSchema) {
    await db
       .insert(rooms)
       .values({
-        userId: user?.id!  ,
+        userId: user!.id,
         name: input.name,
        capacity: input.capacityEmployee,
         type: input.type,
@@ -87,7 +87,7 @@ export async function updateRoom(input: UpdateRoomsSchema & { id: number }) {
         status: input.status,
       
       })
-      .where(eq(rooms.id, input.id))
+      .where(and(eq(rooms.id, input.id), eq(rooms.userId, user!.id)))
       .returning({
         type: rooms.type,
         status: rooms.status,
@@ -129,7 +129,7 @@ export async function updateRooms(input: {
         status: input.status,
         statusCapacity: input.statusCapacity,
       })
-      .where(inArray(rooms.id, input.ids))
+      .where(and(inArray(rooms.id, input.ids), eq(rooms.userId, user!.id)))
       .returning({
         type: rooms.type,
         status: rooms.status,
@@ -158,7 +158,7 @@ export async function deleteRoom(input: { id: number }) {
        const user = await getUser(); //
     await db.transaction(async (tx) => {
           
-      await tx.delete(rooms).where(eq(rooms.id, input.id));
+      await tx.delete(rooms).where(and(eq(rooms.id, input.id), eq(rooms.userId, user!.id)));
 
   
     });
@@ -182,7 +182,7 @@ export async function deleteRooms(input: { ids: number[] }) {
     await db.transaction(async (tx) => {
       // Convert string IDs to numbers
      
-      await tx.delete(rooms).where(inArray(rooms.id,input.ids));
+      await tx.delete(rooms).where(and(inArray(rooms.id,input.ids), eq(rooms.userId, user!.id)));
 
       // Note: Removed the task creation part since we're working with employes table
     });

@@ -16,13 +16,13 @@ import { getMessDetail } from "@/queries/mess/detail-mess-queris";
 import { ReportDataMessDetailQueris } from "@/queries/mess/dashboard-mess-queris";
 
 interface PageProps {
- params: Promise<{ id:   number  }>;
+ params: Promise<{ id: string }>;
  searchParams: Promise<SearchParams>;
 }
 
 export default async function Page( props  : PageProps) {
   const user = await getUser();
-    const { id } = await props.params
+    const id = Number((await props.params).id)
  const searchParams = await props.searchParams;
 
   const search = DateRange.parse(searchParams);

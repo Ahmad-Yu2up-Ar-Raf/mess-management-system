@@ -22,10 +22,10 @@ export const searchParamsCacheEmployee = createSearchParamsCache({
   ]),
   name: parseAsString.withDefault(""),
 
-  status: parseAsArrayOf(z.enum(employes.status.enumValues)).withDefault([]),
-  role: parseAsArrayOf(z.enum(employes.role.enumValues)).withDefault([]),
-  gender: parseAsArrayOf(z.enum(employes.gender.enumValues)).withDefault([]),
-  createdAt: parseAsArrayOf(z.coerce.number()).withDefault([]),
+  status: parseAsArrayOf(parseAsStringEnum(employes.status.enumValues)).withDefault([]),
+  role: parseAsArrayOf(parseAsStringEnum(employes.role.enumValues)).withDefault([]),
+  gender: parseAsArrayOf(parseAsStringEnum(employes.gender.enumValues)).withDefault([]),
+  createdAt: parseAsArrayOf(parseAsInteger).withDefault([]),
   filters: getFiltersStateParser().withDefault([]),
   joinOperator: parseAsStringEnum(["and", "or"]).withDefault("and"),
 });

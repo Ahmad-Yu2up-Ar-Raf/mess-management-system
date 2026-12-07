@@ -1,8 +1,7 @@
 import { createSearchParamsCache, parseAsArrayOf, parseAsInteger, parseAsString } from "nuqs/server";
-import * as z from "zod";
 
 export const DateRange = createSearchParamsCache({
-  createdAt: parseAsArrayOf(z.coerce.number()).withDefault([]),
+  createdAt: parseAsArrayOf(parseAsInteger).withDefault([]),
 });
 
 export type GetDateRange = Awaited<

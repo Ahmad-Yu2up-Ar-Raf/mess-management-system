@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader, Plus } from "lucide-react";
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/fragments/button";
@@ -82,7 +82,7 @@ export function CreateTaskSheet({trigger = false, ...props}: type) {
       capacityEmploye: 0,
      
     },
-    resolver: zodResolver(createMesschema),
+    resolver: zodResolver(createMesschema) as Resolver<CreateMessSchema>,
   }) 
 
 

@@ -127,6 +127,7 @@ const selectedFilter = Ids ?  inArray(room.id, Ids)   : undefined
               count: count(),
             })
             .from(Room)
+            .where(and(eq(Room.userId, user!.id), messFilter, roomFilter, selectedFilter))
             .execute()
             .then((res) => res[0]?.count ?? 0);
 

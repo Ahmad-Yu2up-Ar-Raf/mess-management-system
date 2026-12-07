@@ -3,7 +3,7 @@
 import { db } from "@/db/index";
 import { type Employes, employes } from "@/db/schema";
 import { takeFirstOrThrow } from "@/db/utils";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import { revalidateTag, unstable_noStore } from "next/cache";
 import { getUser } from "@/queries/user";
@@ -32,7 +32,7 @@ export async function createEmploye(input: CreateEmployeSchema) {
     await db
       .insert(employes)
       .values({
-        userId: user?.id!,
+        userId: user!.id,
         name: input.name,
         birth: input.birth instanceof Date ? input.birth.toISOString().split('T')[0] : input.birth,
         phone: input.phone,
@@ -83,7 +83,7 @@ export async function updateEmploye(input: UpdateEmployeSchema & { id: number })
         roomId: input.room,
         address: input.address,
       })
-      .where(eq(employes.id, input.id))
+      .where(and(eq(employes.id, input.id), eq(employes.userId, user!.id)))
       .returning({
         role: employes.role,
         status: employes.status,
@@ -123,7 +123,7 @@ export async function updateEmployes(input: {
         status: input.status,
         gender: input.gender,
       })
-      .where(inArray(employes.id, input.ids))
+      .where(and(inArray(employes.id, input.ids), eq(employes.userId, user!.id)))
       .returning({
         role: employes.role,
         status: employes.status,
@@ -151,7 +151,7 @@ export async function deleteEmploye(input: { id: number }) {
     const user = await getUser();
     
     await db.transaction(async (tx) => {
-      await tx.delete(employes).where(eq(employes.id, input.id));
+      await tx.delete(employes).where(and(eq(employes.id, input.id), eq(employes.userId, user!.id)));
     });
 
     // Revalidate semua tags terkait
@@ -175,7 +175,7 @@ export async function deleteEmployes(input: { ids: number[] }) {
     const user = await getUser();
     
     await db.transaction(async (tx) => {
-      await tx.delete(employes).where(inArray(employes.id, input.ids));
+      await tx.delete(employes).where(and(inArray(employes.id, input.ids), eq(employes.userId, user!.id)));
     });
 
     // Revalidate semua tags terkait

@@ -4,7 +4,7 @@ import type {  Mess } from "@/db/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader } from "lucide-react";
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/fragments/button";
@@ -44,7 +44,7 @@ export function UpdateTaskSheet({ task, ...props }: UpdateTaskSheetProps) {
 
   const form = useForm<UpdateMessSchema>({
          mode: "onSubmit",
-    resolver: zodResolver(updateMessSchema),
+    resolver: zodResolver(updateMessSchema) as Resolver<UpdateMessSchema>,
     defaultValues: {
       name: task?.name!,
       capacityRoom: task?.capacityRoom!,

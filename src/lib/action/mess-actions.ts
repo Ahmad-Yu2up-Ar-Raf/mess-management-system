@@ -5,7 +5,7 @@
 import { db } from "@/db/index";
 import { type  Mess, mess,} from "@/db/schema";
 import { takeFirstOrThrow } from "@/db/utils";
-import {  eq, inArray, } from "drizzle-orm";
+import {  and, eq, inArray, } from "drizzle-orm";
 
 import { revalidateTag, unstable_noStore } from "next/cache";
 import { getUser } from "@/queries/user";
@@ -37,7 +37,7 @@ export async function createMess(input: CreateMessSchema) {
    await db
       .insert(mess)
       .values({
-        userId: user?.id!  ,
+        userId: user!.id,
         name: input.name,
         location: input.location,
         capacityRoom: input.capacityRoom,
@@ -83,7 +83,7 @@ export async function updateMess(input: UpdateMessSchema & { id: number }) {
         status: input.status,
     capacityEmploye: input.capacityEmploye
       })
-      .where(eq(mess.id, input.id))
+      .where(and(eq(mess.id, input.id), eq(mess.userId, user!.id)))
       .returning({
         type: mess.type,
         status: mess.status,
@@ -125,7 +125,7 @@ export async function updateMesss(input: {
         status: input.status,
         statusCapacity: input.statusCapacity,
       })
-      .where(inArray(mess.id, input.ids))
+      .where(and(inArray(mess.id, input.ids), eq(mess.userId, user!.id)))
       .returning({
   type: mess.type,
         status: mess.status,
@@ -155,7 +155,7 @@ export async function deleteMess(input: { id: number }) {
        const user = await getUser(); //
     await db.transaction(async (tx) => {
           
-      await tx.delete(mess).where(eq(mess.id, input.id));
+      await tx.delete(mess).where(and(eq(mess.id, input.id), eq(mess.userId, user!.id)));
 
   
     });
@@ -180,7 +180,7 @@ export async function deleteMesss(input: { ids: number[] }) {
     await db.transaction(async (tx) => {
       // Convert string IDs to numbers
      
-      await tx.delete(mess).where(inArray(mess.id,input.ids));
+      await tx.delete(mess).where(and(inArray(mess.id,input.ids), eq(mess.userId, user!.id)));
 
       // Note: Removed the task creation part since we're working with employes table
     });

@@ -4,7 +4,7 @@ import type { Employes, Rooms } from "@/db/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader } from "lucide-react";
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/fragments/button";
@@ -47,7 +47,7 @@ const [isPending, startTransition] = React.useTransition();
 
   const form = useForm<UpdateEmployeSchema>({
          mode: "onSubmit",
-    resolver: zodResolver(updateEmployeSchema),
+    resolver: zodResolver(updateEmployeSchema) as Resolver<UpdateEmployeSchema>,
     defaultValues: {
         birth: task?.birth ? new Date(task?.birth) : undefined,
       address: task?.address ? task.address :  "",

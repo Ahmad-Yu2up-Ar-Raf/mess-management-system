@@ -16,19 +16,13 @@ export async function   getProfiles ({ user} :   querisType) {
 
         const userFilter = eq(Userprofiles.id, user!.id);
 
-        const data = await db.transaction(async (tx) => {
-          // Employee count subquery
+        const rawData = await db
+          .select()
+          .from(Userprofiles)
+          .where(userFilter)
+          .limit(1);
 
-     
-       const rawData = await tx
-                .select()
-                .from(Userprofiles)
-                .where(userFilter)
-                .limit(1)
-             
-    
-            return rawData[0] || null;
-        });
+        const data = rawData[0] || null;
 
  
         return { data, success: true };

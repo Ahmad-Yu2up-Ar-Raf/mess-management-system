@@ -14,7 +14,7 @@ import { getroomDetail } from "@/queries/rooms/detail-rooms-queris";
 import { RoomsDataDetailCounts } from "@/queries/rooms/dashboard-rooms-queris";
 
 interface PageProps {
- params: Promise<{ id:   number  }>;
+ params: Promise<{ id: string }>;
    searchParams: Promise<SearchParams>;
 }
 
@@ -26,7 +26,7 @@ export default async function Page( props  : PageProps) {
 
 
 
-    const { id } = await props.params
+    const id = Number((await props.params).id)
 
      const promises = Promise.all([
 

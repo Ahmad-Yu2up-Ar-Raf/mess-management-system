@@ -24,10 +24,10 @@ export const searchParamsCacheMess = createSearchParamsCache({
   ]),
   name: parseAsString.withDefault(""),
 
-  status: parseAsArrayOf(z.enum(mess.status.enumValues)).withDefault([]),
-  type: parseAsArrayOf(z.enum(mess.type.enumValues)).withDefault([]),
-  statusCapacity: parseAsArrayOf(z.enum(mess.statusCapacity.enumValues)).withDefault([]),
-  createdAt: parseAsArrayOf(z.coerce.number()).withDefault([]),
+  status: parseAsArrayOf(parseAsStringEnum(mess.status.enumValues)).withDefault([]),
+  type: parseAsArrayOf(parseAsStringEnum(mess.type.enumValues)).withDefault([]),
+  statusCapacity: parseAsArrayOf(parseAsStringEnum(mess.statusCapacity.enumValues)).withDefault([]),
+  createdAt: parseAsArrayOf(parseAsInteger).withDefault([]),
   filters: getFiltersStateParser().withDefault([]),
   joinOperator: parseAsStringEnum(["and", "or"]).withDefault("and"),
 });

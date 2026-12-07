@@ -8,7 +8,7 @@ export default async function Page() {
   const user = await getUser();
    
   if (!user) {
-    redirect("/sign-in?redirect=/dashboard");
+    redirect("/sign-in?redirect=/getting_started");
   }
 
   return <WelcomeView/>

@@ -21,10 +21,10 @@ export const searchParamsCacheRooms = createSearchParamsCache({
     { id: "createdAt", desc: true },
   ]),
   name: parseAsString.withDefault(""),
-  status: parseAsArrayOf(z.enum(rooms.status.enumValues)).withDefault([]),
-  type: parseAsArrayOf(z.enum(rooms.type.enumValues)).withDefault([]),
-  statusCapacity: parseAsArrayOf(z.enum(rooms.statusCapacity.enumValues)).withDefault([]),
-  createdAt: parseAsArrayOf(z.coerce.number()).withDefault([]),
+  status: parseAsArrayOf(parseAsStringEnum(rooms.status.enumValues)).withDefault([]),
+  type: parseAsArrayOf(parseAsStringEnum(rooms.type.enumValues)).withDefault([]),
+  statusCapacity: parseAsArrayOf(parseAsStringEnum(rooms.statusCapacity.enumValues)).withDefault([]),
+  createdAt: parseAsArrayOf(parseAsInteger).withDefault([]),
   filters: getFiltersStateParser().withDefault([]),
   joinOperator: parseAsStringEnum(["and", "or"]).withDefault("and"),
 });
@@ -35,13 +35,13 @@ export const createRoomschema = z.object({
   status: z.enum(rooms.status.enumValues).default("active").optional(),
   type: z.enum(rooms.type.enumValues).default("mixture").optional(),
   deskripcion: z.string().optional(),
-  mess: z.coerce.number({ invalid_type_error: 'required to specify the location of the room' }),
+  mess: z.coerce.number({ error: 'required to specify the location of the room' }),
 });
 
 export const updateRoomsSchema = z.object({
   name: z.string().min(1),
   type: z.enum(rooms.type.enumValues),
-  mess: z.coerce.number({ invalid_type_error: 'required to specify the location of the room' }),
+  mess: z.coerce.number({ error: 'required to specify the location of the room' }),
   capacityEmployee: z.coerce.number().min(1),
   deskripcion: z.string().optional(),
   status: z.enum(rooms.status.enumValues).optional(),

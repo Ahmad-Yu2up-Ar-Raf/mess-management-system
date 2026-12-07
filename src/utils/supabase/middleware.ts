@@ -39,13 +39,23 @@ export const updateSession = async (request: NextRequest) => {
     // https://supabase.com/docs/guides/auth/server-side/nextjs
     const user = await supabase.auth.getUser();
 
+    const pathname = request.nextUrl.pathname;
+
     // protected routes
-    if (request.nextUrl.pathname.startsWith("/protected") && user.error) {
-      return NextResponse.redirect(new URL("/sign-in", request.url));
+    const isProtected =
+      pathname.startsWith("/dashboard") ||
+      pathname.startsWith("/getting_started");
+
+    if (isProtected && user.error) {
+      const signIn = new URL("/sign-in", request.url);
+      signIn.searchParams.set("redirect", pathname);
+      return NextResponse.redirect(signIn);
     }
 
-    if (request.nextUrl.pathname === "/" && !user.error) {
-      return NextResponse.redirect(new URL("/protected", request.url));
+    if (pathname === "/") {
+      return NextResponse.redirect(
+        new URL(user.error ? "/sign-in" : "/dashboard", request.url),
+      );
     }
 
     return response;

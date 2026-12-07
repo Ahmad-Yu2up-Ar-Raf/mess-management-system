@@ -20,7 +20,7 @@ export default function He({
             { mode == 'signup' ? 'Signup' : 'Welcome' }   
             </h1>
             <p className="text-sm text-muted-foreground">
-                   { mode == 'signup' ? ' Enter your email below to create your account' : ' Enter your email below to signin your account' }   
+                   { mode == 'signup' ? ' Enter your email below to create your account' : ' Enter your email below to sign in to your account' }   
             </p>
           </div>
          {children}

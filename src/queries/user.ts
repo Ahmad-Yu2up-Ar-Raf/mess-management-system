@@ -1,8 +1,8 @@
-"use server";
+import { cache } from "react";
 
 import { createClient } from "@/utils/supabase/server";
 
-export const getUser = async () => {
+export const getUser = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -13,4 +13,4 @@ export const getUser = async () => {
   }
 
   return user;
-};
+});

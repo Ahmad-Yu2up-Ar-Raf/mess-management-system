@@ -4,7 +4,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader, Plus } from "lucide-react";
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/fragments/button";
@@ -92,7 +92,7 @@ React.useEffect(() => {
       capacityEmployee: 6,
   
     },
-     resolver: zodResolver(createRoomschema),
+     resolver: zodResolver(createRoomschema) as Resolver<CreateRoomsSchema>,
   }) 
 
 

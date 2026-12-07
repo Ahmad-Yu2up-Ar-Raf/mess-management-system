@@ -10,11 +10,11 @@ export default async function DashboardLayout({
     children,
     params,
   }: Readonly<{
-    params: Promise<{ id:   number  }>
+    params: Promise<{ id: string }>
     children: React.ReactNode;
   }>) {
  const user = await getUser();
-   const { id } = await params
+   const id = Number((await params).id)
     
   const hasData = await   getMessName({ user: user!, id: id });
 

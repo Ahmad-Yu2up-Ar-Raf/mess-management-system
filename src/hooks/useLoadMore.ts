@@ -38,13 +38,11 @@ export function useLoadMore({
   // Load more handler dengan error handling
   const loadMore = useCallback(async () => {
     if (isLoading || isPending) {
-      console.log('Load more already in progress, skipping...')
       return
     }
 
     const newPerPage = normalizedPerPage + incrementBy
     if (newPerPage > maxPerPage) {
-      console.log('Max per page reached:', maxPerPage)
       return
     }
 

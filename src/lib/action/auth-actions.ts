@@ -15,15 +15,16 @@ export const signInWithMagicLink = validatedAction(
   async (data) => {
     const getUrl = getURL()
     const supabase = await createClient();
-    const { email, priceId } = data;
+    const { email, priceId, redirect } = data;
     const redirectTo = `${getUrl}/api/auth/callback`;
+    const target = redirect?.startsWith("/") ? redirect : "/dashboard";
 
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
         emailRedirectTo: `${redirectTo}?priceId=${encodeURIComponent(
           priceId || ""
-        )}&redirect=${encodeURIComponent("/dashboard")}`,
+        )}&redirect=${encodeURIComponent(target)}`,
       },
     });
     if (error) {
