@@ -109,3 +109,69 @@ No schema migration, no new dependency, no `.tsx` conversion, and no change to u
 - Concurrency was not load-tested. The row lock closes the app-level race, but direct database writes that bypass the action can still race.
 - `npm run db:seed` remains unsafe for QA: it writes `capacityRoom: 10` and asserts seeded Messes are `available`, which conflicts with the live all-rooms-full trigger. It was not run.
 - `docs/TASK.md` was already modified before this task and was not edited. If credentials were previously exposed in repository docs or chat, rotate them; this task did not read or reuse them.
+
+---
+
+## Addendum — 2026-12-08 fresh port-3000 reproduction
+
+**Scope:** Current checkout (`c1a4c8d`) and the live `yicpeyjzorlypminlpec` project. The previous results were limited to port 3001; this addendum covers the current port-3000 instance and reconciles the reported data.
+
+### Live data (read-only)
+
+| Scope | Messes | Rooms | Employees |
+|---|---:|---:|---:|
+| Whole project | 6 | 26 | 203 |
+| Target owner `8dd14601-b837-45a6-b77a-24e2b0f39882` | 5 | 25 | 199 |
+
+Target-owner Messes:
+
+```text
+297 Tower H  active  capacity_room=5  rooms=5  full_rooms=5  status_capacity=full
+298 Tower G  active  capacity_room=5  rooms=5  full_rooms=5  status_capacity=full
+299 Tower F  active  capacity_room=5  rooms=5  full_rooms=5  status_capacity=full
+300 Tower E  active  capacity_room=5  rooms=5  full_rooms=5  status_capacity=full
+301 Tower D  active  capacity_room=6  rooms=5  full_rooms=4  status_capacity=available
+```
+
+There is no `rooms_max` column in `public`; only `capacity_room` exists. The sixth Mess (`id = 312`, “Gedung H”, active, capacity 8, 1 room) belongs to a different owner. The 5-vs-6 Mess and 5-vs-26 room discrepancy is therefore a **scope difference** (5 Messes/25 rooms for the target owner; 6/26 for the whole project), not a data change. The only incorrect part of the report is that the four rows have `capacity_room = 5`, not 6.
+
+Fresh evaluation of the exact current predicate:
+
+```json
+[{"id":301,"name":"Tower D","capacityRoom":6,"statusCapacity":"available"}]
+```
+
+Read-only simulation of the same rule with the four rows represented as `capacity_room=6` returned all five; the same simulation at `capacity_room=5` returned zero. This confirms the rule works and the live values decide the result.
+
+### Running instance
+
+Port 3000 is served by `next dev --turbopack` (parent PID `62452`, child PID `9540`), not a stale `next start` production build. The current checkout is compiled by the dev server.
+
+### Commands and results
+
+```text
+npm run test:room-eligibility  → exit 0, 9/9 PASS (transaction rolled back)
+npx tsc --noEmit               → exit 0
+npm run lint                   → exit 0 (pre-existing warnings only)
+npm run build                  → exit 0 in an isolated checkout (15/15 static pages, middleware)
+```
+
+The isolated build used a temporary export of `HEAD`, a junction to the existing `node_modules`, and a temporary `.env` copy; the temporary directory and `.env` copy were deleted. The active port-3000 dev server was not stopped or rebuilt.
+
+### Browser QA
+
+`agent-browser` opened `http://localhost:3000/dashboard/rooms` in an isolated session and observed:
+
+```text
+http://localhost:3000/sign-in?redirect=%2Fdashboard%2Frooms
+```
+
+The sign-in screen offered Email and Google. No authorized session was available. `docs/SESSION.md` was not read, copied, or used. Authenticated create/update form QA, current-Mess retention, and error-toast checks remain **blocked**, not failed.
+
+Screenshot: `docs/reports/testing/screenshots/07-room-dropdown-auth-redirect.png`.
+
+### Conclusion
+
+The previous fix is present and correct. The user-visible “only Tower D” result is correct for the live data: four Messes are at `capacity_room=5` with 5 rooms. Changing the code to show them would violate the room-limit rule. If `6` is the intended physical limit, correct the four `capacity_room` values through the Mess edit sheet or Supabase, then recheck; no application code change is needed.
+
+**Files added by this reproduction:** `docs/reports/analysis/07-room-mess-dropdown-reproduction.md`, `docs/plan/07-room-mess-dropdown-remediation.md`, and the screenshot above. No app source or production row was changed.
