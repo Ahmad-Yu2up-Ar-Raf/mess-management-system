@@ -1,173 +1,175 @@
 # 6. Roadmap Pengembangan
 
-Sistem Manajemen Asrama Karyawan dan Magang (PKL) — PT Four Best Synergy.  
-Usulan dokumen dan analisis saja. Tidak ada perubahan kode, database, atau dependensi.
+**PT Four Best Synergy — Sistem Manajemen Asrama Karyawan dan Magang (PKL)**
+**Tanggal:** 9 Desember 2026
+**Status:** ringkasan roadmap. Task ID, dependensi rinci, dan acceptance ada di [`docs/ROADMAP_TASKS.md`](./ROADMAP_TASKS.md).
 
-**Hubungan dengan dokumen lain:** melihat ke `01-consep-dan-ringkasan-eksekutif.md`, `02-prd.md`, `03-user-flows.md`, `04-erd-proposal.md`, dan `05-arsitektur-dan-keputusan-teknologi.md`.
-
----
-
-## Convensi Status
-
-- **Current (verified):** Terbukti dari repositori saat ini.
-- **Proposed:** Usulan yang perlu disetujui sebelum diimplementasikan.
-- **Needs confirmation:** Memerlukan keputusan pemangku kepentingan.
+> **Label:** **Kondisi saat ini (terverifikasi)** · **Usulan** · **Perlu konfirmasi**
+>
+> Urutan di bawah adalah **usulan**. Ukuran “kecil/besar” bersifat relatif; jangan mengubahnya menjadi tanggal tanpa perencanaan tim.
 
 ---
 
-## 1. Fasa 1 — Fondasi dan Perbaikan Data Inisial
+## 1. Prinsip Priorisasi
 
-**Tujuan:** Memastikan data hunian yang ada terstruktur dengan baik dan menyediakan fitur inti manajemen mess, kamar, dan karyawan.
-
-**Prioritas:** Tinggi
-
-**Tugas utama (Proposed):**
-- Menambahkan fitur manajemen fasilitas kamar (`ROOM_FACILITIES`).
-- Menambahkan fitur aturan kamar (`ROOM_RULES`).
-- Memperbaiki otorisasi agar setiap mutasi data difilter oleh `user_id` (saat ini koneksi Drizzle menggunakan `postgres` dan melewati RLS — temuan keamanan yang sudah tercatat).
-- Menambahkan indeks basis data untuk kolom yang sering difilter (`user_id`, `mees_id`, `room_id`, `status`, `status_capacity`) untuk mencegah penurunan performa saat data bertambah.
-
-**Dependensi:**
-- Keputusan hosting basis data (cloud vs on-premises) harus ditetapkan sebelum perubahan basis data besar.
-- Persetujuan manajemen atas perbaikan otorisasi.
-
-**Pertimbangan migrasi:**
-- Tidak ada perubahan skema besar di fasa ini; hanya tambahan tabel dan indeks.
-- Migrasi basis data saat ini telah terjadi drift (`0000_heavy_thanos.sql` dan `0001_confused_kabuki.sql` membuat tabel `beds` yang tidak ada secara live). Perlu dokumentasi ulang dasar migrasi sebelum menambahkan migrasi baru.
-
-**Hasil yang dapat diterima (acceptance):**
-- Admin dapat menambah/mengedit fasilitas dan aturan kamar.
-- Setiap aksi membuat/mengedit/menghapus data difilter oleh pemilik data (`user_id`).
-- Tidak ada penurunan performa yang terasa saat daftar kamar/karyawan ditampilkan.
+1. Amankan data dan otorisasi sebelum menambah fitur.
+2. Selesaikan model domain inti sebelum tampilan canggih.
+3. Jangan menjadikan integrasi atau vendor sebagai blocker MVP.
+4. Setiap fase harus memiliki acceptance dan rollback.
+5. Fitur yang belum disetujui tetap berstatus **Usulan**.
 
 ---
 
-## 2. Fasa 2 — Riwayat Penugasan Kamar dan Pimpinan Kamar
+## 2. Fase 0 — Stabilisasi dan Baseline (Usulan)
 
-**Tujuan:** Mencatat riwayat pindah kamar karyawan dan menempatkan pimpinan kamar (room leader) untuk setiap kamar.
+**Tujuan:** menghilangkan risiko data/keamanan yang akan terbawa ke fase berikutnya.
 
-**Prioritas:** Tinggi
+| Fokus | Hasil |
+|---|---|
+| Audit otorisasi | Semua action/query memakai `user_id` dan null guard; test negatif lulus |
+| Baseline migrasi | Baseline dari skema live; `0000`/`0001` ditandai historis |
+| Indeks minimum | `user_id`, `mees_id`, `roomId`, status; tidak ada regresi |
+| Perbaikan bug | Tanggal grafik, limit agregat, tautan mati |
+| Backup/restore | Runbook dan uji restore di staging |
+| Dokumentasi | README dan `.env.example` akurat |
 
-**Tugas utama (Proposed):**
-- Membuat tabel `ROOM_ASSIGNMENT_HISTORY` untuk mencatat tanggal mulai, selesai, dan alasan pindah kamar.
-- Menyimpan kamar saat ini tetap di `EMPLOYES.room_id` untuk akses cepat, sementara riwayat lengkap ada di tabel baru.
-- Membuat tabel `ROOM_LEADERS` untuk menunjuk pimpinan kamar dengan masa jabatan.
-- Antarmuka untuk admin memindahkan karyawan antar kamar dengan otomatis mencatat riwayat.
-
-**Dependensi:**
-- Fasa 1 harus selesai (dasar data kamar dan karyawan sudah stabil).
-- Keputusan siapa yang berwenang menunjuk pimpinan kamar.
-
-**Pertimbangan migrasi:**
-- Data karyawan yang sudah memiliki `room_id` perlu dicatat sebagai entri awal di `ROOM_ASSIGNMENT_HISTORY` (migrasi satu kali).
-
-**Hasil yang dapat diterima:**
-- Setiap pindah kamar memiliki catatan riwayat yang dapat ditelusuri.
-- Setiap kamar dapat memiliki satu pimpinan kamar dengan masa jabatan tercatat.
-- Admin dapat melihat riwayat penempatan karyawan.
+**Ukuran:** kecil–sedang. **Dependensi:** tidak ada; dapat dimulai segera setelah disetujui.
 
 ---
 
-## 3. Fasa 3 — Jadwal Tugas Kamar dan Laporan
+## 3. Fase 1 — Domain Inti / MVP (Usulan)
 
-**Tujuan:** Membantu pimpinan kamar mengelola tugas kebersihan harian dan memberikan laporan pengawasan kepada manajemen.
+**Tujuan:** mengganti `mess/rooms/employes` menjadi tower/unit/kamar tidur/bed dengan assignment historis.
 
-**Prioritas:** Menengah
+| Fokus | Hasil |
+|---|---|
+| Glosarium | Tower, unit, kamar tidur, bed, assignment disetujui |
+| Skema | `towers`, `units`, `bedrooms`, `beds`, `leases`, `employees`, `assignments` |
+| Backfill | `mess` → `towers`, `rooms` → `units`, `employes` → `employees` |
+| Assignment | Assign, transfer, move-out atomik; konflik `409`; audit |
+| UI | Daftar/detail occupancy; riwayat per penghuni dan per bed |
+| Peran | RBAC + scope minimum |
+| Laporan | Occupancy dan penghuni akan keluar |
+| Cutover | Migrasi produksi dengan backup dan rollback plan |
 
-**Tugas utama (Proposed):**
-- Membuat tabel `ROOM_DUTY_SCHEDULES` untuk jadwal tugas kamar.
-- Antarmuka bagi pimpinan kamar untuk membuat dan memantau jadwal tugas.
-- Laporan kapasitas mess dan kamar, distribusi karyawan per kamar/mess, dan status fasilitas.
+**Ukuran:** besar. **Dependensi:** Fase 0 dan persetujuan glosarium/denah.
 
-**Dependensi:**
-- Fasa 2 harus selesai (peran pimpinan kamar sudah ada).
-- Peran pimpinan kamar harus ditetapkan dalam sistem.
-
-**Pertimbangan migrasi:**
-- Tidak ada perubahan skema yang merusak data lama; hanya penambahan tabel.
-
-**Hasil yang dapat diterima:**
-- Pimpinan kamar dapat membuat dan melihat jadwal tugas kamar.
-- Manajemen dapat melihat laporan kapasitas dan distribusi hunian.
+**Jangan mulai** backfill assignment sebelum denah kamar tidur/bed dikonfirmasi. Data yang belum jelas harus ditandai `needs_review`, bukan ditebak.
 
 ---
 
-## 4. Fasa 4 — Integrasi API Karyawan Perusahaan (Opsional)
+## 4. Fase 2 — Operasional Asrama (Usulan)
 
-**Tujuan:** Menyinkronkan data karyawan dari API perusahaan agar tidak perlu input manual.
+**Tujuan:** menambahkan operasional harian setelah domain inti stabil.
 
-**Prioritas:** Rendah (tergantung pada ketersediaan API)
+| Fokus | Hasil |
+|---|---|
+| Fasilitas | CRUD fasilitas per unit/kamar dan kondisi |
+| Maintenance | Tiket, status, assignee, resolusi |
+| Media | Cloudinary signed upload dan metadata |
+| Aturan | Aturan hunian dengan masa berlaku |
+| Pimpinan kamar | Satu pemimpin aktif per kamar |
+| Impor | Spreadsheet dengan pratinjau, validasi, deteksi duplikat |
+| Ekspor | Excel/CSV dengan filter konsisten |
+| Layout 2D | Denah dasar, klik bed, akses keyboard |
+| Drag-and-drop | Assignment dengan konfirmasi dan rollback |
+| Notifikasi | Notifikasi in-app |
 
-**Tugas utama (Proposed):**
-- Membuat layanan sinkronisasi yang mengambil data karyawan dari API perusahaan.
-- Memetakan data dari format API ke skema sistem asrama.
-- Antarmuka admin untuk meninjau dan menyetujui data yang disinkronkan sebelum digunakan.
-
-**Dependensi:**
-- Perusahaan harus menyediakan API karyawan dan format data yang diketahui.
-- Keputusan keamanan mengenai siapa yang dapat mengakses API.
-
-**Pertimbangan migrasi:**
-- Tidak ada perubahan basis data yang merusak; hanya penambahan logika sinkronisasi.
-
-**Hasil yang dapat diterima:**
-- Data karyawan dapat diimpor dari API perusahaan.
-- Admin dapat meninjau data yang diimpor sebelum ditetapkan ke kamar.
+**Ukuran:** besar. **Dependensi:** Fase 1 selesai; kebijakan operasional dan vendor disetujui.
 
 ---
 
-## 5. Fasa 5 — Evaluasi Hosting dan Skalabilitas (Opsional)
+## 5. Fase 3 — Penghuni dan Komunikasi (Usulan)
 
-**Tujuan:** Mengevaluasi dan mungkin memindahkan basis data ke hosting on-premises atau hybrid sesuai keputusan perusahaan.
+| Fokus | Hasil |
+|---|---|
+| Portal penghuni | Hunian, aturan, jadwal; hanya data sendiri |
+| Laporan masalah | Penghuni dapat membuat tiket |
+| Jadwal tugas | Tugas per kamar/penghuni dan status |
+| WhatsApp | Outbox, template, retry, opt-out |
+| Pengingat expiry | Notifikasi sesuai jadwal |
+| Analitik | Tren occupancy yang dapat dipertanggungjawabkan |
 
-**Prioritas:** Tergantung pada keputusan manajemen
-
-**Tugas utama (Proposed):**
-- Evaluasi teknis untuk pemindahan basis data ke PostgreSQL on-premises.
-- Evaluasi ulang solusi autentikasi jika beralih keluar dari Supabase.
-- Pengujian cadangan dan pemulihan data di lingkungan on-premises.
-
-**Dependensi:**
-- Keputusan manajemen mengenai opsi hosting.
-- Ketersediaan tim IT untuk mengelola infrastruktur on-premises.
-
-**Pertimbangan migrasi:**
-- Pemindahan basis data memerlukan perencanaan henti dan pemulihan data yang hati-hati.
-- Autentikasi mungkin perlu dirancang ulang.
-
-**Hasil yang dapat diterima:**
-- Keputusan hosting diterapkan sesuai kebutuhan perusahaan.
-- Sistem tetap berfungsi setelah pemindahan infrastruktur.
+**Ukuran:** sedang–besar. **Dependensi:** Fase 2, kebijakan privasi, dan persetujuan vendor WhatsApp.
 
 ---
 
-## 6. Risiko Roadmap
+## 6. Fase 4 — Integrasi dan Infrastruktur (Usulan)
+
+| Fokus | Hasil |
+|---|---|
+| Kontrak API karyawan | Disetujui pemilik API |
+| Sinkronisasi | Idempotent, run log, konflik untuk review |
+| Hosting | Evaluasi cloud/on-premises/hybrid |
+| Migrasi hosting | Restore dan cutover teruji |
+| SSO/MFA | Jika diperlukan |
+| Observability | Log, metrik, alert |
+
+**Ukuran:** besar–sangat besar. **Dependensi:** API HR tersedia, keputusan hosting, dan tim IT.
+
+**Jangan mulai** integrasi sebelum API dan pemilik data disepakati. **Jangan pindah hosting** sebelum aplikasi stabil dan backup teruji.
+
+---
+
+## 7. Urutan Kritis
+
+```text
+F0 stabilisasi
+  → F1 glosarium dan skema
+  → F1 assignment dan UI
+  → F1 cutover
+  → F2 operasional
+  → F3 penghuni dan komunikasi
+  → F4 integrasi dan hosting
+```
+
+---
+
+## 8. Risiko Roadmap
 
 | Risiko | Dampak | Mitigasi |
 |---|---|---|
-| Keputusan hosting belum ditetapkan | Penundaan perubahan basis data | Dokusikan opsi dalam `05-arsitektur-dan-keputusan-teknologi.md`, ajukan keputusan manajemen |
-| Integrasi API karyawan tidak tersedia | Fasa 4 tidak dapat dilanjutkan | Tandai sebagai opsional, lanjutkan fasa lain |
-| Drift migrasi basis data | Migrasi baru bisa gagal atau membuat data rusak | Dokumentasi ulang dasar migrasi sebelum menambahkan migrasi baru |
-| Otorisasi saat ini melewati RLS | Potensi akses data lintas pengguna | Terapkan otorisasi di lapisan aplikasi secepat mungkin |
-| Tim IT tidak memiliki kemampuan mengelola on-premises | Hosting on-premises gagal dioperasikan | Pertimbangkan cloud atau hybrid sebagai alternatif |
+| Denah kamar/bed tidak lengkap | Backfill tertunda | Survei unit; tandai `needs_review` |
+| Keputusan peran lambat | UI/API berubah | Tetapkan peran minimum MVP |
+| Scope melebar | MVP tidak selesai | Kunci Must/Should/Could |
+| API HR tidak tersedia | F4 tertunda | Jangan jadikan blocker MVP |
+| Vendor belum disetujui | F2/F3 tertunda | Mulai dari fitur tanpa vendor |
+| Migrasi produksi gagal | Kehilangan data | Backup, staging, rollback, cutover |
+| Tim tidak punya kapasitas | Kualitas turun | Prioritaskan F0+F1; tunda F2+ |
+| Hosting berubah di tengah jalan | Rework | Pisahkan keputusan hosting dari model data |
 
 ---
 
-## 7. Urutan yang Disarankan
+## 9. Definition of Done
 
-1. Fasa 1 (fondasi dan perbaikan data) — segera, setelah persetujuan manajemen.
-2. Fasa 2 (riwayat penugasan dan pimpinan kamar) — setelah fasa 1 stabil.
-3. Fasa 3 (jadwal tugas dan laporan) — setelah fasa 2 stabil.
-4. Fasa 4 (integrasi API karyawan) — jika API perusahaan tersedia dan disetujui.
-5. Fasa 5 (evaluasi hosting) — sesuai keputusan manajemen mengenai on-premises.
+- Kode, migrasi, dan dokumentasi selaras.
+- Validasi server dan klien.
+- Audit log untuk aksi kritis.
+- Test alur utama lulus.
+- Aksesibilitas diperiksa.
+- Tidak ada data lintas pemilik.
+- Backup sebelum migrasi.
+- Dokumentasi pengguna diperbarui.
+- Monitoring dan rollback tersedia.
 
 ---
 
-## Catatan Verifikasi
+## 10. Keputusan Sebelum Mulai
 
-| Pernyataan | Sumber | Status |
-|---|---|---|
-| Skema saat ini dan drift migrasi | `docs/reports/analysis/01-...`, `02-...` | **Current (verified)** |
-| Koneksi Drizzle pakai `postgres`, melewati RLS | `docs/reports/analysis/01-...` | **Current (verified)** |
-| Semua fasa dan tugas di atas | Usulan | **Proposed** |
-| Keputusan hosting, integrasi API, autentikasi | `docs/TASK.md` | **Needs confirmation** |
+1. Setujui glosarium dan hierarki fisik.
+2. Setujui peran minimum MVP.
+3. Setujui kebijakan gender dan masa tinggal.
+4. Setujui apakah data lama direkonstruksi.
+5. Setujui hosting dan tim pengelola.
+6. Setujui anggaran vendor Cloudinary/WhatsApp.
+7. Setujui target RPO/RTO.
+8. Setujui pemilik keputusan produk.
+
+---
+
+## 11. Tautan
+
+- Roadmap dan task lengkap: [`docs/ROADMAP_TASKS.md`](./ROADMAP_TASKS.md)
+- Kebutuhan: [`docs/PRD.md`](./PRD.md)
+- Arsitektur: [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md)
+- Database: [`docs/DATABASE.md`](./DATABASE.md)

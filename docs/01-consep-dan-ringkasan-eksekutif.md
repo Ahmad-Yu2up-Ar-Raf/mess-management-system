@@ -1,94 +1,121 @@
 # 1. Konsep dan Ringkasan Eksekutif
 
-Sistem manajemen asrama karyawan dan magang (PKL) bagi PT Four Best Synergy — sederajat dengan perkembangan dari sistem Manajemen Mess (DormFlow) yang ada.
+**PT Four Best Synergy — Sistem Manajemen Asrama Karyawan dan Magang (PKL)**
+**Tanggal:** 9 Desember 2026
+**Status:** ringkasan manajemen. Isi teknis lengkap ada di [`docs/PRD.md`](./PRD.md) dan [`docs/DATABASE.md`](./DATABASE.md).
 
-**Tanggal:** 8 Desember 2026  
-**Status dokumen:** Usulan dokumentasi dan analisis saja. Tidak ada perubahan kode, database, atau dependensi yang dilakukan.
-
----
-
-## Latar Belakang
-
-PT Four Best Synergy mengelola hunian karyawan dan karyawan magang (PKL) di beberapa fasilitas perumahan perusahaan (mess dan kamar). Saat ini, pengelolaan asrama dilakukan secara awal melalui aplikasi Manajemen Mess yang tersimpan di repositori `C:\Dev\Web\dormflow-management-system`.
-
-Aplikasi saat ini adalah **titik awal** dan mungkin belum mencakup semua kebutuhan perusahaan, misalnya fasilitas kamar, aturan kamar, jadwal tugas kamar, dan pimpinan kamar (room leader).
-
-## Masalah Perusahaan Saat Ini
-
-- Data hunian karyawan belum tersentralisasi dengan baik di antara mess, kamar, dan pegawai.
-- Tidak ada riwayat penugasan kamar (seorang karyawan hanya tercatat di satu kamar saat ini, tanpa riwayat pindah kamar).
-- Belum ada pencatatan fasilitas kamar, aturan penggunaan kamar, dan jadwal tanggung jawab kamar.
-- Pertimbangan untuk mengganti hosting database cloud (Supabase) dengan hosting lokal/on-premises belum diputusan.
-- Data karyawan di masa depan mungkin akan berasal dari API perusahaan, bukan input manual.
-
-## Solusi yang Diusulkan
-
-Mengembangkan aplikasi Manajemen Mess yang ada menjadi **Sistem Manajemen Asrama Karyawan dan Magang (PKL)** yang lebih lengkap untuk PT Four Best Synergy. Sistem ini akan mencakup:
-
-- Manajemen mess dan kamar dengan kapasitas
-- Manajemen karyawan dan magang dengan riwayat penugasan kamar
-- Fasilitas kamar, aturan kamar, jadwal tugas kamar, dan pimpinan kamar
-- Integrasi dengan API karyawan perusahaan (masa depan)
-- Opsi hosting database cloud atau lokal/on-premises
-
-## Tujuan
-
-1. Menyediakan satu tempat data terpusat untuk hunian karyawan dan magang.
-2. Mempermudah pengawasan kapasitas mess dan kamar oleh admin dan staf fasilitas.
-3. Memberikan alat bantu kepada pimpinan kamar (room leader) dalam mengelola tanggung jawab harian.
-4. Menyediakan opsi hosting yang sesuai dengan kebutuhan keamanan dan kendali perusahaan.
-5. Mempersiapkan integrasi data karyawan dari API perusahaan di masa depan.
-
-## Ruang Lingkup
-
-**Termasuk dalam usulan:**
-- Manajemen data mess, kamar, karyawan, dan magang (PKL).
-- Riwayat penugasan kamar (assignment history).
-- Fasilitas kamar, aturan kamar, jadwal tugas kamar, dan pimpinan kamar.
-- Perbandingan opsi hosting (cloud, lokal/on-premises, hybrid).
-- Roadmap pengembangan dan outline presentasi untuk manajemen.
-
-**Tidak termasuk (ekslusif):**
-- Implementasi kode atau perubahan basis data dalam tahap ini.
-- Detail integrasi API karyawan yang spesifik (belum dikonfirmasi).
-- Kebijakan kepatuhan atau hukum spesifik perusahaan.
-
-## Manfaat
-
-- Pengawasan hunian yang lebih terstruktur dan transparan.
-- Kurangnya risiko overbooking kamar/mess.
-- Pimpinan kamar dapat mengelola tugas harian dengan lebih baik.
-- Fleksibilitas memilih opsi hosting sesuai risiko dan anggaran perusahaan.
-- Data siap untuk integrasi dengan sistem karyawan perusahaan di masa depan.
-
-## Ukuran Kesuksesan
-
-- Semua data hunian karyawan dan magang tersimpan di satu sistem.
-- Admin dapat melihat status kapasitas mess dan kamar secara real-time.
-- Setiap penugasan kamar memiliki riwayat yang dapat ditelusuri.
-- Keputusan hosting didasarkan pada perbandingan risiko dan biaya yang tercatat.
-- Presentasi disiapkan untuk disampaikan kepada manajemen perusahaan.
-
-## Asumsi
-
-- Sistem Manajemen Mess saat ini berjalan dengan Next.js, Supabase, dan Drizzle ORM (terverifikasi dari repositori).
-- Perusahaan mempertimbangkan hosting database lokal/on-premensi sebagai alternatif cloud.
-- Integrasi API karyawan perusahaan akan dipertimbangkan di masa depan.
-- Tidak ada kebijakan perusahaan atau detail API yang diimprovisasikan dalam dokumen ini.
-
-## Kesimpulan
-
-Aplikasi Manajemen Mess yang ada memberikan dasar yang baik, tetapi perlu dikembangi untuk mencakup kebutuhan lengkap pengelolaan asrama karyawan dan magang PT Four Best Synergy. Dokumen ini merumuskan konsep, kebutuhan, alur pengguna, desain data, keputusan teknologi, roadmap, dan outline presentasi sebagai dasar pengambilan keputusan manajemen.
+> **Label yang dipakai**
+> - **Kondisi saat ini (terverifikasi)** — terbukti dari kode dan audit read-only.
+> - **Usulan** — rekomendasi yang belum disetujui.
+> - **Perlu konfirmasi** — keputusan perusahaan.
 
 ---
 
-## Catatan Verifikasi
+## 1. Latar Belakang
 
-| Pernyataan | Sumber | Status |
+**Kondisi saat ini (terverifikasi):** PT Four Best Synergy telah memiliki aplikasi DormFlow untuk mengelola `mess`, `rooms`, dan `employes`. Aplikasi berjalan dengan Next.js, Supabase, dan Drizzle ORM. Satu karyawan hanya menyimpan satu `roomId`; tidak ada riwayat perpindahan, kamar tidur, tempat tidur, tanggal masuk/keluar, fasilitas, maintenance, atau integrasi data karyawan.
+
+**Masalah utama:**
+
+1. Istilah “mess” dan “room” belum memisahkan tower/gedung, unit sewaan, kamar tidur, dan tempat tidur.
+2. Kapasitas dihitung dari jumlah penghuni per room, bukan dari tempat tidur fisik.
+3. Perpindahan dan keluar-masuk penghuni tidak memiliki jejak.
+4. Data karyawan berisiko ganda karena input manual.
+5. Fasilitas, aturan, jadwal tugas, pimpinan kamar, dan maintenance belum tercatat.
+6. Laporan belum dapat menjawab “siapa tinggal di mana, sejak kapan, sampai kapan, dan berapa kapasitas tersisa”.
+
+---
+
+## 2. Konsep yang Diusulkan
+
+**Usulan:** kembangkan DormFlow menjadi sistem manajemen asrama dengan hierarki data yang sesuai kondisi lapangan:
+
+```text
+Tower/Gedung → Unit sewaan → Kamar tidur → Tempat tidur → Penghuni (assignment)
+```
+
+Empat istilah yang harus dibedakan:
+
+| Istilah | Arti | Catatan |
 |---|---|---|
-| Repositori adalah Next.js 15, Supabase, Drizzle ORM | `package.json`, `drizzle.config.ts` | **Current (verified)** |
-| Tabel `profiles`, `mess`, `rooms`, `employes` ada | `src/db/schema.ts` | **Current (verified)** |
-| Tidak ada riwayat penugasan kamar (`employes` hanya punya satu `roomId`) | `src/db/schema.ts`, `src/db/relations.ts` | **Current (verified)** |
-| Fasilitas kamar, aturan, jadwal tugas, pimpinan kamar belum ada | Audit kode | **Current (verified)** |
-| Hosting lokal/on-premensi sedang dipertimbangkan | `docs/TASK.md` | **Needs confirmation** |
-| Integrasi API karyawan perusahaan | `docs/TASK.md` | **Needs confirmation** |
+| Tower/gedung | Bangunan tempat unit berada | Contoh: Tower H |
+| Unit | Unit apartment yang disewa perusahaan | Sering disebut “mess” sehari-hari |
+| Kamar tidur | Ruang tidur di dalam unit | Satu unit umumnya 1–2 kamar (asumsi) |
+| Tempat tidur | Slot tidur fisik, termasuk bunk | Satu bed maksimal satu penghuni aktif |
+
+**Asumsi yang perlu dikonfirmasi:** satu unit umumnya maksimal dua kamar tidur; satu kamar tidur maksimal empat penghuni; tempat tidur dapat bertingkat; semua unit berada di dalam tower.
+
+**Cakupan usulan:**
+
+- Master tower, unit, kamar tidur, dan tempat tidur.
+- Data karyawan/magang dan riwayat penugasan.
+- Assign, transfer, move-out, perpanjangan, dan peringatan jatuh tempo.
+- Fasilitas, aturan, jadwal tugas, pimpinan kamar, dan maintenance.
+- Impor spreadsheet dengan pratinjau serta integrasi API karyawan (opsional).
+- Media Cloudinary, laporan, audit log, dan layout 2D.
+- Perbandingan hosting cloud, on-premises, dan hybrid.
+
+**Di luar lingkup:** pembayaran sewa, penggajian, absensi, aplikasi seluler native, dan kebijakan hukum/ketenagakerjaan.
+
+---
+
+## 3. Manfaat yang Diharapkan
+
+- Satu sumber data untuk hunian karyawan dan magang.
+- Kapasitas dan occupancy dapat diaudit sampai tingkat tempat tidur.
+- Perpindahan dan keluar-masuk memiliki riwayat yang dapat ditelusuri.
+- Input ganda berkurang melalui impor dan integrasi.
+- Operasional fasilitas dan maintenance lebih tertata.
+- Laporan manajemen lebih cepat dan dapat dipercaya.
+- Akses data dibatasi berdasarkan peran dan scope.
+
+---
+
+## 4. Ukuran Keberhasilan
+
+| Ukuran | Target awal |
+|---|---|
+| Assignment aktif dapat ditelusuri ke tempat tidur | 100% |
+| Unit aktif tanpa konfigurasi tempat tidur | 0 |
+| Perpindahan tanpa riwayat | 0 |
+| Duplikat karyawan berdasarkan NIK/external_id | 0 |
+| Overbooking tempat tidur | 0 |
+| Laporan bulanan | Tersedia tanpa rekap manual |
+| Waktu check-in | Turun dibanding proses manual (baseline perlu diukur) |
+
+Angka target di atas adalah **usulan**; baseline dan SLA harus ditetapkan manajemen.
+
+---
+
+## 5. Prinsip Pelaksanaan
+
+1. **Jangan memutar ulang migrasi lama.** Skema live menjadi baseline baru.
+2. **Perbaiki otorisasi lebih dulu.** Koneksi database saat ini melewati RLS.
+3. **Jangan menebak denah.** Kamar tidur dan tempat tidur harus dikonfirmasi dari lapangan.
+4. **Riwayat tidak dihapus.** Data lama diarsipkan, bukan dihapus permanen.
+5. **Satu topik, satu sumber kebenaran.** Dokumen bernomor ini adalah ringkasan; dokumen kanonik memuat detail.
+
+---
+
+## 6. Keputusan yang Dibutuhkan Manajemen
+
+1. Apakah hierarki tower → unit → kamar tidur → tempat tidur sesuai kondisi lapangan?
+2. Apakah data lama direkonstruksi atau riwayat dimulai saat go-live?
+3. Siapa yang berwenang atas assignment, perpindahan, dan penghapusan data?
+4. Apakah Admin Area/Admin Unit diperlukan selain Super Admin?
+5. Apakah penghuni memiliki akun login?
+6. Apakah impor dan integrasi API karyawan masuk MVP?
+7. Apakah WhatsApp diperlukan di fase awal?
+8. Hosting mana yang dipilih: cloud, on-premises, atau hybrid?
+9. Berapa target RPO/RTO dan masa retensi data?
+
+---
+
+## 7. Tautan
+
+- Kebutuhan lengkap: [`docs/PRD.md`](./PRD.md)
+- Model data dan ERD: [`docs/DATABASE.md`](./DATABASE.md)
+- Alur pengguna: [`docs/03-user-flows.md`](./03-user-flows.md)
+- Arsitektur: [`docs/05-arsitektur-dan-keputusan-teknologi.md`](./05-arsitektur-dan-keputusan-teknologi.md)
+- Roadmap: [`docs/06-roadmap-pengembangan.md`](./06-roadmap-pengembangan.md)
+- Audit: [`docs/reports/analysis/08-audit-dokumentasi-dan-konsep.md`](./reports/analysis/08-audit-dokumentasi-dan-konsep.md)

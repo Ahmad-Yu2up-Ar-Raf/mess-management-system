@@ -1,166 +1,228 @@
-# 3. Alur Pengguna (User Flows)
+# 3. Alur Pengguna
 
-Sistem Manajemen Asrama Karyawan dan Magang (PKL) — PT Four Best Synergy.  
-Usulan dokumen dan analisis saja. Tidak ada perubahan kode, database, atau dependensi.
+**PT Four Best Synergy — Sistem Manajemen Asrama Karyawan dan Magang (PKL)**
+**Tanggal:** 9 Desember 2026
+**Status:** ringkasan alur. Aturan dan kontrak detail ada di [`docs/PRD.md`](./PRD.md) dan [`docs/API_CONTRACTS.md`](./API_CONTRACTS.md).
 
-**Hubungan dengan dokumen lain:** melihat ke `01-consep-dan-ringkasan-eksekutif.md` dan `02-prd.md`.
-
----
-
-## Convensi Status
-
-- **Current (verified):** Alur yang sudah ada di aplikasi Manajemen Mess saat ini.
-- **Proposed:** Alur baru yang diusulkan.
-- **Needs confirmation:** Detail yang perlu disetujui oleh pemangku kepentingan.
-
-Semua diagram menggunakan Mermaid.
+> **Label:** **Kondisi saat ini (terverifikasi)** · **Usulan** · **Perlu konfirmasi**
+>
+> Diagram di bawah memakai Mermaid dan ditampilkan oleh penampil Markdown yang mendukung Mermaid.
 
 ---
 
-## 1. Alur Admin Sistem
-
-Admin mengelola seluruh data mess, kamar, karyawan, dan pengaturan akses.
+## 1. Peta Alur per Peran
 
 ```mermaid
 flowchart TD
-    A[Mulai: Login Admin] --> B[Dashboard: ringkasan kapasitas mess & kamar]
-    B --> C{Pilih aksi}
-    C -->|Kelola Mess| D[Tambah/Ubah/Nonaktifkan mess]
-    C -->|Kelola Kamar| E[Tambah/Ubah kamar di mess]
-    C -->|Kelola Karyawan| F[Tambah/Ubah data karyawan & magang]
-    C -->|Lihat Laporan| G[Laporan kapasitas & distribusi]
+    Login["Login Supabase Auth"] --> Guard{"Profil lengkap?"}
+    Guard -->|Belum| Onboarding["Onboarding profil"]
+    Guard -->|Sudah| Dashboard["Dashboard sesuai peran"]
+
+    Dashboard --> Admin["Admin Operasional"]
+    Dashboard --> Facility["Staf Fasilitas"]
+    Dashboard --> Leader["Pimpinan Kamar"]
+    Dashboard --> Resident["Penghuni"]
+    Dashboard --> Auditor["Auditor"]
+
+    Admin --> A1["Kelola tower, unit, kamar tidur, bed"]
+    Admin --> A2["Assign, transfer, move-out"]
+    Admin --> A3["Impor dan review konflik"]
+    Admin --> A4["Laporan dan audit"]
+
+    Facility --> F1["Fasilitas dan kondisi unit"]
+    Facility --> F2["Tiket maintenance"]
+
+    Leader --> L1["Jadwal tugas kamar"]
+    Leader --> L2["Lapor kondisi dan kerusakan"]
+
+    Resident --> R1["Lihat hunian sendiri"]
+    Resident --> R2["Lihat aturan dan jadwal"]
+    Resident --> R3["Lapor masalah"]
+
+    Auditor --> AU1["Lihat data dan audit, read-only"]
+```
+
+**Status:** login, onboarding, dan dashboard dasar ada (**Kondisi saat ini**). Pembatasan menu per peran dan seluruh alur baru adalah **Usulan**.
+
+---
+
+## 2. Assign / Move-in Penghuni ke Tempat Tidur (Usulan)
+
+```mermaid
+flowchart TD
+    A["Admin membuka unit"] --> B["Pilih bed yang tersedia"]
+    B --> C{"Bed aktif dan kosong?"}
+    C -->|Tidak| D["Tolak 409: bed tidak tersedia"]
     D --> B
-    E --> B
-    F --> H[Tetapkan pindahkan karyawan ke kamar]
-    H --> I[Simpan riwayat penugasan kamar]
-    I --> B
-    G --> B
+    C -->|Ya| E{"Penghuni aktif dan belum punya assignment?"}
+    E -->|Tidak| F["Tolak 409: konflik penghuni"]
+    F --> A
+    E -->|Ya| G{"Gender dan kebijakan unit sesuai?"}
+    G -->|Tidak| H["Tolak dengan alasan jelas"]
+    H --> A
+    G -->|Ya| I["Kunci bed dan penghuni dalam transaksi"]
+    I --> J["Buat assignment aktif"]
+    J --> K["Catat audit log"]
+    K --> L["Occupancy dan dashboard diperbarui"]
 ```
 
-**Tangkung jawab admin:** menambah mess baru, menetapkan kapasitas kamar, memindahkan karyawan antar kamar, mengelola hak akses pengguna.
+**Status:** penempatan saat ini hanya mengisi `employes.roomId` tanpa riwayat (**Kondisi saat ini**). Constraint, transaksi, dan audit adalah **Usulan**.
 
-**Status:** Dasar login dan dashboard ada (**Current**). Riwayat penugasan dan manajemen kamar detail adalah **Proposed**.
+**Penjadwalan:** move-in dapat dicatat dengan tanggal mulai di masa depan dan status `scheduled`; status menjadi `active` setelah check-in dikonfirmasi. Apakah alur ini diperlukan masih **Perlu konfirmasi**.
 
 ---
 
-## 2. Alur Staf Fasilitas / Gudang
-
-Staf memantau kondisi fisik asrama: fasilitas kamar, aturan, dan kepatuhan.
+## 3. Transfer Antar Kamar/Unit (Usulan)
 
 ```mermaid
 flowchart TD
-    A[Mulai: Login Staf Fasilitas] --> B[Daftar kamar yang dipantau]
-    B --> C[Pilih kamar]
-    C --> D[Lihat fasilitas & aturan kamar]
-    D --> E{Perlu pembaruan?}
-    E -->|Ya| F[Perbarui status fasilitas: baik / rusak / diperbaiki]
-    E -->|Tidak| G[Selesai]
+    A["Admin memilih penghuni"] --> B["Lihat assignment aktif"]
+    B --> C["Pilih bed tujuan dan tanggal efektif"]
+    C --> D{"Bed tujuan tersedia?"}
+    D -->|Tidak| E["Tolak 409 dan tampilkan alternatif"]
+    E --> C
+    D -->|Ya| F["Konfirmasi ringkasan perpindahan"]
+    F --> G{"Admin menyetujui?"}
+    G -->|Tidak| B
+    G -->|Ya| H["Transaksi: tutup assignment lama"]
+    H --> I["Buat assignment baru"]
+    I --> J["Catat audit dari bed lama ke bed baru"]
+    J --> K["Riwayat kedua unit diperbarui"]
+```
+
+**Aturan:** assignment lama berstatus `transferred`, assignment baru berstatus `active`; tidak ada celah waktu yang tidak tercatat. Jika transaksi gagal, seluruh perubahan dibatalkan.
+
+**Status:** perpindahan saat ini menimpa `roomId` tanpa riwayat (**Kondisi saat ini**). Alur di atas adalah **Usulan**.
+
+---
+
+## 4. Move-out dan Assignment Kedaluwarsa (Usulan)
+
+```mermaid
+flowchart TD
+    A["Assignment aktif"] --> B{"Tanggal rencana keluar terlewati?"}
+    B -->|Ya| C["Masuk daftar perlu tindakan"]
+    B -->|Tidak| D["Tetap aktif"]
+    C --> E["Admin meninjau"]
+    D --> E
+    E --> F{"Keputusan admin"}
+    F -->|Perpanjang| G["Perbarui planned end dan catat alasan"]
+    F -->|Move-out| H["Tutup assignment: tanggal dan alasan"]
+    F -->|Transfer| I["Jalankan alur transfer"]
+    H --> J["Bed menjadi tersedia"]
+    G --> D
+    I --> J
+```
+
+**Aturan:** sistem tidak mengeluarkan penghuni otomatis. Assignment yang sudah selesai tetap tersimpan sebagai riwayat. Lease unit yang berakhir juga hanya memicu peringatan.
+
+**Status:** **Usulan**; saat ini tidak ada tanggal masuk/keluar maupun status assignment.
+
+---
+
+## 5. Maintenance dan Fasilitas (Usulan)
+
+```mermaid
+flowchart TD
+    A["Penghuni atau staf menemukan kerusakan"] --> B["Buat tiket: judul, deskripsi, prioritas"]
+    B --> C["Tautkan ke unit, kamar tidur, bed, atau fasilitas"]
+    C --> D["Unggah foto via Cloudinary"]
+    D --> E["Status open"]
+    E --> F["Staf fasilitas mengambil tiket"]
+    F --> G["Status in_progress"]
+    G --> H{"Perbaikan selesai?"}
+    H -->|Ya| I["Catat resolusi dan status resolved"]
+    H -->|Tidak| J["Tunda atau eskalasi dengan catatan"]
+    J --> G
+    I --> K["Riwayat dan laporan diperbarui"]
+```
+
+**Aturan:** jika bed ditandai out-of-service, penghuni harus dipindahkan dengan riwayat; status bed tidak boleh dikembalikan otomatis tanpa keputusan admin. Foto tidak boleh memuat data sensitif yang tidak diperlukan.
+
+**Status:** **Usulan**; belum ada tiket maintenance atau integrasi Cloudinary.
+
+---
+
+## 6. Impor Spreadsheet (Usulan)
+
+```mermaid
+flowchart TD
+    A["Admin mengunggah CSV atau XLSX"] --> B["Petakan kolom ke field"]
+    B --> C["Validasi tipe, format, enum, dan referensi"]
+    C --> D["Deteksi duplikat internal dan terhadap database"]
+    D --> E["Pratinjau: jumlah valid, invalid, konflik"]
+    E --> F{"Admin memutuskan"}
+    F -->|Batal| G["Tidak ada data ditulis"]
+    F -->|Commit| H["Simpan batch dan baris valid yang disetujui"]
+    H --> I["Catat error per baris dan audit"]
+    I --> J["Unduh laporan error"]
+```
+
+**Aturan:** commit harus idempotent, tidak boleh ada commit parsial diam-diam, dan impor tidak boleh membuat assignment. Konflik duplikat ditampilkan untuk dipilih: lewati, gabung, atau perbarui.
+
+**Status:** **Usulan**; saat ini data diinput manual.
+
+---
+
+## 7. Review Integrasi API Karyawan (Usulan)
+
+```mermaid
+flowchart TD
+    A["Sistem mengambil data dari API perusahaan"] --> B["Petakan external_id dan field"]
+    B --> C{"Data cocok dengan master?"}
+    C -->|Ya| D["Perbarui field yang diizinkan"]
+    C -->|Tidak| E["Buat konflik untuk ditinjau"]
+    E --> F["Admin memilih: terima, tolak, atau tunda"]
+    D --> G["Catat log sinkronisasi"]
     F --> G
-    C --> H[Laporkan kondisi kamar ke pimpinan kamar]
-    H --> B
+    G --> H["Assignment dan peran tidak berubah"]
 ```
 
-**Tangkung jawab staf fasilitas:** memantau dan memperbarui status fasilitas kamar, melaporkan kerusakan, memastikan aturan hunian dipatuhi.
+**Aturan:** integrasi hanya boleh menulis data karyawan; tidak boleh membuat atau mengubah assignment, peran, atau data keuangan. Setiap sinkronisasi harus idempotent dan tercatat.
 
-**Status:** **Proposed** (belum ada di aplikasi saat ini).
+**Status:** **Perlu konfirmasi**; ketersediaan, format, dan pemilik API perusahaan belum diketahui.
 
 ---
 
-## 3. Alur Pimpinan Kamar (Room Leader)
-
-Pimpinan kamar mengelola jadwal tugas harian dan melaporkan kondisi kamar.
+## 8. Pimpinan Kamar dan Jadwal Tugas (Usulan)
 
 ```mermaid
 flowchart TD
-    A[Mulai: Login Pimpinan Kamar] --> B[Dashboard tugas kamar saya]
-    B --> C[Lihat jadwal tugas kebersihan harian/mingguan]
-    C --> D[Tetapkan tugas kepada penghuni kamar]
-    D --> E[Pantau penyelesaian tugas]
-    E --> F{Semua tugas selesai?}
-    F -->|Ya| G[Tandai kamar layak]
-    F -->|Tidak| H[Peringatkan penghuni / laporkan ke staf]
-    G --> B
-    H --> B
-    B --> I[Laporkan kondisi kamar & kerusakan]
-    I --> B
+    A["Admin menunjuk pimpinan kamar"] --> B["Simpan masa jabatan"]
+    B --> C["Pimpinan membuat jadwal tugas"]
+    C --> D["Penghuni melihat tugasnya"]
+    D --> E{"Tugas selesai?"}
+    E -->|Ya| F["Tandai selesai"]
+    E -->|Tidak| G["Peringatkan atau laporkan ke staf"]
+    F --> H["Riwayat tugas kamar"]
+    G --> H
 ```
 
-**Tangkung jawab pimpinan kamar:** membuat dan memantau jadwal tugas kamar, menjadi kontak utama untuk kondisi kamar.
+**Aturan:** satu pimpinan aktif per kamar; pimpinan harus penghuni aktif di kamar tersebut; masa jabatan berakhir saat pindah atau keluar.
 
-**Status:** **Proposed** (peran pimpinan kamar belum ada di aplikasi saat ini).
+**Status:** **Usulan**; belum ada peran pimpinan kamar atau jadwal tugas.
 
 ---
 
-## 4. Alur Karyawan dan Magang (PKL)
-
-Karyawan melihat data hunian dan aturan tempat tinggalnya.
+## 9. Penghuni Melihat Hunian Sendiri (Usulan)
 
 ```mermaid
 flowchart TD
-    A[Mulai: Login Karyawan / Magang] --> B[Profil hunian saya]
-    B --> C[Lihat detail kamar & mess tempat tinggal]
-    C --> D[Lihat aturan hunian kamar]
-    C --> E[Lihat jadwal tugas kamar saya]
-    D --> F[Selesai]
-    E --> F
+    A["Penghuni login"] --> B["Profil hunian saya"]
+    B --> C["Lihat tower, unit, kamar tidur, dan bed"]
+    B --> D["Lihat aturan yang berlaku"]
+    B --> E["Lihat jadwal tugas saya"]
+    B --> F["Laporkan kerusakan"]
+    F --> G["Tiket maintenance dibuat"]
 ```
 
-**Tangkung jawab karyawan/magang:** mengikuti aturan kamar, menyelesaikan tugas yang ditetapkan, melaporkan kerusakan kepada pimpinan kamar.
-
-**Status:** Login dan profil dasar ada (**Current**). Lihat aturan dan jadwal tugas kamar adalah **Proposed**.
+**Status:** login dan profil dasar ada (**Kondisi saat ini**). Data hunian, aturan, jadwal, dan laporan adalah **Usulan**; apakah penghuni memiliki akun login masih **Perlu konfirmasi**.
 
 ---
 
-## 5. Alur Integrasi Sistem (API Karyawan Perusahaan)
+## 10. Tautan
 
-Data karyawan dari API perusahaan disinkronkan ke sistem asrama.
-
-```mermaid
-flowchart TD
-    A[API Perusahaan: data karyawan terbaru] --> B[Sistem Asrama: ambil data via API]
-    B --> C{Data cocok?}
-    C -->|Ya| D[Sinkronkan: nama, NIK, status karyawan]
-    C -->|Tidak| E[Tandai untuk ditinjau admin]
-    D --> F[Buat/perbarui profil karyawan di sistem asrama]
-    E --> G[Admin meninjau & menyetujui manual]
-    G --> F
-    F --> H[Karyawan dapat ditugaskan ke kamar]
-```
-
-**Catatan keamanan:** integrasi API hanya boleh menulis data karyawan, tidak boleh mengubah akses atau hapus data hunian yang ada.
-
-**Status:** **Needs confirmation** — belum diketahui apakah perusahaan memiliki API karyawan dan format datanya.
-
----
-
-## 6. Alur Pindah Kamar (Riwayat Penugasan)
-
-Saat karyawan dipindahkan dari kamar lama ke kamar baru.
-
-```mermaid
-flowchart TD
-    A[Admin pilih karyawan] --> B[Pilih kamar tujuan]
-    B --> K{Kamar tujuan masih ada slot?}
-    K -->|Tidak| L[Tolak: kamar penuh, pilih kamar lain]
-    K -->|Ya| M[Catat tanggal selesai di kamar lama]
-    M --> N[Buat catatan penugasan baru di kamar tujuan dengan tanggal mulai]
-    N --> O[Perbarui kamar saat ini karyawan = kamar tujuan]
-    O --> P[Simpan riwayat penugasan kamar]
-    P --> Q[Selesai]
-    L --> B
-```
-
-**Status:** Pindah kamar saat ini hanya menimpa `roomId` tanpa riwayat (**Current**). Alur dengan riwayat penugasan adalah **Proposed**.
-
----
-
-## Catatan Verifikasi
-
-| Pernyataan | Sumber | Status |
-|---|---|---|
-| Login Supabase Auth, `profiles.id = auth.users.id` | `src/db/schema.ts` | **Current (verified)** |
-| Admin mengelola mess, kamar, karyawan | `src/app/dashboard/*` | **Current (verified)** |
-| Setiap karyawan hanya punya satu `roomId`, tanpa riwayat | `src/db/schema.ts`, `src/db/relations.ts` | **Current (verified)** |
-| Fasilitas kamar, aturan, jadwal tugas, pimpinan kamar belum ada | Audit kode | **Current (verified)** |
-| Semua alur di atas kecuali yang ditandai Current | Usulan | **Proposed** |
-| Integrasi API karyawan perusahaan | `docs/TASK.md` | **Needs confirmation** |
+- Kebutuhan dan aturan: [`docs/PRD.md`](./PRD.md)
+- API assignment: [`docs/API_CONTRACTS.md`](./API_CONTRACTS.md)
+- Model data: [`docs/DATABASE.md`](./DATABASE.md)
+- Design system dan aksesibilitas: [`docs/DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md)
