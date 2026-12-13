@@ -308,6 +308,13 @@
       "source": "shadcn-ui/ui",
       "sourceType": "github"
     },
+    "stack-diagram": {
+      "commit": "7165b892bfabc6541da626d64e2821d6e007f971",
+      "computedHash": "665cd1991a1e4eb4a756d429744c84674d1c058da3124e5144ae4f27252c5f3e",
+      "skillPath": "skills/stack-diagram/SKILL.md",
+      "source": "caru-ini/stack-diagram",
+      "sourceType": "github"
+    },
     "supabase": {
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
       "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
