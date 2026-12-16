@@ -20,7 +20,7 @@ Prinsip yang diusulkan:
 4. **Data pribadi dilindungi.** NIK, telepon, alamat, dan foto hanya untuk peran berwenang.
 5. **Data tidak dihapus sembarangan.** Data yang memiliki riwayat diarsipkan sesuai kebijakan retensi.
 
-**Perlu konfirmasi:** kebijakan retensi data, dasar pemrosesan data pribadi, dan siapa yang berwenang menyetujui akses.
+Ketentuan rinci mengenai retensi data, dasar pemrosesan data pribadi, dan wewenang persetujuan akses dicatat pada `08-pertanyaan-konfirmasi.pdf`.
 
 ---
 
@@ -35,7 +35,7 @@ Prinsip yang diusulkan:
 | Kebutuhan tim IT | Rendah | Tinggi | Sedang |
 | Biaya awal | Langganan | Perangkat + operasional | Campuran |
 
-**Usulan awal:** gunakan cloud terkelola untuk pilot agar tim fokus pada kebenaran data dan alur kerja. Rancang data agar dapat dipindahkan jika perusahaan memilih on-premises di kemudian hari. Keputusan hosting **belum diambil** dan perlu mempertimbangkan kebijakan data perusahaan.
+**Usulan awal:** gunakan cloud terkelola untuk pilot agar tim fokus pada kebenaran data dan alur kerja. Data dirancang agar dapat dipindahkan jika perusahaan memilih on-premises di kemudian hari. Pilihan hosting final dan pemilik infrastruktur dicatat pada `08-pertanyaan-konfirmasi.pdf`.
 
 ---
 
@@ -49,9 +49,9 @@ Batas yang diusulkan:
 - Data yang diambil: identitas, status kerja, tanggal masuk/selesai, unit kerja.
 - Sistem mess **tidak** mengubah data HR.
 - Konflik data ditampilkan untuk ditinjau admin, bukan digabung otomatis.
-- Integrasi **bukan** syarat untuk memulai pilot.
+- Integrasi **bukan** syarat untuk memulai pilot dan bergantung pada ketersediaan API di perusahaan.
 
-**Perlu konfirmasi:** ketersediaan API, format, pemilik data, dan siapa yang bertanggung jawab jika terjadi perbedaan data.
+Pertanyaan mengenai ketersediaan dan pemilik API dicatat pada `08-pertanyaan-konfirmasi.pdf`.
 
 ---
 
@@ -65,25 +65,23 @@ Ketentuan yang diusulkan:
 - Penerima harus memberikan persetujuan dan dapat berhenti berlangganan.
 - Pesan memakai template yang disetujui dan hanya memuat informasi yang diperlukan.
 - Status pengiriman dicatat; kegagalan tidak hilang tanpa jejak.
-- Biaya bergantung penyedia dan kategori pesan — **perlu konfirmasi**.
+- Struktur biaya mengikuti penyedia dan kategori pesan yang dipilih.
 
-Alternatif yang lebih murah untuk tahap awal: notifikasi di dalam aplikasi dan email.
-
----
-
-## 5. Keputusan yang dibutuhkan
-
-1. Apakah data penghuni boleh disimpan di cloud, atau harus di jaringan perusahaan?
-2. Siapa pemilik infrastruktur, backup, dan pemulihan data?
-3. Berapa lama data pribadi disimpan?
-4. Apakah API karyawan tersedia dan siapa pemiliknya?
-5. Apakah WhatsApp termasuk kebutuhan tahap awal?
-6. Apakah kredensial yang pernah terekspos sudah dicabut dan diganti?
+Alternatif yang lebih murah untuk tahap awal adalah notifikasi di dalam aplikasi dan email. Ketentuan penyedia dan anggaran dicatat pada `08-pertanyaan-konfirmasi.pdf`.
 
 ---
 
-## 6. Tautan
+## 5. Tindakan keamanan yang disarankan
 
-- Arsitektur teknis: [`docs/context/04-architecture.md`](../context/04-architecture.md)
-- Integrasi: [`docs/context/09-integrations.md`](../context/09-integrations.md)
-- Rencana pengembangan: [06-roadmap-dan-estimasi.md](06-roadmap-dan-estimasi.md)
+1. Kredensial yang pernah terekspos harus dicabut dan diganti.
+2. Rahasia aplikasi disimpan di pengelola rahasia, bukan di repositori atau dokumen.
+3. Backup data dijadwalkan, dienkripsi, dan diuji pemulihannya.
+4. Akses ke data pribadi dibatasi sesuai peran dan wilayah kerja.
+5. Setiap perubahan penting dicatat dalam riwayat perubahan.
+
+---
+
+## 6. Dokumen terkait
+
+- `06-roadmap-dan-estimasi.pdf` — rencana pengembangan dan risiko
+- `08-pertanyaan-konfirmasi.pdf` — pertanyaan, asumsi, dan keputusan terbuka 

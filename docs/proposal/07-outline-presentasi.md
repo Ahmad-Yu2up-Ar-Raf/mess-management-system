@@ -8,13 +8,12 @@
 
 ## 1. Tujuan presentasi
 
-Meminta manajemen PT Four Best Synergy untuk:
+Presentasi memperkenalkan konsep sistem manajemen mess dan penghuni kepada manajemen:
 
-1. Menyetujui arah pengembangan sistem manajemen mess dan penghuni.
-2. Menetapkan struktur lokasi: mess → unit → kamar → tempat tidur.
-3. Menetapkan kebijakan hunian dan pengguna sistem.
-4. Menetapkan cakupan pilot dan target waktu yang realistis.
-5. Menetapkan hosting, pemilik data, dan pemilik keputusan.
+1. Memahami latar belakang dan masalah saat ini.
+2. Memahami konsep, manfaat, pengguna, alur, dan model data yang diusulkan.
+3. Melihat opsi hosting, integrasi, rencana pengembangan, dan target waktu.
+4. Mengetahui pertanyaan dan keputusan yang perlu ditinjau pada `08-pertanyaan-konfirmasi.pdf`.
 
 **Audiens:** manajemen, HRD, pengelola mess, tim IT.
 **Durasi:** 25–30 menit, termasuk tanya jawab.
@@ -26,7 +25,7 @@ Meminta manajemen PT Four Best Synergy untuk:
 | Slide | Judul | Isi inti |
 | --- | --- | --- |
 | 1 | Judul | Sistem Manajemen Mess dan Penghuni, PT Four Best Synergy, presenter, tanggal |
-| 2 | Agenda | Latar belakang, masalah, usulan, manfaat, fitur, alur, data, rencana, keputusan |
+| 2 | Agenda | Latar belakang, masalah, usulan, manfaat, fitur, alur, data, rencana, langkah berikutnya |
 | 3 | Latar belakang | Mess sebagai hunian karyawan dan magang; pencatatan masih manual |
 | 4 | Masalah saat ini | Data tersebar, riwayat hilang, kapasitas tidak akurat, laporan lambat |
 | 5 | Dampak | Sulit menjawab siapa di mana, risiko penempatan ganda, pekerjaan harian tidak tertib |
@@ -38,7 +37,7 @@ Meminta manajemen PT Four Best Synergy untuk:
 | 11 | Operasional harian | Fasilitas, aturan, jadwal tugas, pelaporan kerusakan |
 | 12 | Fitur pendukung | Impor data, denah, papan penempatan, galeri foto |
 | 13 | Rencana | Tahapan, target pilot terbatas, syarat yang harus dipenuhi |
-| 14 | Keputusan | Hal yang diminta persetujuannya dan langkah berikutnya |
+| 14 | Langkah berikutnya | Ringkasan dan daftar pertanyaan/keputusan pada `08-pertanyaan-konfirmasi.pdf` |
 
 ---
 
@@ -49,45 +48,33 @@ Meminta manajemen PT Four Best Synergy untuk:
 3. Konsepnya sederhana: setiap orang terhubung ke satu tempat tidur, dan setiap perpindahan tercatat.
 4. Target akhir Januari hanya realistis untuk **pilot terbatas**; seluruh fitur membutuhkan waktu lebih panjang.
 5. Integrasi karyawan dan WhatsApp bersifat opsional, bukan syarat pilot.
-6. Biaya, SLA, dan kebijakan retensi data belum ditetapkan.
+6. Angka biaya, SLA, dan kebijakan retensi data dicatat sebagai hal yang belum ditetapkan pada `08-pertanyaan-konfirmasi.pdf`.
 
 ---
 
-## 4. Pertanyaan yang mungkin muncul
-
-| Pertanyaan | Jawaban singkat |
-| --- | --- |
-| Mengapa tidak langsung menambah fitur? | Fitur di atas data yang salah akan memperbesar masalah. Fondasi dan data inti harus lebih dulu. |
-| Apakah data lama hilang? | Tidak. Data lama diarsipkan dan diverifikasi; data yang tidak jelas ditandai untuk ditinjau. |
-| Berapa biayanya? | Belum dapat dijawab tanpa lingkup, hosting, dan vendor yang disetujui. |
-| Kapan selesai? | Pilot terbatas mungkin akhir Januari dengan syarat ketat; seluruh fitur perlu beberapa bulan. |
-| Apakah penghuni perlu akun? | Belum diputuskan; termasuk pertanyaan terbuka. |
-| Apakah data pribadi aman? | Akses dapat diatur sesuai peran dan riwayat perubahan, tetapi kebijakan retensi dan hosting harus diputuskan lebih dulu. |
-| Apakah sistem bisa tanpa internet? | Bisa, jika memilih on-premises atau hybrid; keputusan belum diambil. |
-
----
-
-## 5. Catatan presentasi
+## 4. Catatan presentasi
 
 - Gunakan bahasa sederhana; jelaskan istilah saat pertama muncul.
-- Pisahkan kondisi saat ini, usulan, dan hal yang masih perlu dikonfirmasi.
+- Pisahkan kondisi saat ini, usulan, dan hal yang masih terbuka pada `08-pertanyaan-konfirmasi.pdf`.
+- Rujuk `08-pertanyaan-konfirmasi.pdf` untuk pertanyaan dan keputusan terbuka.
 - Jangan menjanjikan fitur, integrasi, biaya, atau tanggal yang belum disetujui.
 - Jangan menampilkan kredensial atau data pribadi penghuni.
 - Akhiri dengan keputusan konkret yang diminta, bukan hanya ringkasan.
 
 ---
 
-## 6. Penutup yang disarankan
+## 5. Penutup yang disarankan
 
 > "Kami meminta persetujuan untuk memulai perbaikan fondasi dan pilot terbatas. Pilot ini akan membuktikan bahwa data hunian dapat dipercaya sampai tingkat tempat tidur. Fitur lain akan diusulkan kembali setelah pilot dievaluasi."
 
 ---
 
-## 7. Tautan
+## 6. Dokumen terkait
 
-- Ringkasan usulan: [01-ringkasan-eksekutif.md](01-ringkasan-eksekutif.md)
-- Pengguna dan alur: [02-peran-dan-alur.md](02-peran-dan-alur.md)
-- Fitur: [03-fitur.md](03-fitur.md)
-- Konsep data: [04-model-data.md](04-model-data.md)
-- Keamanan dan hosting: [05-hosting-integrasi-keamanan.md](05-hosting-integrasi-keamanan.md)
-- Rencana pengembangan: [06-roadmap-dan-estimasi.md](06-roadmap-dan-estimasi.md)
+- `01-ringkasan-eksekutif.pdf` — ringkasan usulan
+- `02-peran-dan-alur.pdf` — pengguna dan alur kerja
+- `03-fitur.pdf` — fitur dan prioritas
+- `04-model-data.pdf` — konsep data
+- `05-hosting-integrasi-keamanan.pdf` — keamanan, hosting, dan integrasi
+- `06-roadmap-dan-estimasi.pdf` — rencana pengembangan
+- `08-pertanyaan-konfirmasi.pdf` — pertanyaan, asumsi, dan keputusan terbuka

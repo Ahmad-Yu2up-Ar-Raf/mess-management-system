@@ -4,7 +4,7 @@
 **Status:** usulan perencanaan. Bukan komitmen tanggal atau anggaran.
 **Tanggal:** 16 Desember 2026.
 
-> Semua perkiraan bersifat **indikatif** dan bergantung pada keputusan serta data yang tersedia.
+> Semua perkiraan bersifat **indikatif** dan bergantung pada asumsi serta ketersediaan data. Asumsi dan pertanyaan yang perlu dikonfirmasi dicatat pada `08-pertanyaan-konfirmasi.pdf`.
 
 ---
 
@@ -59,19 +59,7 @@ Jika salah satu syarat tidak terpenuhi, target harus digeser.
 
 ---
 
-## 4. Keputusan sebelum mulai
-
-1. Setujui struktur mess → unit → kamar → tempat tidur.
-2. Setujui pengguna dan peran minimum untuk pilot.
-3. Setujui kebijakan gender dan masa tinggal.
-4. Setujui apakah data lama direkonstruksi.
-5. Setujui hosting pilot dan pemilik infrastruktur.
-6. Setujui cakupan pilot dan target waktu yang realistis.
-7. Pastikan kredensial yang pernah terekspos sudah dicabut.
-
----
-
-## 5. Risiko utama
+## 4. Risiko utama
 
 | Risiko | Dampak | Mitigasi usulan |
 | --- | --- | --- |
@@ -85,8 +73,9 @@ Jika salah satu syarat tidak terpenuhi, target harus digeser.
 
 ---
 
-## 6. Tautan
+## 5. Dokumen terkait
 
-- Fitur dan prioritas: [03-fitur.md](03-fitur.md)
-- Keamanan dan hosting: [05-hosting-integrasi-keamanan.md](05-hosting-integrasi-keamanan.md)
-- Presentasi: [07-outline-presentasi.md](07-outline-presentasi.md)
+- `03-fitur.pdf` — fitur dan prioritas
+- `05-hosting-integrasi-keamanan.pdf` — keamanan, hosting, dan integrasi
+- `07-outline-presentasi.pdf` — susunan presentasi
+- `08-pertanyaan-konfirmasi.pdf` — pertanyaan, asumsi, dan keputusan terbuka

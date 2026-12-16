@@ -116,7 +116,7 @@ Start at [`docs/README.md`](docs/README.md).
 
 | Path | Language | Purpose |
 | --- | --- | --- |
-| [`docs/proposal/`](docs/proposal/README.md) | Indonesian | Company-facing proposal: problem, features, data model, hosting, roadmap |
+| [`docs/proposal/`](docs/proposal/README.md) | Indonesian | Company-facing proposal: background, features, data model, hosting, roadmap; open questions in `08-pertanyaan-konfirmasi.md` |
 | [`docs/context/`](docs/context/README.md) | English | Developer/agent context: requirements, flows, architecture, API, database, design |
 
 ### Historical material

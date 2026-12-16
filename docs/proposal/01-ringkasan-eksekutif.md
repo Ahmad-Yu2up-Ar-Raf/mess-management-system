@@ -10,7 +10,7 @@
 
 PT Four Best Synergy menyediakan mess sebagai tempat tinggal bagi karyawan dan peserta magang/PKL. Mess tersebar di beberapa lokasi, terdiri dari unit dan kamar, dan dihuni secara bergantian mengikuti kebutuhan operasional.
 
-Berdasarkan informasi dari pihak internal, perusahaan **belum memiliki aplikasi** untuk mengelola dan memantau mess beserta karyawan yang menempatinya. Pencatatan dilakukan melalui spreadsheet, pesan chat, dan catatan manual masing-masing pengelola. Informasi ini belum diverifikasi secara independen dan perlu dikonfirmasi.
+Berdasarkan informasi dari pihak internal, perusahaan **belum memiliki aplikasi** untuk mengelola dan memantau mess beserta karyawan yang menempatinya. Pencatatan dilakukan melalui spreadsheet, pesan chat, dan catatan manual masing-masing pengelola. Informasi ini belum diverifikasi secara independen.
 
 Kondisi ini masih dapat ditangani saat jumlah mess dan penghuni sedikit. Namun semakin banyak lokasi, unit, dan orang yang keluar-masuk, semakin sulit memastikan data tetap akurat.
 
@@ -73,7 +73,7 @@ Yang membedakan dari pencatatan manual:
 | Data penghuni lebih konsisten | Impor tervalidasi dan integrasi opsional mengurangi input ganda |
 | Laporan lebih dipercaya | Angka dihitung dari data aktif, bukan rekap manual |
 
-Manfaat di atas adalah **usulan** dan belum diukur. Baseline operasional saat ini perlu diukur sebelum target penurunan waktu atau biaya ditetapkan.
+Manfaat di atas adalah **usulan** dan belum diukur. Baseline operasional saat ini dicatat sebagai bahan evaluasi pada tahap awal pengembangan.
 
 ---
 
@@ -103,7 +103,7 @@ Manfaat di atas adalah **usulan** dan belum diukur. Baseline operasional saat in
 
 ## 7. Ukuran keberhasilan
 
-Target berikut adalah **usulan**; angka final dan baseline **perlu konfirmasi**.
+Target berikut adalah **usulan**, bukan komitmen.
 
 | Ukuran | Target usulan |
 | --- | --- |
@@ -116,24 +116,18 @@ Target berikut adalah **usulan**; angka final dan baseline **perlu konfirmasi**.
 
 ---
 
-## 8. Keputusan yang diminta
+## 8. Langkah berikutnya
 
-1. Menyetujui arah pengembangan sistem manajemen mess dan penghuni.
-2. Menetapkan struktur lokasi: mess → unit → kamar → tempat tidur.
-3. Menetapkan kebijakan hunian: gender, masa tinggal, dan perpanjangan.
-4. Menetapkan siapa pengguna sistem dan siapa pemilik keputusan produk.
-5. Menetapkan cakupan pilot dan urutan prioritas.
-6. Menetapkan pilihan hosting dan pemilik infrastruktur.
-7. Menetapkan apakah integrasi data karyawan dan WhatsApp termasuk prioritas.
-8. Menyediakan data denah unit dan daftar penghuni untuk validasi.
+Untuk melanjutkan, manajemen perlu meninjau daftar pertanyaan, asumsi, dan keputusan yang diminta pada `08-pertanyaan-konfirmasi.pdf`.
 
 ---
 
-## 9. Tautan
+## 9. Dokumen terkait
 
-- Pengguna dan alur: [02-peran-dan-alur.md](02-peran-dan-alur.md)
-- Fitur: [03-fitur.md](03-fitur.md)
-- Konsep data: [04-model-data.md](04-model-data.md)
-- Keamanan dan hosting: [05-hosting-integrasi-keamanan.md](05-hosting-integrasi-keamanan.md)
-- Rencana pengembangan: [06-roadmap-dan-estimasi.md](06-roadmap-dan-estimasi.md)
-- Presentasi: [07-outline-presentasi.md](07-outline-presentasi.md)
+- `02-peran-dan-alur.pdf` — pengguna dan alur kerja
+- `03-fitur.pdf` — fitur dan prioritas
+- `04-model-data.pdf` — konsep data
+- `05-hosting-integrasi-keamanan.pdf` — keamanan, hosting, dan integrasi
+- `06-roadmap-dan-estimasi.pdf` — rencana pengembangan dan risiko
+- `07-outline-presentasi.pdf` — susunan presentasi
+- `08-pertanyaan-konfirmasi.pdf` — pertanyaan, asumsi, dan keputusan terbuka

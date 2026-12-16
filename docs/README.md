@@ -33,7 +33,7 @@ Read the proposal for business intent. Read the context for implementation detai
 
 ## 3. Reading paths
 
-**Management:** proposal [01](proposal/01-ringkasan-eksekutif.md) → [02](proposal/02-peran-dan-alur.md) → [03](proposal/03-fitur.md) → [06](proposal/06-roadmap-dan-estimasi.md) → [07](proposal/07-outline-presentasi.md).
+**Management:** proposal [01](proposal/01-ringkasan-eksekutif.md) → [02](proposal/02-peran-dan-alur.md) → [03](proposal/03-fitur.md) → [06](proposal/06-roadmap-dan-estimasi.md) → [07](proposal/07-outline-presentasi.md) → [08](proposal/08-pertanyaan-konfirmasi.md).
 
 **Developer:** context [00](context/00-product-context.md) → [01](context/01-prd.md) → [03](context/03-user-flows.md) → [04](context/04-architecture.md) → [05](context/05-tech-decisions.md) → [07](context/07-database.md) → [06](context/06-api-contracts.md).
 

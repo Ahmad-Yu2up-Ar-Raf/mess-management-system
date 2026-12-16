@@ -194,12 +194,14 @@
 - Memakai penyedia resmi dan template pesan yang disetujui.
 - Menyediakan pilihan berhenti berlangganan.
 
-**Catatan:** biaya, penyedia, dan dasar pemrosesan data **perlu konfirmasi**. Alternatif yang lebih murah untuk tahap awal adalah notifikasi di dalam aplikasi dan email.
+**Catatan:** untuk tahap awal, alternatif yang lebih murah adalah notifikasi di dalam aplikasi dan email. Ketentuan penyedia, biaya, dan dasar pemrosesan data dicatat pada `08-pertanyaan-konfirmasi.pdf`.
 
 ---
 
-## Tautan
+## Dokumen terkait
 
-- Pengguna dan alur: [02-peran-dan-alur.md](02-peran-dan-alur.md)
-- Konsep data: [04-model-data.md](04-model-data.md)
-- Rencana pengembangan: [06-roadmap-dan-estimasi.md](06-roadmap-dan-estimasi.md)
+- `01-ringkasan-eksekutif.pdf` — latar belakang dan ringkasan usulan
+- `02-peran-dan-alur.pdf` — pengguna dan alur kerja
+- `04-model-data.pdf` — konsep data
+- `06-roadmap-dan-estimasi.pdf` — rencana pengembangan
+- `08-pertanyaan-konfirmasi.pdf` — pertanyaan, asumsi, dan keputusan terbuka

@@ -4,7 +4,7 @@
 **Status:** usulan konseptual. Bukan skema final dan bukan migrasi.
 **Tanggal:** 16 Desember 2026.
 
-> Bagian ini menjelaskan **hubungan data dalam bahasa sederhana**. Rincian kolom dan aturan teknis ada di [`docs/context/07-database.md`](../context/07-database.md).
+> Bagian ini menjelaskan **hubungan data dalam bahasa sederhana**.
 
 ---
 
@@ -80,20 +80,8 @@ Cara membaca:
 
 ---
 
-## 5. Yang perlu dikonfirmasi
+## 5. Dokumen terkait
 
-1. Apakah satu mess selalu berupa satu gedung, atau bisa berupa beberapa unit terpisah?
-2. Berapa jumlah kamar per unit dan tempat tidur per kamar yang umum?
-3. Apakah tempat tidur bertingkat digunakan di semua lokasi?
-4. Apakah denah setiap unit tersedia dan dalam format apa?
-5. Apakah data lama direkonstruksi, atau riwayat dimulai saat sistem diluncurkan?
-6. Apakah unit kosong tetap dicatat?
-7. Apakah fasilitas melekat pada unit, kamar, atau tempat tidur?
-
----
-
-## 6. Tautan
-
-- Rincian teknis: [`docs/context/07-database.md`](../context/07-database.md)
-- Alur penempatan: [02-peran-dan-alur.md](02-peran-dan-alur.md)
-- Fitur: [03-fitur.md](03-fitur.md)
+- `02-peran-dan-alur.pdf` — pengguna dan alur kerja
+- `03-fitur.pdf` — fitur dan prioritas
+- `08-pertanyaan-konfirmasi.pdf` — pertanyaan, asumsi, dan keputusan terbuka 
