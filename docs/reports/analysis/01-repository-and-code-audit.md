@@ -1,7 +1,7 @@
 # Repository & Application Code Audit
 
-**Project:** DormFlow — Mess Management System  
-**Repository:** `C:\Dev\Web\dormflow-management-system`  
+**Project:** Floor — Mess Management System  
+**Repository:** `C:\Dev\Web\Floor-management-system`  
 **Audit date:** 2026-12-04  
 **Git baseline:** `main`, HEAD `f7ab194` (2025-08-24), with pre-existing local modifications to `.gitignore` and untracked `docs/`, `skills-lock.json` preserved.
 
@@ -33,18 +33,18 @@ Skills activated: `supabase`, `supabase-postgres-best-practices`, `agent-browser
 
 ### Routes
 
-| Route | Purpose | Guard |
-| --- | --- | --- |
-| `/` | redirect to `/dashboard` | none |
-| `/sign-in`, `/sign-up` | Supabase auth forms | public |
-| `/getting_started` | onboarding stepper | `getUser()` |
-| `/dashboard` | overview metrics/charts | layout `getUser()` + profile check |
-| `/dashboard/mess`, `/dashboard/mess/[id]`, `/[id]/rooms`, `/[id]/employe` | mess list/detail/children | layout guard only |
-| `/dashboard/rooms`, `/dashboard/rooms/[id]`, `/[id]/employe` | room list/detail/children | layout guard only |
-| `/dashboard/employe` | employee list | layout guard only |
-| `/dashboard/analytics` | analytics | layout guard only |
-| `/api/auth/callback` | Supabase code exchange | public |
-| `/error` | error page | public |
+| Route                                                                     | Purpose                   | Guard                              |
+| ------------------------------------------------------------------------- | ------------------------- | ---------------------------------- |
+| `/`                                                                       | redirect to `/dashboard`  | none                               |
+| `/sign-in`, `/sign-up`                                                    | Supabase auth forms       | public                             |
+| `/getting_started`                                                        | onboarding stepper        | `getUser()`                        |
+| `/dashboard`                                                              | overview metrics/charts   | layout `getUser()` + profile check |
+| `/dashboard/mess`, `/dashboard/mess/[id]`, `/[id]/rooms`, `/[id]/employe` | mess list/detail/children | layout guard only                  |
+| `/dashboard/rooms`, `/dashboard/rooms/[id]`, `/[id]/employe`              | room list/detail/children | layout guard only                  |
+| `/dashboard/employe`                                                      | employee list             | layout guard only                  |
+| `/dashboard/analytics`                                                    | analytics                 | layout guard only                  |
+| `/api/auth/callback`                                                      | Supabase code exchange    | public                             |
+| `/error`                                                                  | error page                | public                             |
 
 ### Key data contracts
 
@@ -73,7 +73,7 @@ Findings:
 - **Redundant auth round-trips.** Each `getUser()` is a remote Auth request (~250–400 ms observed). The same request can execute it in middleware, layout, page and detail layout.
 - **Dead middleware branch.** `/protected` no longer exists; authenticated `/` is redirected to `/protected`, causing a dead route. Unauthenticated `/` still reaches the page redirect.
 - **Unnecessary transaction.** `getProfiles` wraps a single-row read in `BEGIN/COMMIT`, adding round-trips.
-- **Cache key misuse.** Revalidation calls in `welcome.ts` target cache *keys* (`user-profiles-data-*`, `profile-*`) instead of tags; only `profile` / `user-profile` / `user-*` are real tags.
+- **Cache key misuse.** Revalidation calls in `welcome.ts` target cache _keys_ (`user-profiles-data-*`, `profile-*`) instead of tags; only `profile` / `user-profile` / `user-*` are real tags.
 - **Sequential waterfall.** `getUser` → profile check are inherently sequential; the second and later `getUser` calls are avoidable.
 - **Debug logging in production path.** `console.log` of form data and DB result in `updateProfile`, and multiple logs in `stepper.tsx` and table components.
 
@@ -135,15 +135,15 @@ Any authenticated user who can invoke a server action with another tenant's nume
 
 ## 4. Documentation discrepancies
 
-| Claim | Reality |
-| --- | --- |
-| Next.js 14+ | Next.js 15.2.4 |
-| `app/`, `components/`, `lib/`, `drizzle/`, `types/` at root | Code lives under `src/`; migrations under `src/db/migrations` |
-| `npm run db:generate`, `db:migrate`, `db:seed` | Not defined in `package.json` |
-| Tailwind config at `tailwind.config.js` | No such file; Tailwind 4 via PostCSS/CSS config |
-| `.env.example` exists | Absent |
-| Setup uses migrations | Live DB has no `beds` table; migrations 0000/0001 still create it, so migration history is drifted |
-| "Real-time sync" | No realtime subscriptions; data refreshes through server cache/revalidation only |
+| Claim                                                       | Reality                                                                                            |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Next.js 14+                                                 | Next.js 15.2.4                                                                                     |
+| `app/`, `components/`, `lib/`, `drizzle/`, `types/` at root | Code lives under `src/`; migrations under `src/db/migrations`                                      |
+| `npm run db:generate`, `db:migrate`, `db:seed`              | Not defined in `package.json`                                                                      |
+| Tailwind config at `tailwind.config.js`                     | No such file; Tailwind 4 via PostCSS/CSS config                                                    |
+| `.env.example` exists                                       | Absent                                                                                             |
+| Setup uses migrations                                       | Live DB has no `beds` table; migrations 0000/0001 still create it, so migration history is drifted |
+| "Real-time sync"                                            | No realtime subscriptions; data refreshes through server cache/revalidation only                   |
 
 ## 5. Files inspected (exact)
 

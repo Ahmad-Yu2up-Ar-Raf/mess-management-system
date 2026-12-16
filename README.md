@@ -1,102 +1,106 @@
-# DormFlow — Manajemen Mess dan Kamar
+# Floor — Mess and Room Management
 
-Aplikasi web untuk mengelola mess, kamar, dan data karyawan/magang PT Four Best Synergy. Repositori ini adalah **aplikasi yang berjalan saat ini**; pengembangan menjadi sistem manajemen asrama yang lebih lengkap masih berupa **usulan** dan belum disetujui.
+Web application for managing mess, rooms, and employee/intern data at PT Four Best Synergy. This repository is the **running application**. Extending it into a fuller accommodation management system is a **proposal** in `docs/` and is **not approved**.
 
-> **Status dokumentasi:** 9 Desember 2026. Dokumen di `docs/` memisahkan **Kondisi saat ini (terverifikasi)**, **Usulan**, dan **Perlu konfirmasi**. Jangan memperlakukan usulan sebagai keputusan perusahaan.
+> **Documentation status:** 16 December 2026. Every material claim is labeled **Verified current state**, **Proposal**, or **Needs company confirmation**. Do not treat a proposal as a company decision.
+>
+> **Naming:** the project and repository are known as **DormFlow** (`dormflow-management-system`). The running application is configured with the name **Floor** (`src/config/index.ts`). "Floor" is used as the working name in these documents; the final product name **needs company confirmation**.
+>
+> **Warning:** the proposed future stack — React/Vite + Laravel, PostgreSQL/Neon or on-premises hosting, Cloudinary media, and WhatsApp notifications — is **not implemented** and **not approved**. The verified stack below is what runs today.
 
 ---
 
-## Kondisi Saat Ini (Terverifikasi)
+## 1. Verified current state
 
-| Lapisan | Teknologi |
-|---|---|
-| Framework | Next.js `15.5.29` (App Router, Turbopack saat dev) |
-| UI | React `19.3.1`, Tailwind CSS `4.3.5`, komponen Radix/shadcn, lucide-react |
-| Bahasa | TypeScript `5` |
-| Basis data | Supabase PostgreSQL |
-| ORM | Drizzle ORM `0.45.4`, Drizzle Kit `0.31.11`, driver `postgres` `3.4.5` |
-| Autentikasi | Supabase Auth (`@supabase/ssr` `0.12.7`, `@supabase/supabase-js` `2.120.0`) |
-| Validasi | Zod `4.6.7`, `nuqs` `2.10.3` |
-| Tabel dan grafik | TanStack Table `8.21.3`, Recharts `3.11.3`, dnd-kit, ExcelJS `4.4.0` |
-| Pola backend | Server Components + Server Actions; belum ada REST API terpisah |
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js `15.5.29` (App Router, Turbopack in development) |
+| UI | React `19.3.1`, Tailwind CSS `4.3.5`, Radix/shadcn components, lucide-react |
+| Language | TypeScript `5` |
+| Database | Supabase PostgreSQL |
+| ORM | Drizzle ORM `0.45.4`, Drizzle Kit `0.31.11`, `postgres` driver `3.4.5` |
+| Auth | Supabase Auth (`@supabase/ssr` `0.12.7`, `@supabase/supabase-js` `2.120.0`) |
+| Validation | Zod `4.6.7`, `nuqs` `2.10.3` |
+| Tables and charts | TanStack Table `8.21.3`, Recharts `3.11.3`, dnd-kit, ExcelJS `4.4.0` |
+| Backend pattern | Server Components + Server Actions; no separate REST API |
 
-**Data yang dikelola:** `profiles`, `mess`, `rooms`, `employes`.
+**Data managed:** `profiles`, `mess`, `rooms`, `employes`.
 
-**Yang belum ada:** kamar tidur, tempat tidur, riwayat penugasan, tanggal masuk/keluar, fasilitas, maintenance, impor dengan pratinjau, dan integrasi API karyawan.
+**Not present:** bedrooms, beds, assignment history, move-in/move-out dates, facilities, maintenance, previewed imports, media, audit log, and employee API integration.
 
-**Rute utama:**
+**Main routes:**
 
 - `/sign-in`, `/sign-up`, `/getting_started`
-- `/dashboard` — ringkasan metrik dan grafik
+- `/dashboard` — metrics and charts
 - `/dashboard/mess`, `/dashboard/mess/[id]`, `/dashboard/mess/[id]/rooms`, `/dashboard/mess/[id]/employe`
 - `/dashboard/rooms`, `/dashboard/rooms/[id]`, `/dashboard/rooms/[id]/employe`
 - `/dashboard/employe`, `/dashboard/analytics`
 
-**Catatan keamanan:** RLS aktif di tabel, tetapi koneksi Drizzle memakai role `postgres` sehingga melewati RLS. Otorisasi harus dijalankan di lapisan aplikasi dan setiap query wajib dibatasi `user_id`. Detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+**Security note:** RLS is enabled on the tables, but the Drizzle connection uses the `postgres` role, which bypasses RLS. Authorization must be enforced in application code, and every query must be scoped by `user_id`. Details: [`docs/context/04-architecture.md`](docs/context/04-architecture.md).
 
 ---
 
-## Menjalankan Aplikasi
+## 2. Running the application
 
-### Prasyarat
+### Prerequisites
 
-- Node.js 18.18 atau lebih baru
-- Proyek Supabase
+- Node.js 18.18 or newer
+- A Supabase project
 - Git
 
-### Langkah
+### Steps
 
 ```bash
 npm install
 cp .env.example .env
 ```
 
-Isi `.env` dengan kredensial proyek Supabase. **Jangan commit nilai kredensial.**
+Fill `.env` with the Supabase project credentials. **Never commit credential values.**
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-DATABASE_URL=...
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY
+DATABASE_URL
 ```
 
-Jalankan server pengembangan:
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Aplikasi tersedia di `http://localhost:3000`.
+The application is available at `http://localhost:3000`.
 
-### Perintah yang Tersedia
+### Available commands
 
-| Perintah | Fungsi |
-|---|---|
-| `npm run dev` | Server pengembangan (Turbopack) |
-| `npm run build` | Build produksi |
-| `npm start` | Menjalankan hasil build |
-| `npm run lint` | Pemeriksaan ESLint |
-| `npm run db:indexes` | Menerapkan indeks basis data |
-| `npm run db:seed` | Mengisi data awal (**menulis ke database**) |
-| `npm run test:room-eligibility` | Verifikasi aturan kelayakan room |
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Development server (Turbopack) |
+| `npm run build` | Production build |
+| `npm start` | Run the production build |
+| `npm run lint` | ESLint |
+| `npm run db:indexes` | Apply database indexes |
+| `npm run db:seed` | Seed data (**writes to the database**) |
+| `npm run test:room-eligibility` | Verify the room eligibility rule |
 
-**Peringatan migrasi:** `0000` dan `0001` membuat tabel `beds` yang tidak ada di database live. **Jangan memutar ulang migrasi lama.** Baseline baru harus dibuat dari skema live. Baca [`docs/DATABASE.md`](docs/DATABASE.md) sebelum menyentuh basis data.
+**Migration warning:** `0000` and `0001` create a `beds` table that does not exist in the live database. **Never replay the old migrations.** Create a new baseline from the live schema. Read [`docs/context/08-migration-seed.md`](docs/context/08-migration-seed.md) before touching the database.
 
 ---
 
-## Struktur Repositori
+## 3. Repository structure
 
 ```text
 dormflow-management-system/
 ├── src/
 │   ├── app/                 # App Router: auth, dashboard, API callback
-│   ├── components/          # Komponen UI bersama
+│   ├── components/          # Shared UI components
 │   ├── db/                  # schema.ts, relations.ts, migrations, seed
-│   ├── lib/                 # action, auth, validations, export, utils
-│   ├── queries/             # Query baca per modul
-│   ├── styles/              # Global styles
-│   └── utils/               # Utilitas Supabase dan umum
-├── scripts/                 # Skrip verifikasi
-├── docs/                    # Dokumen produk, teknis, audit, rencana
+│   ├── lib/                 # actions, auth, validation, export, utils
+│   ├── queries/             # Read queries per module
+│   ├── styles/              # Global styles and themes
+│   └── utils/               # Supabase and general utilities
+├── scripts/                 # Verification scripts
+├── docs/                    # Proposal, context, audit, plans
 ├── drizzle.config.ts
 ├── next.config.ts
 └── package.json
@@ -104,45 +108,34 @@ dormflow-management-system/
 
 ---
 
-## Peta Dokumentasi
+## 4. Documentation map
 
-### Sumber kebenaran teknis
+Start at [`docs/README.md`](docs/README.md).
 
-| Dokumen | Isi |
-|---|---|
-| [`docs/PRD.md`](docs/PRD.md) | Kebutuhan produk, peran, aturan, edge case, MVP, acceptance |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Arsitektur saat ini dan usulan, auth, state, hosting, keamanan |
-| [`docs/DATABASE.md`](docs/DATABASE.md) | Skema aktual, ERD usulan, kapasitas, riwayat, migrasi, backup |
-| [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md) | Konvensi dan kontrak API usulan |
-| [`docs/MEDIA_CLOUDINARY.md`](docs/MEDIA_CLOUDINARY.md) | Upload, akses, transformasi, dan lifecycle media |
-| [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) | Arah merek, token, komponen, aksesibilitas |
-| [`docs/ROADMAP_TASKS.md`](docs/ROADMAP_TASKS.md) | Prioritas, fase, task, dependensi, risiko |
+### Canonical sets
 
-### Ringkasan untuk manajemen
+| Path | Language | Purpose |
+| --- | --- | --- |
+| [`docs/proposal/`](docs/proposal/README.md) | Indonesian | Company-facing proposal: problem, features, data model, hosting, roadmap |
+| [`docs/context/`](docs/context/README.md) | English | Developer/agent context: requirements, flows, architecture, API, database, design |
 
-- [`docs/01-consep-dan-ringkasan-eksekutif.md`](docs/01-consep-dan-ringkasan-eksekutif.md)
-- [`docs/02-prd.md`](docs/02-prd.md)
-- [`docs/03-user-flows.md`](docs/03-user-flows.md)
-- [`docs/04-erd-proposal.md`](docs/04-erd-proposal.md)
-- [`docs/05-arsitektur-dan-keputusan-teknologi.md`](docs/05-arsitektur-dan-keputusan-teknologi.md)
-- [`docs/06-roadmap-pengembangan.md`](docs/06-roadmap-pengembangan.md)
-- [`docs/07-outline-presentasi.md`](docs/07-outline-presentasi.md)
+### Historical material
 
-### Audit dan rencana
+- [`docs/reports/analysis/`](docs/reports/analysis/) — read-only audits
+- [`docs/reports/testing/`](docs/reports/testing/) — test reports
+- [`docs/plan/`](docs/plan/) — past implementation plans
 
-- [`docs/reports/analysis/`](docs/reports/analysis/) — audit read-only
-- [`docs/reports/testing/`](docs/reports/testing/) — laporan pengujian
-- [`docs/plan/`](docs/plan/) — rencana implementasi
+The former canonical documents (`docs/PRD.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API_CONTRACTS.md`, `DESIGN_SYSTEM.md`, `MEDIA_CLOUDINARY.md`, `ROADMAP_TASKS.md`) and the numbered summaries `docs/01`–`07` are now short **superseded indexes**. Git history preserves their earlier revisions.
 
 ---
 
-## Batasan
+## 5. Boundaries
 
-- Dokumen usulan **tidak** berarti fitur sudah disetujui atau dijadwalkan.
-- Kebijakan perusahaan, biaya, SLA, hukum, dan detail API eksternal harus dikonfirmasi ke pemilik keputusan.
-- Jangan menambah dependensi, mengubah skema, atau menjalankan migrasi hanya berdasarkan dokumen usulan.
-- Jangan menyalin atau menulis kredensial ke dokumentasi, log, atau percakapan.
+- A proposal document does **not** mean a feature is approved or scheduled.
+- Company policy, costs, SLAs, legal requirements, and external API details must be confirmed with the decision owner.
+- Do not add dependencies, change the schema, or run migrations based only on a proposal.
+- Do not copy or write credentials into documentation, logs, or conversations.
 
-## Lisensi
+## License
 
-MIT — lihat [`LICENSE.md`](LICENSE.md).
+MIT — see [`LICENSE.md`](LICENSE.md).

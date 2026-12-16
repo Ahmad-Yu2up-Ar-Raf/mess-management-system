@@ -1,6 +1,6 @@
 # Room → Mess Assignment Eligibility Audit
 
-**Project:** DormFlow Management System (`C:\Dev\Web\dormflow-management-system`)  
+**Project:** Floor Management System (`C:\Dev\Web\Floor-management-system`)  
 **Supabase project:** `yicpeyjzorlypminlpec` (credentials redacted)  
 **Date:** 2026-12-07  
 **Mode:** read-only discovery. No application code, schema, or data was changed during this audit.  
@@ -25,13 +25,13 @@ The dropdown bug is in `messAvailable()` in `src/queries/rooms/data-table-rooms-
 
 ## Definitions verified from schema and live functions
 
-| Field | Meaning | Source |
-|-------|---------|--------|
-| `mess.capacity_room` | Configured room limit (`rooms_max` equivalent). Nullable; default 30. Null means no configured limit. | `src/db/schema.ts` |
-| `mess.capacity_employe` | Configured employee capacity (informational; not used for room assignment). | `src/db/schema.ts` |
-| `mess.status_capacity` | Aggregate occupancy status: `full` iff the Mess has ≥1 room and **every** room is `full`; otherwise `available`. It does **not** mean the room limit is reached. | `src/db/migrations/0002_mess_capacity_and_rename.sql`; live functions confirmed |
-| `rooms.status_capacity` | Per-room employee occupancy (`full` when occupied to room capacity). | `src/db/schema.ts`; room trigger |
-| `count(rooms)` | Actual number of rooms linked through `rooms.mees_id`. | `src/db/schema.ts` |
+| Field                   | Meaning                                                                                                                                                          | Source                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `mess.capacity_room`    | Configured room limit (`rooms_max` equivalent). Nullable; default 30. Null means no configured limit.                                                            | `src/db/schema.ts`                                                              |
+| `mess.capacity_employe` | Configured employee capacity (informational; not used for room assignment).                                                                                      | `src/db/schema.ts`                                                              |
+| `mess.status_capacity`  | Aggregate occupancy status: `full` iff the Mess has ≥1 room and **every** room is `full`; otherwise `available`. It does **not** mean the room limit is reached. | `src/db/migrations/0002_mess_capacity_and_rename.sql`; live functions confirmed |
+| `rooms.status_capacity` | Per-room employee occupancy (`full` when occupied to room capacity).                                                                                             | `src/db/schema.ts`; room trigger                                                |
+| `count(rooms)`          | Actual number of rooms linked through `rooms.mees_id`.                                                                                                           | `src/db/schema.ts`                                                              |
 
 Live function check (2026-12-07): both `update_mess_capacity_status()` and `update_all_mess_capacity_status()` use the all-rooms-full rule.
 
@@ -40,7 +40,11 @@ Live function check (2026-12-07): both `update_mess_capacity_status()` and `upda
 `src/queries/rooms/data-table-rooms-queris.ts`, `messAvailable()`:
 
 ```ts
-const MainWhere = and(userFilter, eq(mess.status, "active"), eq(mess.statusCapacity, "available"))
+const MainWhere = and(
+  userFilter,
+  eq(mess.status, "active"),
+  eq(mess.statusCapacity, "available"),
+);
 ```
 
 This conflates employee occupancy with room-slot availability. The same `MainWhere` is used for `totalCount`, so pagination also undercounts.
@@ -57,32 +61,32 @@ The UI filter alone is therefore insufficient: a crafted request could attach a 
 
 ## Edit-flow gap
 
-`UpdateTaskSheet` receives the same filtered `availableMess` list. If a room's current Mess is at its room limit, the form's trigger falls back to "Mess not found" and the current Mess is absent from the options. Keeping the current Mess must remain possible even when it is no longer an eligible *destination*.
+`UpdateTaskSheet` receives the same filtered `availableMess` list. If a room's current Mess is at its room limit, the form's trigger falls back to "Mess not found" and the current Mess is absent from the options. Keeping the current Mess must remain possible even when it is no longer an eligible _destination_.
 
 ## Edge cases
 
-| Case | Required behavior |
-|------|-------------------|
-| Mess has no rooms, `capacity_room > 0` | Selectable and creatable. |
-| All rooms full, room count < `capacity_room` | Selectable and creatable (the reported bug). |
-| Room count = `capacity_room` | Not offered; server rejects creation and moving another room in. |
-| `capacity_room IS NULL` | Treat as no configured limit; selectable and creatable. |
-| `capacity_room = 0` | Not offered; server rejects. |
-| Mess `status = 'not-active'` | Not offered for new assignment; server rejects. |
-| Edit keeps the same Mess | Allowed even if the Mess is at its limit or inactive. |
-| Edit moves to another Mess | Destination must pass ownership, active, and room-limit checks. |
-| Two creates race for the last slot | Server must serialize on the Mess row and allow only one. |
-| Unauthenticated caller | Server returns an explicit error, not a null-reference crash. |
+| Case                                         | Required behavior                                                |
+| -------------------------------------------- | ---------------------------------------------------------------- |
+| Mess has no rooms, `capacity_room > 0`       | Selectable and creatable.                                        |
+| All rooms full, room count < `capacity_room` | Selectable and creatable (the reported bug).                     |
+| Room count = `capacity_room`                 | Not offered; server rejects creation and moving another room in. |
+| `capacity_room IS NULL`                      | Treat as no configured limit; selectable and creatable.          |
+| `capacity_room = 0`                          | Not offered; server rejects.                                     |
+| Mess `status = 'not-active'`                 | Not offered for new assignment; server rejects.                  |
+| Edit keeps the same Mess                     | Allowed even if the Mess is at its limit or inactive.            |
+| Edit moves to another Mess                   | Destination must pass ownership, active, and room-limit checks.  |
+| Two creates race for the last slot           | Server must serialize on the Mess row and allow only one.        |
+| Unauthenticated caller                       | Server returns an explicit error, not a null-reference crash.    |
 
 ## Live evidence (read-only, 2026-12-07)
 
-| Mess | capacity_room | rooms | full rooms | status_capacity | Room slot? |
-|------|---------------|-------|------------|-----------------|------------|
-| Tower H | 5 | 5 | 5 | full | no |
-| Tower G | 5 | 5 | 5 | full | no |
-| Tower F | 5 | 5 | 5 | full | no |
-| Tower E | 5 | 5 | 5 | full | no |
-| Tower D | 6 | 5 | 4 | available | yes (1) |
+| Mess    | capacity_room | rooms | full rooms | status_capacity | Room slot? |
+| ------- | ------------- | ----- | ---------- | --------------- | ---------- |
+| Tower H | 5             | 5     | 5          | full            | no         |
+| Tower G | 5             | 5     | 5          | full            | no         |
+| Tower F | 5             | 5     | 5          | full            | no         |
+| Tower E | 5             | 5     | 5          | full            | no         |
+| Tower D | 6             | 5     | 4          | available       | yes (1)    |
 
 This confirms the two dimensions are independent: Tower H is `full` because every room is full, while Tower D is `available` because one room is not full. Neither value answers "does this Mess have a free room slot?".
 
@@ -97,15 +101,15 @@ This confirms the two dimensions are independent: Tower H is `full` because ever
 
 ## Affected files
 
-| File | Role |
-|------|------|
-| `src/queries/rooms/data-table-rooms-queris.ts` | Fix eligibility predicate and `totalCount`. |
-| `src/lib/action/rooms-actions.ts` | Enforce ownership, active status, room limit, and concurrency on create/update. |
-| `src/queries/rooms/room-eligibility.ts` (new) | Shared, testable server-side slot check used inside the action transaction. |
-| `src/components/ui/core/dashboard/main/table/rooms/room-form.tsx` | Narrow the Mess option prop type to what the form actually renders. |
-| `src/components/ui/core/dashboard/main/table/rooms/room-update-sheet.tsx` | Keep the room's current Mess visible when editing. |
-| `scripts/verify-room-eligibility.ts` (new) | Focused transactional check for the shared rule. |
-| `package.json` | Add the verification script command. |
+| File                                                                      | Role                                                                            |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `src/queries/rooms/data-table-rooms-queris.ts`                            | Fix eligibility predicate and `totalCount`.                                     |
+| `src/lib/action/rooms-actions.ts`                                         | Enforce ownership, active status, room limit, and concurrency on create/update. |
+| `src/queries/rooms/room-eligibility.ts` (new)                             | Shared, testable server-side slot check used inside the action transaction.     |
+| `src/components/ui/core/dashboard/main/table/rooms/room-form.tsx`         | Narrow the Mess option prop type to what the form actually renders.             |
+| `src/components/ui/core/dashboard/main/table/rooms/room-update-sheet.tsx` | Keep the room's current Mess visible when editing.                              |
+| `scripts/verify-room-eligibility.ts` (new)                                | Focused transactional check for the shared rule.                                |
+| `package.json`                                                            | Add the verification script command.                                            |
 
 ## Assumptions
 

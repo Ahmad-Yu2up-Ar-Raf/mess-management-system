@@ -6,11 +6,11 @@
 
 ## Verified schema contract
 
-| Table | Required | Notes |
-| --- | --- | --- |
-| `mess` | `user_id`, `name`; unique `name` | `capacity_room` default 30, `capacity_employe`, `type`, `status`, `status_capacity` |
-| `rooms` | `user_id`, `mees_id` → `mess.id`, `name`; unique `name` | `capacity` default 6; `type` mirrors occupancy policy |
-| `employes` | `user_id`, `name`; unique `name` | `"roomId"` → `rooms.id` (nullable), `gender`, `role`, `status`, `birth`, `nik`, `phone`, `email`, `address` |
+| Table      | Required                                                | Notes                                                                                                       |
+| ---------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `mess`     | `user_id`, `name`; unique `name`                        | `capacity_room` default 30, `capacity_employe`, `type`, `status`, `status_capacity`                         |
+| `rooms`    | `user_id`, `mees_id` → `mess.id`, `name`; unique `name` | `capacity` default 6; `type` mirrors occupancy policy                                                       |
+| `employes` | `user_id`, `name`; unique `name`                        | `"roomId"` → `rooms.id` (nullable), `gender`, `role`, `status`, `birth`, `nik`, `phone`, `email`, `address` |
 
 Triggers recalculate `rooms.status_capacity` from employee count vs `rooms.capacity`, and `mess.status_capacity` from room count vs `mess.capacity_room`.
 
@@ -26,21 +26,21 @@ Triggers recalculate `rooms.status_capacity` from employee count vs `rooms.capac
 
 All synthetic names use a stable, unlikely-to-collide prefix and index:
 
-- Mess: `DormFlow <Name>` e.g. `DormFlow Cendana`, `DormFlow Mahoni`, `DormFlow Akasia`, `DormFlow Beringin`, `DormFlow Meranti`.
-- Room: `<MessName> - Room <NN>` e.g. `DormFlow Cendana - Room 01`.
-- Employee: `DormFlow Employee <001>` ... `<200>`.
+- Mess: `Floor <Name>` e.g. `Floor Cendana`, `Floor Mahoni`, `Floor Akasia`, `Floor Beringin`, `Floor Meranti`.
+- Room: `<MessName> - Room <NN>` e.g. `Floor Cendana - Room 01`.
+- Employee: `Floor Employee <001>` ... `<200>`.
 
 `onConflictDoUpdate` targets the existing unique `name` constraints, so reruns update the same rows. Before writing, the seeder scans for any synthetic name owned by a different `user_id` and aborts if found.
 
 ## Data shape
 
-| Mess | Type | Rooms | Occupancy |
-| --- | --- | --- | --- |
-| Cendana | male | 5 | 8/8 each |
-| Mahoni | female | 5 | 8/8 each |
-| Akasia | mixture | 5 | 8/8 each |
-| Beringin | male | 5 | 8/8 each |
-| Meranti | female | 5 | 8/8 each |
+| Mess     | Type    | Rooms | Occupancy |
+| -------- | ------- | ----- | --------- |
+| Cendana  | male    | 5     | 8/8 each  |
+| Mahoni   | female  | 5     | 8/8 each  |
+| Akasia   | mixture | 5     | 8/8 each  |
+| Beringin | male    | 5     | 8/8 each  |
+| Meranti  | female  | 5     | 8/8 each  |
 
 - Room `type`: mess type for male/female; `mixture` for Akasia.
 - Employees: gender follows room type (mixture alternates), diverse roles across all enum values, status ~85% active, realistic Indonesian names, `nik` 16-digit numeric, `phone` `+62...`, unique emails, birth dates 1985–2003, addresses, `created_at` spread over the last 18 months so line charts have multiple dates.
@@ -66,10 +66,22 @@ All synthetic names use a stable, unlikely-to-collide prefix and index:
 ## SQL shape (Drizzle)
 
 ```ts
-await db.insert(mess).values(rows).onConflictDoUpdate({
-  target: mess.name,
-  set: { userId, location, capacityRoom, type, deskripcion, status, capacityEmploye },
-}).returning({ id: mess.id, name: mess.name })
+await db
+  .insert(mess)
+  .values(rows)
+  .onConflictDoUpdate({
+    target: mess.name,
+    set: {
+      userId,
+      location,
+      capacityRoom,
+      type,
+      deskripcion,
+      status,
+      capacityEmploye,
+    },
+  })
+  .returning({ id: mess.id, name: mess.name });
 ```
 
 Use `returning()` for IDs, build a `Map<name, id>`, and keep batches ≤ 50 rows for the 200 employees.

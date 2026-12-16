@@ -1,6 +1,6 @@
 # Mess Capacity & Rename Audit
 
-**Project:** DormFlow Management System (`C:\Dev\web\dormflow-management-system`)  
+**Project:** Floor Management System (`C:\Dev\web\Floor-management-system`)  
 **Supabase project ref:** `yicpeyjzorlypminlpec` (credentials redacted)  
 **PostgreSQL:** 15.8  
 **Target owner:** `8dd14601-b837-45a6-b77a-24e2b0f39882`  
@@ -16,46 +16,46 @@ Audit the mess/room capacity-status logic and the target user's existing dummy M
 
 ## Ground truth (live, verified)
 
-| Table | Rows (target owner) | Notes |
-|-------|---------------------|-------|
-| `public.profiles` | 1 | target owner exists; name populated |
-| `public.mess` | 5 | all DormFlow-prefixed; `capacity_room=5` each |
-| `public.rooms` | 25 | 5 per mess; `capacity=8` each |
-| `public.employes` | 199 | one short of the 200 the seed design targets |
+| Table             | Rows (target owner) | Notes                                        |
+| ----------------- | ------------------- | -------------------------------------------- |
+| `public.profiles` | 1                   | target owner exists; name populated          |
+| `public.mess`     | 5                   | all Floor-prefixed; `capacity_room=5` each   |
+| `public.rooms`    | 25                  | 5 per mess; `capacity=8` each                |
+| `public.employes` | 199                 | one short of the 200 the seed design targets |
 
-The older `docs/reports/analysis/02-database-audit.md` reported 1 mess ("Rajawali") / 3 rooms / 1 employee; that Rajawali data is **absent** in the current live state. Live state = the 5 DormFlow messes + 25 DormFlow rooms + 199 employees. Counts are confirmed, not assumed.
+The older `docs/reports/analysis/02-database-audit.md` reported 1 mess ("Rajawali") / 3 rooms / 1 employee; that Rajawali data is **absent** in the current live state. Live state = the 5 Floor messes + 25 Floor rooms + 199 employees. Counts are confirmed, not assumed.
 
 ### Mess rows (target owner)
 
-| id | name | capacity_room | statusCapacity | type |
-|----|------|---------------|----------------|------|
-| 297 | DormFlow Cendana | 5 | full | male |
-| 298 | DormFlow Mahoni | 5 | full | female |
-| 299 | DormFlow Akasia | 5 | full | mixture |
-| 300 | DormFlow Beringin | 5 | full | male |
-| 301 | DormFlow Meranti | 5 | available | female |
+| id  | name           | capacity_room | statusCapacity | type    |
+| --- | -------------- | ------------- | -------------- | ------- |
+| 297 | Floor Cendana  | 5             | full           | male    |
+| 298 | Floor Mahoni   | 5             | full           | female  |
+| 299 | Floor Akasia   | 5             | full           | mixture |
+| 300 | Floor Beringin | 5             | full           | male    |
+| 301 | Floor Meranti  | 5             | available      | female  |
 
 ### Rooms per mess (5 each)
 
-| mess | rooms (names) | all full? |
-|------|---------------|-----------|
-| Cendana | Room 01..05 | yes |
-| Mahoni | Room 01..05 | yes |
-| Akasia | Room 01..05 | yes |
-| Beringin | Room 01..05 | yes |
-| Meranti | Room 01..04 full, Room 05 **available** | no |
+| mess     | rooms (names)                           | all full? |
+| -------- | --------------------------------------- | --------- |
+| Cendana  | Room 01..05                             | yes       |
+| Mahoni   | Room 01..05                             | yes       |
+| Akasia   | Room 01..05                             | yes       |
+| Beringin | Room 01..05                             | yes       |
+| Meranti  | Room 01..04 full, Room 05 **available** | no        |
 
 ### Current capacity logic (verified from function definitions)
 
 Five triggers/functions exist:
 
-| # | Trigger | Table/events | Function | Updates mess capacity? |
-|---|---------|--------------|----------|------------------------|
-| 1 | `trigger_update_room_capacity` | `employes` I/U/D | `update_room_capacity_status()` | No (room only) |
-| 2 | `trigger_update_mess_capacity` | `rooms` I/U/D | `update_mess_capacity_status()` | **Yes** |
-| 3 | `trigger_room_capacity_change` | `rooms` UPDATE | `update_all_rooms_capacity_status()` | No (room only) |
-| 4 | `trigger_mess_capacity_change` | `mess` UPDATE | `update_all_mess_capacity_status()` | **Yes** |
-| 5 | `handle_new_user` | `auth.users` I | `handle_new_user()` | No |
+| #   | Trigger                        | Table/events     | Function                             | Updates mess capacity? |
+| --- | ------------------------------ | ---------------- | ------------------------------------ | ---------------------- |
+| 1   | `trigger_update_room_capacity` | `employes` I/U/D | `update_room_capacity_status()`      | No (room only)         |
+| 2   | `trigger_update_mess_capacity` | `rooms` I/U/D    | `update_mess_capacity_status()`      | **Yes**                |
+| 3   | `trigger_room_capacity_change` | `rooms` UPDATE   | `update_all_rooms_capacity_status()` | No (room only)         |
+| 4   | `trigger_mess_capacity_change` | `mess` UPDATE    | `update_all_mess_capacity_status()`  | **Yes**                |
+| 5   | `handle_new_user`              | `auth.users` I   | `handle_new_user()`                  | No                     |
 
 The two mess-capacity functions both use the **same incorrect rule**: `COUNT(rooms) >= mess.capacity_room → full, else available`. Under the new requirement this must become: `COUNT(rooms) > 0 AND COUNT(rooms) = COUNT(full rooms) → full, else available`.
 
@@ -67,13 +67,13 @@ The two mess-capacity functions both use the **same incorrect rule**: `COUNT(roo
 
 ### Current state vs new rule (for reference only — both agree today)
 
-| mess | full rooms | total rooms | new rule result | current result |
-|------|-----------|-------------|-----------------|----------------|
-| Cendana | 5 | 5 | full | full |
-| Mahoni | 5 | 5 | full | full |
-| Akasia | 5 | 5 | full | full |
-| Beringin | 5 | 5 | full | full |
-| Meranti | 4 | 5 | available | available |
+| mess     | full rooms | total rooms | new rule result | current result |
+| -------- | ---------- | ----------- | --------------- | -------------- |
+| Cendana  | 5          | 5           | full            | full           |
+| Mahoni   | 5          | 5           | full            | full           |
+| Akasia   | 5          | 5           | full            | full           |
+| Beringin | 5          | 5           | full            | full           |
+| Meranti  | 4          | 5           | available       | available      |
 
 Today they agree, but the **rule** must be fixed so future states (room adds/removes/reassigns, capacity changes) evaluate correctly.
 
@@ -94,11 +94,11 @@ Today they agree, but the **rule** must be fixed so future states (room adds/rem
 
 ## Files/objects touched by this task
 
-| File / Object | Change |
-|---------------|--------|
+| File / Object                                               | Change                                                                                                                                                   |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/db/migrations/0002_mess_capacity_and_rename.sql` (new) | Recreate `update_mess_capacity_status()` and `update_all_mess_capacity_status()` with the all-rooms-full rule; rename 5 messes + 25 rooms to Tower names |
-| Live DB functions/triggers | updated via the migration |
-| Live `mess`/`rooms` rows (target owner only) | renamed |
+| Live DB functions/triggers                                  | updated via the migration                                                                                                                                |
+| Live `mess`/`rooms` rows (target owner only)                | renamed                                                                                                                                                  |
 
 ## Intentionally untouched
 
@@ -111,6 +111,7 @@ Today they agree, but the **rule** must be fixed so future states (room adds/rem
 ## Verification steps (Phase 3)
 
 After the migration runs, verify read-only:
+
 1. `SELECT` mess statuses → Cendana/Mahoni/Akasia/Beringin = `full`, Meranti = `available`.
 2. Rename applied exactly (5 Tower messes, 25 `Tower X - Unit 5xx` rooms), IDs and `mees_id`/`user_id` unchanged.
 3. Row counts unchanged: 5 mess / 25 rooms / 199 employes.

@@ -1,4 +1,4 @@
--- DormFlow: mess capacity rule = "all related rooms full" + rename target-owner dummy records.
+-- Floor: mess capacity rule = "all related rooms full" + rename target-owner dummy records.
 -- Idempotent; scoped to user_id = 8dd14601-b837-45a6-b77a-24e2b0f39882; run in one transaction.
 
 -- 1) Rewrite mess-capacity trigger functions (all-rooms-full rule).
@@ -106,14 +106,14 @@ SET status_capacity = CASE
 END
 WHERE m.user_id = '8dd14601-b837-45a6-b77a-24e2b0f39882'::uuid;
 
--- 3) Rename 5 dummy messes (Tower H/G/F/E/D), gated on verified id + current DormFlow name.
+-- 3) Rename 5 dummy messes (Tower H/G/F/E/D), gated on verified id + current Floor name.
 WITH mess_map(id, old_name, new_name) AS (
     VALUES
-        (297, 'DormFlow Cendana',  'Tower H'),
-        (298, 'DormFlow Mahoni',   'Tower G'),
-        (299, 'DormFlow Akasia',   'Tower F'),
-        (300, 'DormFlow Beringin', 'Tower E'),
-        (301, 'DormFlow Meranti',  'Tower D')
+        (297, 'Floor Cendana',  'Tower H'),
+        (298, 'Floor Mahoni',   'Tower G'),
+        (299, 'Floor Akasia',   'Tower F'),
+        (300, 'Floor Beringin', 'Tower E'),
+        (301, 'Floor Meranti',  'Tower D')
 )
 UPDATE public.mess m
 SET name = mm.new_name
@@ -122,34 +122,34 @@ WHERE m.id = mm.id
   AND m.name = mm.old_name
   AND m.user_id = '8dd14601-b837-45a6-b77a-24e2b0f39882'::uuid;
 
--- 4) Rename 25 dummy rooms (Tower X - Unit 501..505), gated on verified id + current DormFlow name.
+-- 4) Rename 25 dummy rooms (Tower X - Unit 501..505), gated on verified id + current Floor name.
 WITH room_map(id, old_name, new_name) AS (
     VALUES
-        (309, 'DormFlow Cendana - Room 01',   'Tower H - Unit 501'),
-        (310, 'DormFlow Cendana - Room 02',   'Tower H - Unit 502'),
-        (311, 'DormFlow Cendana - Room 03',   'Tower H - Unit 503'),
-        (312, 'DormFlow Cendana - Room 04',   'Tower H - Unit 504'),
-        (313, 'DormFlow Cendana - Room 05',   'Tower H - Unit 505'),
-        (314, 'DormFlow Mahoni - Room 01',    'Tower G - Unit 501'),
-        (315, 'DormFlow Mahoni - Room 02',    'Tower G - Unit 502'),
-        (316, 'DormFlow Mahoni - Room 03',    'Tower G - Unit 503'),
-        (317, 'DormFlow Mahoni - Room 04',    'Tower G - Unit 504'),
-        (318, 'DormFlow Mahoni - Room 05',    'Tower G - Unit 505'),
-        (319, 'DormFlow Akasia - Room 01',    'Tower F - Unit 501'),
-        (320, 'DormFlow Akasia - Room 02',    'Tower F - Unit 502'),
-        (321, 'DormFlow Akasia - Room 03',    'Tower F - Unit 503'),
-        (322, 'DormFlow Akasia - Room 04',    'Tower F - Unit 504'),
-        (323, 'DormFlow Akasia - Room 05',    'Tower F - Unit 505'),
-        (324, 'DormFlow Beringin - Room 01',  'Tower E - Unit 501'),
-        (325, 'DormFlow Beringin - Room 02',  'Tower E - Unit 502'),
-        (326, 'DormFlow Beringin - Room 03',  'Tower E - Unit 503'),
-        (327, 'DormFlow Beringin - Room 04',  'Tower E - Unit 504'),
-        (328, 'DormFlow Beringin - Room 05',  'Tower E - Unit 505'),
-        (329, 'DormFlow Meranti - Room 01',   'Tower D - Unit 501'),
-        (330, 'DormFlow Meranti - Room 02',   'Tower D - Unit 502'),
-        (331, 'DormFlow Meranti - Room 03',   'Tower D - Unit 503'),
-        (332, 'DormFlow Meranti - Room 04',   'Tower D - Unit 504'),
-        (333, 'DormFlow Meranti - Room 05',   'Tower D - Unit 505')
+        (309, 'Floor Cendana - Room 01',   'Tower H - Unit 501'),
+        (310, 'Floor Cendana - Room 02',   'Tower H - Unit 502'),
+        (311, 'Floor Cendana - Room 03',   'Tower H - Unit 503'),
+        (312, 'Floor Cendana - Room 04',   'Tower H - Unit 504'),
+        (313, 'Floor Cendana - Room 05',   'Tower H - Unit 505'),
+        (314, 'Floor Mahoni - Room 01',    'Tower G - Unit 501'),
+        (315, 'Floor Mahoni - Room 02',    'Tower G - Unit 502'),
+        (316, 'Floor Mahoni - Room 03',    'Tower G - Unit 503'),
+        (317, 'Floor Mahoni - Room 04',    'Tower G - Unit 504'),
+        (318, 'Floor Mahoni - Room 05',    'Tower G - Unit 505'),
+        (319, 'Floor Akasia - Room 01',    'Tower F - Unit 501'),
+        (320, 'Floor Akasia - Room 02',    'Tower F - Unit 502'),
+        (321, 'Floor Akasia - Room 03',    'Tower F - Unit 503'),
+        (322, 'Floor Akasia - Room 04',    'Tower F - Unit 504'),
+        (323, 'Floor Akasia - Room 05',    'Tower F - Unit 505'),
+        (324, 'Floor Beringin - Room 01',  'Tower E - Unit 501'),
+        (325, 'Floor Beringin - Room 02',  'Tower E - Unit 502'),
+        (326, 'Floor Beringin - Room 03',  'Tower E - Unit 503'),
+        (327, 'Floor Beringin - Room 04',  'Tower E - Unit 504'),
+        (328, 'Floor Beringin - Room 05',  'Tower E - Unit 505'),
+        (329, 'Floor Meranti - Room 01',   'Tower D - Unit 501'),
+        (330, 'Floor Meranti - Room 02',   'Tower D - Unit 502'),
+        (331, 'Floor Meranti - Room 03',   'Tower D - Unit 503'),
+        (332, 'Floor Meranti - Room 04',   'Tower D - Unit 504'),
+        (333, 'Floor Meranti - Room 05',   'Tower D - Unit 505')
 )
 UPDATE public.rooms r
 SET name = rm.new_name

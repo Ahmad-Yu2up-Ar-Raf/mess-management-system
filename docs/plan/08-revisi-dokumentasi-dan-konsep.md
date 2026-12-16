@@ -1,6 +1,6 @@
 # Rencana Revisi Dokumentasi dan Konsep
 
-**Proyek:** DormFlow Management System → Sistem Manajemen Asrama PT Four Best Synergy
+**Proyek:** Floor Management System → Sistem Manajemen Asrama PT Four Best Synergy
 **Tanggal:** 9 Desember 2026
 **Status:** rencana kerja dokumentasi; tidak ada implementasi kode atau perubahan data.
 **Dasar:** `docs/TASK.md` dan `docs/reports/analysis/08-audit-dokumentasi-dan-konsep.md`.
@@ -46,36 +46,36 @@ Menghasilkan dokumentasi berbahasa Indonesia yang:
 
 ### 4.1 Fase 1 — Audit dan rencana (selesai)
 
-| Berkas | Isi |
-|---|---|
+| Berkas                                                     | Isi                                                                                         |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `docs/reports/analysis/08-audit-dokumentasi-dan-konsep.md` | Temuan audit, kondisi terverifikasi, konflik dokumen, analisis domain, risiko, peta dokumen |
-| `docs/plan/08-revisi-dokumentasi-dan-konsep.md` | Rencana ini |
+| `docs/plan/08-revisi-dokumentasi-dan-konsep.md`            | Rencana ini                                                                                 |
 
 ### 4.2 Fase 2 — Dokumen kanonik baru
 
-| Berkas | Peran |
-|---|---|
-| `AGENTS.md` | Aturan wajib bagi agen/kontributor: sumber kebenaran, batasan, glosarium, perintah verifikasi |
-| `docs/PRD.md` | Kebutuhan produk lengkap: peran, izin, kebutuhan fungsional/non-fungsional, aturan, edge case, MVP, acceptance |
-| `docs/ARCHITECTURE.md` | Arsitektur saat ini dan usulan, auth, state, validasi, error, migrasi, backup, keamanan, integrasi, hosting |
-| `docs/API_CONTRACTS.md` | Konvensi API, endpoint, contoh payload, error, idempotency, integrasi |
-| `docs/DATABASE.md` | Skema saat ini, ERD usulan, constraint, kapasitas, riwayat, migrasi, backup |
-| `docs/MEDIA_CLOUDINARY.md` | Alur upload, folder, akses, transformasi, lifecycle, penghapusan, biaya |
-| `docs/DESIGN_SYSTEM.md` | Arah merek, token, tipografi, komponen, aksesibilitas, responsif |
-| `docs/ROADMAP_TASKS.md` | Prioritas, MVP, fase, task ID, dependensi, acceptance, risiko |
+| Berkas                     | Peran                                                                                                          |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md`                | Aturan wajib bagi agen/kontributor: sumber kebenaran, batasan, glosarium, perintah verifikasi                  |
+| `docs/PRD.md`              | Kebutuhan produk lengkap: peran, izin, kebutuhan fungsional/non-fungsional, aturan, edge case, MVP, acceptance |
+| `docs/ARCHITECTURE.md`     | Arsitektur saat ini dan usulan, auth, state, validasi, error, migrasi, backup, keamanan, integrasi, hosting    |
+| `docs/API_CONTRACTS.md`    | Konvensi API, endpoint, contoh payload, error, idempotency, integrasi                                          |
+| `docs/DATABASE.md`         | Skema saat ini, ERD usulan, constraint, kapasitas, riwayat, migrasi, backup                                    |
+| `docs/MEDIA_CLOUDINARY.md` | Alur upload, folder, akses, transformasi, lifecycle, penghapusan, biaya                                        |
+| `docs/DESIGN_SYSTEM.md`    | Arah merek, token, tipografi, komponen, aksesibilitas, responsif                                               |
+| `docs/ROADMAP_TASKS.md`    | Prioritas, MVP, fase, task ID, dependensi, acceptance, risiko                                                  |
 
 ### 4.3 Fase 2 — Revisi dokumen yang ada
 
-| Berkas | Perubahan utama |
-|---|---|
-| `README.md` | Versi dan struktur aktual, peta dokumen, batasan, cara menjalankan, koreksi klaim |
-| `docs/01-consep-dan-ringkasan-eksekutif.md` | Konsep eksekutif yang selaras dengan model domain dan bukti |
-| `docs/02-prd.md` | Ringkasan PRD + tautan ke kanon; matriks peran ringkas; MVP |
-| `docs/03-user-flows.md` | Alur lengkap semua peran dan fitur baru, Mermaid |
-| `docs/04-erd-proposal.md` | ERD usulan dengan tower/unit/bedroom/bed, riwayat, constraint |
-| `docs/05-arsitektur-dan-keputusan-teknologi.md` | Arsitektur aktual + usulan, hosting, keamanan, migrasi |
-| `docs/06-roadmap-pengembangan.md` | Roadmap berbasis fase, prioritas, dependensi |
-| `docs/07-outline-presentasi.md` | Slide manajemen dengan temuan, demo, keputusan |
+| Berkas                                          | Perubahan utama                                                                   |
+| ----------------------------------------------- | --------------------------------------------------------------------------------- |
+| `README.md`                                     | Versi dan struktur aktual, peta dokumen, batasan, cara menjalankan, koreksi klaim |
+| `docs/01-consep-dan-ringkasan-eksekutif.md`     | Konsep eksekutif yang selaras dengan model domain dan bukti                       |
+| `docs/02-prd.md`                                | Ringkasan PRD + tautan ke kanon; matriks peran ringkas; MVP                       |
+| `docs/03-user-flows.md`                         | Alur lengkap semua peran dan fitur baru, Mermaid                                  |
+| `docs/04-erd-proposal.md`                       | ERD usulan dengan tower/unit/bedroom/bed, riwayat, constraint                     |
+| `docs/05-arsitektur-dan-keputusan-teknologi.md` | Arsitektur aktual + usulan, hosting, keamanan, migrasi                            |
+| `docs/06-roadmap-pengembangan.md`               | Roadmap berbasis fase, prioritas, dependensi                                      |
+| `docs/07-outline-presentasi.md`                 | Slide manajemen dengan temuan, demo, keputusan                                    |
 
 ---
 
@@ -174,7 +174,7 @@ Menghasilkan dokumentasi berbahasa Indonesia yang:
 
 ### 6.6 `docs/DESIGN_SYSTEM.md`
 
-- Arah merek DormFlow (berbeda dari GSK).
+- Arah merek Floor (berbeda dari GSK).
 - Token warna, tipografi, radius, bayangan, spacing.
 - Layout dan grid.
 - Komponen dan state.
@@ -236,10 +236,10 @@ Menghasilkan dokumentasi berbahasa Indonesia yang:
 
 ## 8. Rencana Diagram Mermaid Cloud
 
-| Diagram | Nama usulan | Isi | Biaya |
-|---|---|---|---|
-| ERD usulan | `DormFlow — ERD Usulan` | Tower, unit, bedroom, bed, employee, assignment, maintenance, media, peran | 1 kredit |
-| Alur peran | `DormFlow — Alur Pengguna per Peran` | Admin, staf fasilitas, pimpinan kamar, penghuni, integrasi | 1 kredit |
+| Diagram    | Nama usulan                       | Isi                                                                        | Biaya    |
+| ---------- | --------------------------------- | -------------------------------------------------------------------------- | -------- |
+| ERD usulan | `Floor — ERD Usulan`              | Tower, unit, bedroom, bed, employee, assignment, maintenance, media, peran | 1 kredit |
+| Alur peran | `Floor — Alur Pengguna per Peran` | Admin, staf fasilitas, pimpinan kamar, penghuni, integrasi                 | 1 kredit |
 
 **Prasyarat:** proyek `WORK` terlihat melalui `GET /v1/projects` dengan akun terautentikasi.
 
@@ -249,14 +249,14 @@ Menghasilkan dokumentasi berbahasa Indonesia yang:
 
 ## 9. Risiko Pengerjaan
 
-| Risiko | Mitigasi |
-|---|---|
-| Dokumen terlalu panjang dan saling bertentangan | Kanon + ringkasan + tautan; hapus klaim duplikat |
-| Istilah “mess” tetap ambigu | Glosarium dan aturan penulisan |
-| Data lama tidak mendukung bed | Migrasi bertahap + status verifikasi |
-| Diagram cloud dibuat di proyek salah | Tunggu konfirmasi akses `WORK` |
-| Waktu habis sebelum verifikasi | Prioritaskan kanon dan dokumen bernomor; verifikasi bertahap |
-| Perubahan dokumen pengguna tertimpa | Hanya file baru atau revisi yang disetujui; cek git sebelum menulis |
+| Risiko                                          | Mitigasi                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------- |
+| Dokumen terlalu panjang dan saling bertentangan | Kanon + ringkasan + tautan; hapus klaim duplikat                    |
+| Istilah “mess” tetap ambigu                     | Glosarium dan aturan penulisan                                      |
+| Data lama tidak mendukung bed                   | Migrasi bertahap + status verifikasi                                |
+| Diagram cloud dibuat di proyek salah            | Tunggu konfirmasi akses `WORK`                                      |
+| Waktu habis sebelum verifikasi                  | Prioritaskan kanon dan dokumen bernomor; verifikasi bertahap        |
+| Perubahan dokumen pengguna tertimpa             | Hanya file baru atau revisi yang disetujui; cek git sebelum menulis |
 
 ---
 

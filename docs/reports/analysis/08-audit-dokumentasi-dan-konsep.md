@@ -1,6 +1,6 @@
-# Audit Dokumentasi dan Konsep — DormFlow Menuju Sistem Manajemen Asrama
+# Audit Dokumentasi dan Konsep — Floor Menuju Sistem Manajemen Asrama
 
-**Proyek:** DormFlow Management System (`C:\Dev\Web\dormflow-management-system`)
+**Proyek:** Floor Management System (`C:\Dev\Web\Floor-management-system`)
 **Tanggal audit:** 9 Desember 2026
 **Sumber tugas:** `docs/TASK.md`
 **Mode:** audit dokumentasi dan pembacaan kode secara read-only. Tidak ada perubahan kode, konfigurasi, dependensi, skema, atau data basis data.
@@ -9,7 +9,7 @@
 
 ## 1. Ringkasan Eksekutif
 
-DormFlow saat ini adalah aplikasi manajemen mess dan kamar yang sudah berjalan, tetapi **istilah dan model datanya belum memisahkan empat konsep fisik yang berbeda**:
+Floor saat ini adalah aplikasi manajemen mess dan kamar yang sudah berjalan, tetapi **istilah dan model datanya belum memisahkan empat konsep fisik yang berbeda**:
 
 1. **Tower/gedung** — lokasi fisik tempat unit berada.
 2. **Unit sewaan (apartment)** — unit yang disewa perusahaan; sering disebut “mess” dalam percakapan sehari-hari.
@@ -50,38 +50,38 @@ Angka data live yang dikutip berasal dari audit read-only terakhir (`07-room-mes
 
 ### 3.1 Tumpukan teknologi
 
-| Lapisan | Kondisi terverifikasi | Bukti |
-|---|---|---|
-| Framework | Next.js `15.5.29`, App Router, Turbopack untuk dev | `package.json` |
-| UI | React `19.3.1`, Tailwind CSS `4.3.5`, komponen Radix/shadcn, lucide-react | `package.json` |
-| Bahasa | TypeScript `5` | `package.json` |
-| Basis data | Supabase PostgreSQL `15.8` | audit `02` |
-| ORM | Drizzle ORM `0.45.4`, Drizzle Kit `0.31.11`, driver `postgres` `3.4.5` | `package.json`, `src/db/index.ts` |
-| Autentikasi | Supabase Auth (`@supabase/ssr` `0.12.7`, `@supabase/supabase-js` `2.120.0`) | `package.json`, `src/utils/supabase` |
-| Validasi | Zod `4.6.7`, `nuqs` `2.10.3` | `package.json`, `src/lib/validations` |
-| Tabel/data | TanStack Table `8.21.3`, Recharts `3.11.3`, dnd-kit, ExcelJS `4.4.0` | `package.json` |
-| Pola backend | Server Components + Server Actions; tidak ada REST API terpisah | `src/app`, `src/lib/action` |
+| Lapisan      | Kondisi terverifikasi                                                       | Bukti                                 |
+| ------------ | --------------------------------------------------------------------------- | ------------------------------------- |
+| Framework    | Next.js `15.5.29`, App Router, Turbopack untuk dev                          | `package.json`                        |
+| UI           | React `19.3.1`, Tailwind CSS `4.3.5`, komponen Radix/shadcn, lucide-react   | `package.json`                        |
+| Bahasa       | TypeScript `5`                                                              | `package.json`                        |
+| Basis data   | Supabase PostgreSQL `15.8`                                                  | audit `02`                            |
+| ORM          | Drizzle ORM `0.45.4`, Drizzle Kit `0.31.11`, driver `postgres` `3.4.5`      | `package.json`, `src/db/index.ts`     |
+| Autentikasi  | Supabase Auth (`@supabase/ssr` `0.12.7`, `@supabase/supabase-js` `2.120.0`) | `package.json`, `src/utils/supabase`  |
+| Validasi     | Zod `4.6.7`, `nuqs` `2.10.3`                                                | `package.json`, `src/lib/validations` |
+| Tabel/data   | TanStack Table `8.21.3`, Recharts `3.11.3`, dnd-kit, ExcelJS `4.4.0`        | `package.json`                        |
+| Pola backend | Server Components + Server Actions; tidak ada REST API terpisah             | `src/app`, `src/lib/action`           |
 
 **Catatan:** Beberapa dokumen lama masih menyebut Next.js `15.2.4`, Drizzle `0.43.1`, Tailwind `4.0`, dan Supabase SSR `0.6.1`. Angka tersebut **stale** dan harus diperbarui.
 
 ### 3.2 Rute dan fitur yang benar-benar ada
 
-| Rute | Fungsi | Guard |
-|---|---|---|
-| `/` | Redirect ke `/dashboard` | — |
-| `/sign-in`, `/sign-up` | Autentikasi Supabase | Publik |
-| `/getting_started` | Onboarding profil | `getUser()` |
-| `/dashboard` | Ringkasan metrik dan grafik dengan rentang tanggal | Layout dashboard |
-| `/dashboard/mess` | Daftar mess, filter, ekspor, CRUD | Layout dashboard |
-| `/dashboard/mess/[id]` | Detail mess | Layout dashboard |
-| `/dashboard/mess/[id]/rooms` | Daftar room dalam mess | Layout dashboard |
-| `/dashboard/mess/[id]/employe` | Daftar karyawan dalam mess | Layout dashboard |
-| `/dashboard/rooms` | Daftar room, filter, ekspor, CRUD | Layout dashboard |
-| `/dashboard/rooms/[id]` | Detail room | Layout dashboard |
-| `/dashboard/rooms/[id]/employe` | Daftar karyawan dalam room | Layout dashboard |
-| `/dashboard/employe` | Daftar karyawan, filter, ekspor, CRUD | Layout dashboard |
-| `/dashboard/analytics` | Analitik tambahan | Layout dashboard |
-| `/api/auth/callback` | Pertukaran kode Supabase | Publik |
+| Rute                            | Fungsi                                             | Guard            |
+| ------------------------------- | -------------------------------------------------- | ---------------- |
+| `/`                             | Redirect ke `/dashboard`                           | —                |
+| `/sign-in`, `/sign-up`          | Autentikasi Supabase                               | Publik           |
+| `/getting_started`              | Onboarding profil                                  | `getUser()`      |
+| `/dashboard`                    | Ringkasan metrik dan grafik dengan rentang tanggal | Layout dashboard |
+| `/dashboard/mess`               | Daftar mess, filter, ekspor, CRUD                  | Layout dashboard |
+| `/dashboard/mess/[id]`          | Detail mess                                        | Layout dashboard |
+| `/dashboard/mess/[id]/rooms`    | Daftar room dalam mess                             | Layout dashboard |
+| `/dashboard/mess/[id]/employe`  | Daftar karyawan dalam mess                         | Layout dashboard |
+| `/dashboard/rooms`              | Daftar room, filter, ekspor, CRUD                  | Layout dashboard |
+| `/dashboard/rooms/[id]`         | Detail room                                        | Layout dashboard |
+| `/dashboard/rooms/[id]/employe` | Daftar karyawan dalam room                         | Layout dashboard |
+| `/dashboard/employe`            | Daftar karyawan, filter, ekspor, CRUD              | Layout dashboard |
+| `/dashboard/analytics`          | Analitik tambahan                                  | Layout dashboard |
+| `/api/auth/callback`            | Pertukaran kode Supabase                           | Publik           |
 
 **Temuan:** menu sidebar memiliki tautan `/dashboard/inventory` yang tidak memiliki rute. Ini adalah tautan mati, bukan fitur yang sudah ada.
 
@@ -161,28 +161,28 @@ profiles (id = auth.users.id)
 
 ### 4.1 `README.md`
 
-| Klaim | Kenyataan | Tindakan |
-|---|---|---|
-| “Next.js 14+” | Next.js `15.5.29` | Perbarui |
-| Struktur root `app/`, `lib/`, `drizzle/` | Kode di `src/app`, `src/lib`, `src/db` | Perbarui |
-| `npm run db:generate`, `db:migrate` | Tidak ada di `package.json`; yang ada `db:indexes`, `db:seed`, `test:room-eligibility` | Perbarui |
-| `.env.example` ada | Tidak ada | Hapus klaim atau buat contoh terpisah (di luar tugas ini) |
-| `tailwind.config.js` | Tidak ada; Tailwind 4 memakai konfigurasi CSS/PostCSS | Perbarui |
-| “Real-time sync” | Tidak ada subscription realtime; hanya cache dan revalidasi | Koreksi |
-| “Role-based access control” | Belum ada RBAC aplikasi; hanya kepemilikan data | Koreksi dan tandai usulan |
-| “Advanced analytics” | Ada grafik, tetapi ada bug tanggal pada seri tertentu dan `limit(30)` pada agregat | Koreksi dengan catatan |
+| Klaim                                    | Kenyataan                                                                              | Tindakan                                                  |
+| ---------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| “Next.js 14+”                            | Next.js `15.5.29`                                                                      | Perbarui                                                  |
+| Struktur root `app/`, `lib/`, `drizzle/` | Kode di `src/app`, `src/lib`, `src/db`                                                 | Perbarui                                                  |
+| `npm run db:generate`, `db:migrate`      | Tidak ada di `package.json`; yang ada `db:indexes`, `db:seed`, `test:room-eligibility` | Perbarui                                                  |
+| `.env.example` ada                       | Tidak ada                                                                              | Hapus klaim atau buat contoh terpisah (di luar tugas ini) |
+| `tailwind.config.js`                     | Tidak ada; Tailwind 4 memakai konfigurasi CSS/PostCSS                                  | Perbarui                                                  |
+| “Real-time sync”                         | Tidak ada subscription realtime; hanya cache dan revalidasi                            | Koreksi                                                   |
+| “Role-based access control”              | Belum ada RBAC aplikasi; hanya kepemilikan data                                        | Koreksi dan tandai usulan                                 |
+| “Advanced analytics”                     | Ada grafik, tetapi ada bug tanggal pada seri tertentu dan `limit(30)` pada agregat     | Koreksi dengan catatan                                    |
 
 ### 4.2 Dokumen `01`–`07`
 
-| Dokumen | Kekuatan | Masalah utama |
-|---|---|---|
-| `01-consep-dan-ringkasan-eksekutif.md` | Latar belakang dan tujuan sudah jelas | Masih menyebut stack lama; belum memisahkan tower/unit/bedroom/bed; belum ada ukuran keberhasilan yang terukur |
-| `02-prd.md` | Struktur peran, kebutuhan, aturan, edge case sudah ada | Matriks izin belum rinci; aturan kapasitas masih memakai “kamar” untuk unit; belum ada MVP dan acceptance criteria |
-| `03-user-flows.md` | Alur per peran sudah ada | Belum mencakup move-in/out, kedaluwarsa, maintenance, impor, integrasi review, drag-and-drop, dan konflik konkurensi |
-| `04-erd-proposal.md` | ERD awal dan entitas baru sudah diusulkan | Masih mencampur `MESS`/`ROOMS`/`EMPLOYES`; belum ada `towers`, `units`, `bedrooms`, `beds`; relasi `MESS → EMPLOYES` tidak tepat; belum ada constraint dan strategi migrasi |
-| `05-arsitektur...md` | Perbandingan hosting dan stack usulan sudah ada | Salah menyebut `rows`; versi stack stale; belum ada auth/state/validation/error/migration/backup/security yang rinci; belum ada rekomendasi bertahap |
-| `06-roadmap...md` | Fasa sudah terurut | Belum ada task ID, dependensi, acceptance, ukuran usaha, MVP, dan urutan yang mempertimbangkan risiko data |
-| `07-outline...md` | Outline presentasi sudah ada | Belum memasukkan audit temuan, model domain baru, demo, dan keputusan konkret; ada salah ketik “Four Best Synery” |
+| Dokumen                                | Kekuatan                                               | Masalah utama                                                                                                                                                               |
+| -------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `01-consep-dan-ringkasan-eksekutif.md` | Latar belakang dan tujuan sudah jelas                  | Masih menyebut stack lama; belum memisahkan tower/unit/bedroom/bed; belum ada ukuran keberhasilan yang terukur                                                              |
+| `02-prd.md`                            | Struktur peran, kebutuhan, aturan, edge case sudah ada | Matriks izin belum rinci; aturan kapasitas masih memakai “kamar” untuk unit; belum ada MVP dan acceptance criteria                                                          |
+| `03-user-flows.md`                     | Alur per peran sudah ada                               | Belum mencakup move-in/out, kedaluwarsa, maintenance, impor, integrasi review, drag-and-drop, dan konflik konkurensi                                                        |
+| `04-erd-proposal.md`                   | ERD awal dan entitas baru sudah diusulkan              | Masih mencampur `MESS`/`ROOMS`/`EMPLOYES`; belum ada `towers`, `units`, `bedrooms`, `beds`; relasi `MESS → EMPLOYES` tidak tepat; belum ada constraint dan strategi migrasi |
+| `05-arsitektur...md`                   | Perbandingan hosting dan stack usulan sudah ada        | Salah menyebut `rows`; versi stack stale; belum ada auth/state/validation/error/migration/backup/security yang rinci; belum ada rekomendasi bertahap                        |
+| `06-roadmap...md`                      | Fasa sudah terurut                                     | Belum ada task ID, dependensi, acceptance, ukuran usaha, MVP, dan urutan yang mempertimbangkan risiko data                                                                  |
+| `07-outline...md`                      | Outline presentasi sudah ada                           | Belum memasukkan audit temuan, model domain baru, demo, dan keputusan konkret; ada salah ketik “Four Best Synery”                                                           |
 
 ### 4.3 Laporan audit lama
 
@@ -196,25 +196,25 @@ profiles (id = auth.users.id)
 
 ### 5.1 Empat konsep yang harus dipisahkan
 
-| Konsep | Istilah usulan | Contoh | Hubungan |
-|---|---|---|---|
-| Gedung | `tower` | Tower H | Satu tower memiliki banyak unit |
-| Unit sewaan | `unit` | Tower H — Unit 505 | Satu unit berada di satu tower; memiliki banyak kamar tidur |
-| Kamar tidur | `bedroom` | Kamar A, Kamar B | Satu unit memiliki 1–2 kamar tidur (asumsi) |
-| Tempat tidur | `bed` | A-01 (bawah), A-02 (atas) | Satu kamar tidur memiliki beberapa bed; satu bed dihuni maksimal satu orang pada satu waktu |
+| Konsep       | Istilah usulan | Contoh                    | Hubungan                                                                                    |
+| ------------ | -------------- | ------------------------- | ------------------------------------------------------------------------------------------- |
+| Gedung       | `tower`        | Tower H                   | Satu tower memiliki banyak unit                                                             |
+| Unit sewaan  | `unit`         | Tower H — Unit 505        | Satu unit berada di satu tower; memiliki banyak kamar tidur                                 |
+| Kamar tidur  | `bedroom`      | Kamar A, Kamar B          | Satu unit memiliki 1–2 kamar tidur (asumsi)                                                 |
+| Tempat tidur | `bed`          | A-01 (bawah), A-02 (atas) | Satu kamar tidur memiliki beberapa bed; satu bed dihuni maksimal satu orang pada satu waktu |
 
 “Mess” dalam percakapan perusahaan **tidak boleh langsung dipakai sebagai nama tabel** karena artinya bergeser: kadang merujuk gedung, kadang unit. Dokumen harus menulis “unit” untuk unit sewaan dan “tower” untuk gedung.
 
 ### 5.2 Pemetaan data lama ke model baru
 
-| Data lama | Kemungkinan pemetaan | Hal yang harus dikonfirmasi |
-|---|---|---|
-| `mess` (mis. “Tower H”) | Menjadi `tower` | Apakah semua baris `mess` benar-benar gedung? Jika ada mess tunggal seperti “Rajawali”, apakah itu unit? |
-| `rooms` (mis. “Tower H - Unit 505”) | Menjadi `unit` | Apakah nama room selalu berisi nomor unit? Apakah ada unit yang berdiri sendiri tanpa tower? |
-| `rooms.capacity` (mis. 8) | Menjadi jumlah bed di unit | Berapa kamar tidur dan berapa bed per kamar? Apakah 8 = 2 kamar × 4 bed? |
-| `employes.roomId` | Menjadi assignment aktif ke bed | Bed mana yang ditempati setiap orang? Data lama tidak menyimpan bed. |
-| `mess.capacity_room` | Menjadi batas jumlah unit per tower (opsional) | Apakah angka ini masih relevan setelah unit dipisahkan? |
-| `status_capacity` | Diturunkan dari occupancy | Apakah status perlu disimpan sebagai cache, atau cukup dihitung? |
+| Data lama                           | Kemungkinan pemetaan                           | Hal yang harus dikonfirmasi                                                                              |
+| ----------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `mess` (mis. “Tower H”)             | Menjadi `tower`                                | Apakah semua baris `mess` benar-benar gedung? Jika ada mess tunggal seperti “Rajawali”, apakah itu unit? |
+| `rooms` (mis. “Tower H - Unit 505”) | Menjadi `unit`                                 | Apakah nama room selalu berisi nomor unit? Apakah ada unit yang berdiri sendiri tanpa tower?             |
+| `rooms.capacity` (mis. 8)           | Menjadi jumlah bed di unit                     | Berapa kamar tidur dan berapa bed per kamar? Apakah 8 = 2 kamar × 4 bed?                                 |
+| `employes.roomId`                   | Menjadi assignment aktif ke bed                | Bed mana yang ditempati setiap orang? Data lama tidak menyimpan bed.                                     |
+| `mess.capacity_room`                | Menjadi batas jumlah unit per tower (opsional) | Apakah angka ini masih relevan setelah unit dipisahkan?                                                  |
+| `status_capacity`                   | Diturunkan dari occupancy                      | Apakah status perlu disimpan sebagai cache, atau cukup dihitung?                                         |
 
 **Usulan:** jangan memetakan otomatis `capacity` menjadi bed tanpa verifikasi lapangan. Buat proses migrasi bertahap: buat tower/unit, buat kamar tidur dan bed sesuai denah yang dikonfirmasi, lalu tugaskan penghuni ke bed. Jika denah belum diketahui, tandai unit sebagai “perlu verifikasi” dan jangan mengaktifkan penugasan baru sampai layout lengkap.
 
@@ -249,44 +249,44 @@ profiles (id = auth.users.id)
 
 ## 6. Kesenjangan terhadap Kebutuhan Tugas
 
-| Kebutuhan dalam `docs/TASK.md` | Kondisi saat ini | Kesenjangan | Dokumen tujuan |
-|---|---|---|---|
-| Konsep eksekutif, masalah, manfaat, risiko | Ada, sebagian stale | Perlu penyelarasan istilah dan bukti | `01`, `docs/PRD.md` |
-| Peran dan matriks izin | Belum ada RBAC | Perlu rancangan peran + scope | `docs/PRD.md`, `02` |
-| Aturan bisnis dan edge case | Ada sebagian | Perlu aturan kapasitas, konflik, retensi | `docs/PRD.md` |
-| Alur semua peran | Ada sebagian | Perlu move-in/out, maintenance, impor, integrasi | `03`, `docs/PRD.md` |
-| ERD dengan riwayat dan kapasitas | Ada, masih mencampur konsep | Perlu ERD baru dan constraint | `04`, `docs/DATABASE.md` |
-| Prioritas fitur dan MVP | Belum | Perlu MoSCoW dan fase | `docs/ROADMAP_TASKS.md`, `06` |
-| Arsitektur, API, auth, state, validasi, error | Sebagian | Perlu rancangan menyeluruh | `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md` |
-| Migrasi, backup, keamanan | Sebagian | Perlu baseline dan prosedur | `docs/DATABASE.md`, `docs/ARCHITECTURE.md` |
-| Integrasi API karyawan | Konsep saja | Perlu kontrak dan alur review | `docs/API_CONTRACTS.md` |
-| Perbandingan hosting | Ada | Perlu kriteria keputusan dan batasan biaya | `docs/ARCHITECTURE.md`, `05` |
-| Cloudinary lifecycle | Belum | Perlu alur upload, akses, hapus | `docs/MEDIA_CLOUDINARY.md` |
-| Impor spreadsheet | Belum | Perlu preview, validasi, duplikat, error report | `docs/PRD.md`, `docs/API_CONTRACTS.md` |
-| Drag-and-drop aksesibel | Belum | Perlu alternatif keyboard dan konfirmasi | `docs/DESIGN_SYSTEM.md`, `03` |
-| Maintenance + WhatsApp | Belum | Perlu status, SLA, biaya, privasi | `docs/PRD.md`, `docs/ARCHITECTURE.md` |
-| Design system khas DormFlow | Belum | Perlu token dan aturan | `docs/DESIGN_SYSTEM.md` |
-| Roadmap dan slide | Ada, umum | Perlu bukti, demo, keputusan | `docs/ROADMAP_TASKS.md`, `06`, `07` |
+| Kebutuhan dalam `docs/TASK.md`                | Kondisi saat ini            | Kesenjangan                                      | Dokumen tujuan                                  |
+| --------------------------------------------- | --------------------------- | ------------------------------------------------ | ----------------------------------------------- |
+| Konsep eksekutif, masalah, manfaat, risiko    | Ada, sebagian stale         | Perlu penyelarasan istilah dan bukti             | `01`, `docs/PRD.md`                             |
+| Peran dan matriks izin                        | Belum ada RBAC              | Perlu rancangan peran + scope                    | `docs/PRD.md`, `02`                             |
+| Aturan bisnis dan edge case                   | Ada sebagian                | Perlu aturan kapasitas, konflik, retensi         | `docs/PRD.md`                                   |
+| Alur semua peran                              | Ada sebagian                | Perlu move-in/out, maintenance, impor, integrasi | `03`, `docs/PRD.md`                             |
+| ERD dengan riwayat dan kapasitas              | Ada, masih mencampur konsep | Perlu ERD baru dan constraint                    | `04`, `docs/DATABASE.md`                        |
+| Prioritas fitur dan MVP                       | Belum                       | Perlu MoSCoW dan fase                            | `docs/ROADMAP_TASKS.md`, `06`                   |
+| Arsitektur, API, auth, state, validasi, error | Sebagian                    | Perlu rancangan menyeluruh                       | `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md` |
+| Migrasi, backup, keamanan                     | Sebagian                    | Perlu baseline dan prosedur                      | `docs/DATABASE.md`, `docs/ARCHITECTURE.md`      |
+| Integrasi API karyawan                        | Konsep saja                 | Perlu kontrak dan alur review                    | `docs/API_CONTRACTS.md`                         |
+| Perbandingan hosting                          | Ada                         | Perlu kriteria keputusan dan batasan biaya       | `docs/ARCHITECTURE.md`, `05`                    |
+| Cloudinary lifecycle                          | Belum                       | Perlu alur upload, akses, hapus                  | `docs/MEDIA_CLOUDINARY.md`                      |
+| Impor spreadsheet                             | Belum                       | Perlu preview, validasi, duplikat, error report  | `docs/PRD.md`, `docs/API_CONTRACTS.md`          |
+| Drag-and-drop aksesibel                       | Belum                       | Perlu alternatif keyboard dan konfirmasi         | `docs/DESIGN_SYSTEM.md`, `03`                   |
+| Maintenance + WhatsApp                        | Belum                       | Perlu status, SLA, biaya, privasi                | `docs/PRD.md`, `docs/ARCHITECTURE.md`           |
+| Design system khas Floor                      | Belum                       | Perlu token dan aturan                           | `docs/DESIGN_SYSTEM.md`                         |
+| Roadmap dan slide                             | Ada, umum                   | Perlu bukti, demo, keputusan                     | `docs/ROADMAP_TASKS.md`, `06`, `07`             |
 
 ---
 
 ## 7. Risiko yang Ditemukan
 
-| Risiko | Dampak | Mitigasi dokumentasi |
-|---|---|---|
-| Istilah “mess”/“room” ambigu | Salah desain skema dan laporan | Glosarium wajib; gunakan tower/unit/bedroom/bed |
-| Data lama tidak memiliki bed | Migrasi tidak dapat langsung akurat | Migrasi bertahap + status “perlu verifikasi” |
-| Drizzle memakai `postgres` dan melewati RLS | Akses lintas pemilik | Wajib scope `owner_id` di setiap query; RLS sebagai lapisan kedua |
-| Migrasi `0000`/`0001` stale | Kerusakan skema jika diputar ulang | Baseline baru; jangan replay; dokumentasikan |
-| Kapasitas manual bisa diedit | Overbooking | Kapasitas diturunkan dari bed; validasi transaksi |
-| Konkurensi dua admin | Dua orang menempati satu bed | Row lock + partial unique index + 409 |
-| Hard delete karyawan/unit | Riwayat hilang | Arsip/soft delete; FK restrict untuk histori |
-| Cloudinary tanpa lifecycle | Biaya dan data yatim | Metadata aset, orphan sweep, retensi |
-| Impor tanpa pratinjau | Data ganda/rusak | Preview, validasi baris, idempotency, laporan error |
-| API karyawan tidak tersedia | Integrasi tidak dapat direncanakan | Tandai `Perlu konfirmasi`; jangan asumsikan format |
-| WhatsApp tanpa persetujuan | Pelanggaran privasi | Opt-in, template, audit, penyedia belum dipilih |
-| Dokumen saling bertentangan | Keputusan salah | Satu sumber kebenaran per topik + tautan |
-| Klaim “real-time”/“RBAC” | Ekspektasi manajemen tidak terpenuhi | Koreksi README dan label usulan |
+| Risiko                                      | Dampak                               | Mitigasi dokumentasi                                              |
+| ------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------- |
+| Istilah “mess”/“room” ambigu                | Salah desain skema dan laporan       | Glosarium wajib; gunakan tower/unit/bedroom/bed                   |
+| Data lama tidak memiliki bed                | Migrasi tidak dapat langsung akurat  | Migrasi bertahap + status “perlu verifikasi”                      |
+| Drizzle memakai `postgres` dan melewati RLS | Akses lintas pemilik                 | Wajib scope `owner_id` di setiap query; RLS sebagai lapisan kedua |
+| Migrasi `0000`/`0001` stale                 | Kerusakan skema jika diputar ulang   | Baseline baru; jangan replay; dokumentasikan                      |
+| Kapasitas manual bisa diedit                | Overbooking                          | Kapasitas diturunkan dari bed; validasi transaksi                 |
+| Konkurensi dua admin                        | Dua orang menempati satu bed         | Row lock + partial unique index + 409                             |
+| Hard delete karyawan/unit                   | Riwayat hilang                       | Arsip/soft delete; FK restrict untuk histori                      |
+| Cloudinary tanpa lifecycle                  | Biaya dan data yatim                 | Metadata aset, orphan sweep, retensi                              |
+| Impor tanpa pratinjau                       | Data ganda/rusak                     | Preview, validasi baris, idempotency, laporan error               |
+| API karyawan tidak tersedia                 | Integrasi tidak dapat direncanakan   | Tandai `Perlu konfirmasi`; jangan asumsikan format                |
+| WhatsApp tanpa persetujuan                  | Pelanggaran privasi                  | Opt-in, template, audit, penyedia belum dipilih                   |
+| Dokumen saling bertentangan                 | Keputusan salah                      | Satu sumber kebenaran per topik + tautan                          |
+| Klaim “real-time”/“RBAC”                    | Ekspektasi manajemen tidak terpenuhi | Koreksi README dan label usulan                                   |
 
 ---
 
@@ -294,19 +294,19 @@ profiles (id = auth.users.id)
 
 Untuk menghindari duplikasi, dokumen baru menjadi **sumber kebenaran teknis**, sedangkan dokumen bernomor menjadi **ringkasan untuk manajemen** yang menautkan ke sumber tersebut.
 
-| Topik | Sumber kebenaran | Ringkasan manajemen |
-|---|---|---|
-| Kebutuhan produk, peran, aturan, edge case | `docs/PRD.md` | `docs/02-prd.md` |
-| Model data, ERD, migrasi, backup | `docs/DATABASE.md` | `docs/04-erd-proposal.md` |
-| Arsitektur, auth, state, hosting, keamanan | `docs/ARCHITECTURE.md` | `docs/05-arsitektur-dan-keputusan-teknologi.md` |
-| Kontrak API dan integrasi | `docs/API_CONTRACTS.md` | `docs/05`, `docs/03` |
-| Media Cloudinary | `docs/MEDIA_CLOUDINARY.md` | `docs/02`, `docs/05` |
-| Design system | `docs/DESIGN_SYSTEM.md` | `docs/07` |
-| Prioritas, MVP, roadmap, task | `docs/ROADMAP_TASKS.md` | `docs/06-roadmap-pengembangan.md` |
-| Konsep eksekutif | `docs/01-consep-dan-ringkasan-eksekutif.md` | — |
-| Alur pengguna | `docs/03-user-flows.md` | — |
-| Aturan untuk agen/kontributor | `AGENTS.md` | — |
-| Indeks proyek | `README.md` | — |
+| Topik                                      | Sumber kebenaran                            | Ringkasan manajemen                             |
+| ------------------------------------------ | ------------------------------------------- | ----------------------------------------------- |
+| Kebutuhan produk, peran, aturan, edge case | `docs/PRD.md`                               | `docs/02-prd.md`                                |
+| Model data, ERD, migrasi, backup           | `docs/DATABASE.md`                          | `docs/04-erd-proposal.md`                       |
+| Arsitektur, auth, state, hosting, keamanan | `docs/ARCHITECTURE.md`                      | `docs/05-arsitektur-dan-keputusan-teknologi.md` |
+| Kontrak API dan integrasi                  | `docs/API_CONTRACTS.md`                     | `docs/05`, `docs/03`                            |
+| Media Cloudinary                           | `docs/MEDIA_CLOUDINARY.md`                  | `docs/02`, `docs/05`                            |
+| Design system                              | `docs/DESIGN_SYSTEM.md`                     | `docs/07`                                       |
+| Prioritas, MVP, roadmap, task              | `docs/ROADMAP_TASKS.md`                     | `docs/06-roadmap-pengembangan.md`               |
+| Konsep eksekutif                           | `docs/01-consep-dan-ringkasan-eksekutif.md` | —                                               |
+| Alur pengguna                              | `docs/03-user-flows.md`                     | —                                               |
+| Aturan untuk agen/kontributor              | `AGENTS.md`                                 | —                                               |
+| Indeks proyek                              | `README.md`                                 | —                                               |
 
 Setiap dokumen wajib memakai label:
 
@@ -344,7 +344,7 @@ Setiap dokumen wajib memakai label:
 
 ## 11. Kesimpulan
 
-DormFlow memiliki fondasi aplikasi yang nyata dan sudah dipakai, tetapi **model domainnya belum siap** untuk mengelola hunian apartment secara akurat. Prioritas tertinggi bukan menambah layar baru, melainkan:
+Floor memiliki fondasi aplikasi yang nyata dan sudah dipakai, tetapi **model domainnya belum siap** untuk mengelola hunian apartment secara akurat. Prioritas tertinggi bukan menambah layar baru, melainkan:
 
 1. Menetapkan glosarium tower/unit/bedroom/bed.
 2. Membuat riwayat assignment dan kapasitas berbasis bed.

@@ -1,6 +1,6 @@
 # Employee Counts Audit — Mess & Rooms Master-Data Tables
 
-**Project:** DormFlow Management System (`C:\Dev\Web\dormflow-management-system`)  
+**Project:** Floor Management System (`C:\Dev\Web\Floor-management-system`)  
 **Stack:** Next.js App Router, TypeScript, Drizzle ORM, Supabase (PostgreSQL 15)  
 **Date:** 2026-12-04  
 **Audit mode:** read-only source inspection (no DB writes, no secrets printed)
@@ -30,11 +30,11 @@ No `employes.messId` column exists, so mess employee counts must be derived thro
 
 All three table-column components render `30+` when the count is `>= 30`:
 
-| File | Line(s) | Cell | Bug |
-|------|---------|------|-----|
-| `src/components/ui/core/dashboard/main/table/mess/mess-table-columns.tsx` | 179 | roomCount | `roomCount > 30 \|\| roomCount == 30 ? '30+' : roomCount` |
-| same file | 218 | employeeCount | `employeeCount > 30 \|\| employeeCount == 30 ? '30+' : employeeCount` |
-| `src/components/ui/core/dashboard/main/table/rooms/rooms-table-columns.tsx` | 165 | employeeCount | `employeeCount > 30 \|\| employeeCount == 30 ? '30+' : employeeCount` |
+| File                                                                        | Line(s) | Cell          | Bug                                                                   |
+| --------------------------------------------------------------------------- | ------- | ------------- | --------------------------------------------------------------------- |
+| `src/components/ui/core/dashboard/main/table/mess/mess-table-columns.tsx`   | 179     | roomCount     | `roomCount > 30 \|\| roomCount == 30 ? '30+' : roomCount`             |
+| same file                                                                   | 218     | employeeCount | `employeeCount > 30 \|\| employeeCount == 30 ? '30+' : employeeCount` |
+| `src/components/ui/core/dashboard/main/table/rooms/rooms-table-columns.tsx` | 165     | employeeCount | `employeeCount > 30 \|\| employeeCount == 30 ? '30+' : employeeCount` |
 
 Effect: every mess with ≥30 employees shows `30+` instead of the exact total. Seed design is 5 messes × 5 rooms × 8 employees = 40 employees per mess, so **all 5 mess rows currently show `30+`** (live DB has 199 employees, still ~40 per mess). Rooms hold 8 employees each, so room cells stay under 30 today but share the same latent defect.
 
@@ -44,11 +44,11 @@ No `1K`-style abbreviation exists; `toLocaleString()` is only used in chart comp
 
 The count subqueries in the data-table queries apply `.limit(30)` to the grouped aggregate, so only the first 30 mess/room groups receive a count; every group beyond 30 resolves to `null` → rendered as `0`:
 
-| File | Line(s) | Subquery | Bug |
-|------|---------|----------|-----|
-| `src/queries/mess/data-table-mess-queris.ts` | 142 | roomCount (per mess) | `.limit(30)` on `rooms ... GROUP BY rooms.meesId` |
-| same file | 154 | employeeCount (per mess) | `.limit(30)` on `rooms LEFT JOIN employes ... GROUP BY rooms.meesId` |
-| `src/queries/rooms/data-table-rooms-queris.ts` | 113 | employeeCount (per room) | `.limit(30)` on `employes ... GROUP BY employes.roomId` |
+| File                                           | Line(s) | Subquery                 | Bug                                                                  |
+| ---------------------------------------------- | ------- | ------------------------ | -------------------------------------------------------------------- |
+| `src/queries/mess/data-table-mess-queris.ts`   | 142     | roomCount (per mess)     | `.limit(30)` on `rooms ... GROUP BY rooms.meesId`                    |
+| same file                                      | 154     | employeeCount (per mess) | `.limit(30)` on `rooms LEFT JOIN employes ... GROUP BY rooms.meesId` |
+| `src/queries/rooms/data-table-rooms-queris.ts` | 113     | employeeCount (per room) | `.limit(30)` on `employes ... GROUP BY employes.roomId`              |
 
 The `.limit(30)` is applied to the grouped result set (one row per mess/room), not to employees-per-mess. It does not affect employees counted within a group, but it drops counts for any mess/room outside the first 30 groups — i.e. counts are effectively capped by group count, not accurate across the full table. This is the "limited to current page / partial dataset" defect.
 
@@ -63,22 +63,22 @@ The remaining work is therefore: remove the `30+` abbreviation, and remove the `
 
 ### Ground truth (live, target owner)
 
-| Table | Rows | Notes |
-|-------|------|-------|
-| `public.mess` | 5 | Tower H/G/F/E/D (post-rename) |
-| `public.rooms` | 25 | 5 per mess |
-| `public.employes` | 199 | ~8 per room, ~40 per mess; all `user_id` = target owner |
+| Table             | Rows | Notes                                                   |
+| ----------------- | ---- | ------------------------------------------------------- |
+| `public.mess`     | 5    | Tower H/G/F/E/D (post-rename)                           |
+| `public.rooms`    | 25   | 5 per mess                                              |
+| `public.employes` | 199  | ~8 per room, ~40 per mess; all `user_id` = target owner |
 
 Per-room employee count is 8 (< 30), per-mess employee count is ~40 (> 30) → the `30+` defect is observable on mess rows today.
 
 ## Files/objects to change
 
-| File | Change |
-|------|--------|
-| `.../table/mess/mess-table-columns.tsx` | Replace `... ? '30+' : count` with exact `count` for roomCount (L179) and employeeCount (L218) |
-| `.../table/rooms/rooms-table-columns.tsx` | Replace `... ? '30+' : count` with exact `count` for employeeCount (L165) |
-| `src/queries/mess/data-table-mess-queris.ts` | Remove `.limit(30)` from roomCount subquery (L142) and employeeCount subquery (L154) |
-| `src/queries/rooms/data-table-rooms-queris.ts` | Remove `.limit(30)` from employeeCount subquery (L113) |
+| File                                           | Change                                                                                         |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `.../table/mess/mess-table-columns.tsx`        | Replace `... ? '30+' : count` with exact `count` for roomCount (L179) and employeeCount (L218) |
+| `.../table/rooms/rooms-table-columns.tsx`      | Replace `... ? '30+' : count` with exact `count` for employeeCount (L165)                      |
+| `src/queries/mess/data-table-mess-queris.ts`   | Remove `.limit(30)` from roomCount subquery (L142) and employeeCount subquery (L154)           |
+| `src/queries/rooms/data-table-rooms-queris.ts` | Remove `.limit(30)` from employeeCount subquery (L113)                                         |
 
 ## Intentionally untouched
 

@@ -1,53 +1,53 @@
 # Dependency, Security & Performance Audit
 
-**Project:** DormFlow — Mess Management System  
+**Project:** Floor — Mess Management System  
 **Audit date:** 2026-12-04  
 **Environment:** Windows 11, Node `v24.19.0`, npm `12.0.2`, lockfile v3 (786 entries)  
 **Authority:** `package.json`, `package-lock.json`, `npm audit`, `npm outdated`, `npm ls`, live Supabase measurements (see `02-database-audit.md`)
 
 ## 1. Reproduction
 
-| Check | Command | Result |
-| --- | --- | --- |
-| TypeScript | `npx tsc --noEmit` | PASS, 0 diagnostics |
-| Lint | `npm run lint` | PASS, 0 errors, 22 warnings |
-| Audit | `npm audit` | 27 advisories: 2 critical, 13 high, 8 moderate, 4 low |
+| Check           | Command                | Result                                                         |
+| --------------- | ---------------------- | -------------------------------------------------------------- |
+| TypeScript      | `npx tsc --noEmit`     | PASS, 0 diagnostics                                            |
+| Lint            | `npm run lint`         | PASS, 0 errors, 22 warnings                                    |
+| Audit           | `npm audit`            | 27 advisories: 2 critical, 13 high, 8 moderate, 4 low          |
 | Install scripts | `npm install` (npm 12) | 3 blocked: `esbuild@0.18.20`, `esbuild@0.25.4`, `sharp@0.33.5` |
-| Outdated | `npm outdated` | 55 packages behind; several majors |
+| Outdated        | `npm outdated`         | 55 packages behind; several majors                             |
 
 npm 12 blocks dependency lifecycle scripts unless the exact package/version is listed in `package.json` `allowScripts`. This is a deliberate npm 12 supply-chain default, not a project misconfiguration. The blocked `esbuild` and `sharp` scripts are legitimate native/binary setup steps and must be explicitly approved after upgrading to the versions that will actually be installed.
 
 ## 2. Deprecated package chains (verified with `npm ls`)
 
-| Deprecated package | Parent chain | Root cause | Resolution |
-| --- | --- | --- | --- |
-| `@esbuild-kit/esm-loader@2.6.5`, `@esbuild-kit/core-utils@3.3.2` | `drizzle-kit@0.31.1` | Drizzle Kit still ships the deprecated config loader | Upgrade `drizzle-kit` to `0.31.11` (still declares it); force nested `esbuild` to a patched version with an override; the advisory is the nested `esbuild` dev-server issue, not the loader API |
-| `esbuild@0.18.20` | `@esbuild-kit/core-utils` | Pinned by deprecated loader | `overrides.esbuild` → patched 0.25+ line; verify `drizzle-kit` commands still start |
-| `esbuild@0.25.4` | `drizzle-kit@0.31.11`, `tsx` | Old patch line / blocked script | Resolve one modern version through override and approve its script |
-| `glob@7.2.3`, `inflight@1.0.6` | `exceljs@4.4.0` → `archiver@5.3.2` → `archiver-utils@2.1.0` | ExcelJS 4.4 still uses Archiver 5 | No newer ExcelJS release; keep parent, document transitive deprecation. Not reachable from untrusted input in normal use |
-| `rimraf@2.7.1`, `fstream@1.0.12` | `exceljs` → `unzipper@0.10.14` → `fstream` | Same ExcelJS dependency tree | Keep; no compatible ExcelJS upgrade exists. Do not replace ExcelJS (out of scope) |
-| `lodash.isequal@4.5.0` | `exceljs` → `fast-csv@4.3.6` → `@fast-csv/format` | Same | Keep; document |
-| `uuid@8.3.2` | `exceljs@4.4.0` | ExcelJS pins `^8.3.0` | `overrides.uuid` → `^11.1.1`; verify CJS `require('uuid')` export used by ExcelJS works |
-| `tmp@0.2.5` | `exceljs@4.4.0` | ExcelJS pins `^0.2.0` | `overrides.tmp` → `^0.2.7` |
-| `cross-spawn@7.0.6` | `eslint@9.23.0` | Vulnerable patch line | Upgrade ESLint within 9.x (resolves `^7.0.6` to 7.1.2) |
-| `sharp@0.33.5` | `next@15.2.4` optional dependency | Old Next pin | Next 15.5.29 accepts `^0.34.3 || ^0.35.5`; resolves 0.35.6 |
+| Deprecated package                                               | Parent chain                                                | Root cause                                           | Resolution                                                                                                                                                                                      |
+| ---------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ------------------------- |
+| `@esbuild-kit/esm-loader@2.6.5`, `@esbuild-kit/core-utils@3.3.2` | `drizzle-kit@0.31.1`                                        | Drizzle Kit still ships the deprecated config loader | Upgrade `drizzle-kit` to `0.31.11` (still declares it); force nested `esbuild` to a patched version with an override; the advisory is the nested `esbuild` dev-server issue, not the loader API |
+| `esbuild@0.18.20`                                                | `@esbuild-kit/core-utils`                                   | Pinned by deprecated loader                          | `overrides.esbuild` → patched 0.25+ line; verify `drizzle-kit` commands still start                                                                                                             |
+| `esbuild@0.25.4`                                                 | `drizzle-kit@0.31.11`, `tsx`                                | Old patch line / blocked script                      | Resolve one modern version through override and approve its script                                                                                                                              |
+| `glob@7.2.3`, `inflight@1.0.6`                                   | `exceljs@4.4.0` → `archiver@5.3.2` → `archiver-utils@2.1.0` | ExcelJS 4.4 still uses Archiver 5                    | No newer ExcelJS release; keep parent, document transitive deprecation. Not reachable from untrusted input in normal use                                                                        |
+| `rimraf@2.7.1`, `fstream@1.0.12`                                 | `exceljs` → `unzipper@0.10.14` → `fstream`                  | Same ExcelJS dependency tree                         | Keep; no compatible ExcelJS upgrade exists. Do not replace ExcelJS (out of scope)                                                                                                               |
+| `lodash.isequal@4.5.0`                                           | `exceljs` → `fast-csv@4.3.6` → `@fast-csv/format`           | Same                                                 | Keep; document                                                                                                                                                                                  |
+| `uuid@8.3.2`                                                     | `exceljs@4.4.0`                                             | ExcelJS pins `^8.3.0`                                | `overrides.uuid` → `^11.1.1`; verify CJS `require('uuid')` export used by ExcelJS works                                                                                                         |
+| `tmp@0.2.5`                                                      | `exceljs@4.4.0`                                             | ExcelJS pins `^0.2.0`                                | `overrides.tmp` → `^0.2.7`                                                                                                                                                                      |
+| `cross-spawn@7.0.6`                                              | `eslint@9.23.0`                                             | Vulnerable patch line                                | Upgrade ESLint within 9.x (resolves `^7.0.6` to 7.1.2)                                                                                                                                          |
+| `sharp@0.33.5`                                                   | `next@15.2.4` optional dependency                           | Old Next pin                                         | Next 15.5.29 accepts `^0.34.3                                                                                                                                                                   |     | ^0.35.5`; resolves 0.35.6 |
 
 ## 3. Advisory matrix and fix strategy
 
-| Severity | Package | Direct? | Fix |
-| --- | --- | --- | --- |
-| critical | `next` | yes | `next@15.5.29` (audit-provided compatible fix; image-optimization advisories) |
-| critical | `cross-spawn` | no | ESLint 9.x upgrade → 7.1.2 |
-| high | `drizzle-orm` | yes | `drizzle-orm@0.45.4` |
-| high | `zod` | yes | `zod@4.6.7` (advisory fixed in 4.6.6+) |
-| high | `sharp` | no | `next@15.5.29` + resolved `sharp@0.35.6` |
-| high | `postcss` | no | `overrides.postcss` → latest 8.5.x if Next's pin remains vulnerable after install |
-| high | `tmp`, `uuid` | no | `overrides.tmp`, `overrides.uuid` |
-| high | `brace-expansion`, `flatted`, `js-yaml`, `minimatch`, `nanoid`, `picomatch`, `source-map-js`, `ws` | no | `npm audit fix` (non-force) after direct upgrades; add overrides only if a parent pins the vulnerable range |
-| moderate | `drizzle-kit` / `@esbuild-kit/*` / `esbuild` | yes/no | `drizzle-kit@0.31.11` + `overrides.esbuild` |
-| moderate | `exceljs` | yes | No fixed release; override `uuid`/`tmp`, document residual |
-| moderate | `ajv`, `@humanfs/node` | no | `npm audit fix` / lockfile refresh |
-| low | `eslint`, `@eslint/plugin-kit`, `@supabase/auth-js`, `@supabase/supabase-js` | yes/no | ESLint 9.x, `@supabase/supabase-js@2.120.0` |
+| Severity | Package                                                                                            | Direct? | Fix                                                                                                         |
+| -------- | -------------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
+| critical | `next`                                                                                             | yes     | `next@15.5.29` (audit-provided compatible fix; image-optimization advisories)                               |
+| critical | `cross-spawn`                                                                                      | no      | ESLint 9.x upgrade → 7.1.2                                                                                  |
+| high     | `drizzle-orm`                                                                                      | yes     | `drizzle-orm@0.45.4`                                                                                        |
+| high     | `zod`                                                                                              | yes     | `zod@4.6.7` (advisory fixed in 4.6.6+)                                                                      |
+| high     | `sharp`                                                                                            | no      | `next@15.5.29` + resolved `sharp@0.35.6`                                                                    |
+| high     | `postcss`                                                                                          | no      | `overrides.postcss` → latest 8.5.x if Next's pin remains vulnerable after install                           |
+| high     | `tmp`, `uuid`                                                                                      | no      | `overrides.tmp`, `overrides.uuid`                                                                           |
+| high     | `brace-expansion`, `flatted`, `js-yaml`, `minimatch`, `nanoid`, `picomatch`, `source-map-js`, `ws` | no      | `npm audit fix` (non-force) after direct upgrades; add overrides only if a parent pins the vulnerable range |
+| moderate | `drizzle-kit` / `@esbuild-kit/*` / `esbuild`                                                       | yes/no  | `drizzle-kit@0.31.11` + `overrides.esbuild`                                                                 |
+| moderate | `exceljs`                                                                                          | yes     | No fixed release; override `uuid`/`tmp`, document residual                                                  |
+| moderate | `ajv`, `@humanfs/node`                                                                             | no      | `npm audit fix` / lockfile refresh                                                                          |
+| low      | `eslint`, `@eslint/plugin-kit`, `@supabase/auth-js`, `@supabase/supabase-js`                       | yes/no  | ESLint 9.x, `@supabase/supabase-js@2.120.0`                                                                 |
 
 Target selection is intentionally conservative:
 
@@ -86,11 +86,11 @@ Supabase SSR 0.12 requires `@supabase/supabase-js ^2.114`, so the pair is upgrad
 
 Warm local dev server, `curl` time-to-last-byte on 2026-12-04:
 
-| Route | Baseline |
-| --- | --- |
-| `/sign-in` | 0.41–0.53 s |
-| `/dashboard` | 1.34–1.42 s |
-| `/dashboard/mess` | 1.20–1.32 s |
+| Route                | Baseline    |
+| -------------------- | ----------- |
+| `/sign-in`           | 0.41–0.53 s |
+| `/dashboard`         | 1.34–1.42 s |
+| `/dashboard/mess`    | 1.20–1.32 s |
 | `/dashboard/employe` | 1.36–1.51 s |
 
 Database measurements (`02-database-audit.md`): ~300 ms cold connect, ~22–27 ms per query round-trip, sub-0.1 ms execution on current rows. Supabase Auth `getUser()` measured ~250–400 ms per call.
@@ -110,16 +110,16 @@ Database measurements (`02-database-audit.md`): ~300 ms cold connect, ~22–27 m
 
 ## 6. Risks & rollback
 
-| Change | Risk | Mitigation |
-| --- | --- | --- |
-| Next 15.5.29 | Minor API drift | Patch-level; run build + full route QA. Revert package/lock only if build breaks |
-| Zod 4 | Schema API breaks at compile/runtime | Typecheck drives migration; add focused parse tests via existing forms |
-| Supabase SDK/SSR | Cookie/session behavior | Manual sign-in/out QA; no auth data changes |
-| Dependency overrides (`uuid`, `tmp`, `esbuild`, `postcss`) | Runtime incompatibility in ExcelJS/Drizzle Kit | Exercise Excel export and `drizzle-kit` commands; remove an override if it breaks |
-| Index creation | Write amplification, migration drift | `IF NOT EXISTS`, additive only, no drops; commit script + document |
-| Seed writes | Existing data collision | Idempotent upsert by stable unique name; preserve existing rows; verify owner first |
-| Tag changes | Stale UI after mutations | Revalidate the exact tags used by consumers; QA create/edit/delete |
-| Connection/pool changes | Exhaustion or transaction-mode incompatibility | Keep `prepare: false`; measure; configurable env |
+| Change                                                     | Risk                                           | Mitigation                                                                          |
+| ---------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Next 15.5.29                                               | Minor API drift                                | Patch-level; run build + full route QA. Revert package/lock only if build breaks    |
+| Zod 4                                                      | Schema API breaks at compile/runtime           | Typecheck drives migration; add focused parse tests via existing forms              |
+| Supabase SDK/SSR                                           | Cookie/session behavior                        | Manual sign-in/out QA; no auth data changes                                         |
+| Dependency overrides (`uuid`, `tmp`, `esbuild`, `postcss`) | Runtime incompatibility in ExcelJS/Drizzle Kit | Exercise Excel export and `drizzle-kit` commands; remove an override if it breaks   |
+| Index creation                                             | Write amplification, migration drift           | `IF NOT EXISTS`, additive only, no drops; commit script + document                  |
+| Seed writes                                                | Existing data collision                        | Idempotent upsert by stable unique name; preserve existing rows; verify owner first |
+| Tag changes                                                | Stale UI after mutations                       | Revalidate the exact tags used by consumers; QA create/edit/delete                  |
+| Connection/pool changes                                    | Exhaustion or transaction-mode incompatibility | Keep `prepare: false`; measure; configurable env                                    |
 
 ## 7. Deferred / intentionally not changed
 

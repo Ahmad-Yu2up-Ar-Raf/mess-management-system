@@ -1,6 +1,6 @@
 # Room → Mess Dropdown — Remediation Plan
 
-**Project:** DormFlow Management System (`C:\Dev\Web\dormflow-management-system`)  
+**Project:** Floor Management System (`C:\Dev\Web\Floor-management-system`)  
 **Date:** 2026-12-08  
 **Basis:** `docs/reports/analysis/07-room-mess-dropdown-reproduction.md`  
 **Decision:** **No application code change.** The previous fix is present and correct. The reported symptom is caused by four Messes being at their configured `capacity_room = 5` limit, not by a query/cache/UI/server-validation defect.

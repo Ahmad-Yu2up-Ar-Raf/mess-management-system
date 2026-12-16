@@ -1,6 +1,6 @@
 # Room → Mess Assignment Fix — Test Report
 
-**Project:** DormFlow Management System (`C:\Dev\Web\dormflow-management-system`)  
+**Project:** Floor Management System (`C:\Dev\Web\Floor-management-system`)  
 **Stack:** Next.js 15.5.29 App Router, Drizzle ORM, Supabase (PostgreSQL), JSX frontend  
 **Date:** 2026-12-07  
 **Scope:** Room creation/update eligibility when a Mess is at full employee capacity but still has a free room slot  
@@ -18,29 +18,29 @@ The shared rule passed 9/9 transactional checks. Type-check, lint, and productio
 
 ## Verification results
 
-| # | Check | Result | Detail |
-|---|-------|--------|--------|
-| 1 | Full employee capacity + free room slot is offered | PASS | Transactional fixture with `status_capacity = full`, `capacity_room = 2`, 1 room |
-| 2 | Server check allows that same Mess | PASS | `assertRoomSlotAvailable()` returned without error |
-| 3 | Mess at its room limit is not offered | PASS | Fixture with 2/2 rooms excluded from `assignableMessWhere()` |
-| 4 | Server check rejects a Mess at its room limit | PASS | Throws `This mess has reached its room limit (2 rooms).` |
-| 5 | Mess with `capacity_room IS NULL` is offered | PASS | Null treated as “no configured limit” |
-| 6 | Server check allows `capacity_room IS NULL` | PASS | Returned without error |
-| 7 | Inactive Mess is not offered | PASS | `status = not-active` excluded |
-| 8 | Server check rejects an inactive Mess | PASS | Throws `This mess is not active.` |
-| 9 | Another user's Mess is rejected | PASS | Throws `Mess not found.` |
-| 10 | Transaction leaves no fixture rows | PASS | Live DB unchanged: 6 Messes, 26 rooms, 0 `QA %` rows |
-| 11 | `npx tsc --noEmit` | PASS | exit 0 |
-| 12 | `npm run lint` | PASS | exit 0; warnings only, none introduced by this change |
-| 13 | `npm run build` | PASS | exit 0; 15/15 static pages generated |
-| 14 | Unauthenticated sign-in page renders at 390×844 and 1440×900 | PASS | `http://localhost:3001/sign-in`; screenshots `screenshots/06-sign-in-390.png`, `screenshots/06-sign-in-1440.png` |
-| 15 | Protected route redirects unauthenticated users | PASS | `/dashboard` → `http://localhost:3001/sign-in?redirect=%2Fdashboard` at both widths; screenshots `screenshots/06-protected-redirect-390.png`, `screenshots/06-protected-redirect-1440.png` |
-| 16 | No console errors or 4xx/5xx requests on sign-in | PASS | Console empty; 20 requests captured, none 4xx/5xx |
-| 17 | Authenticated create under full-capacity/free-slot Mess | BLOCKED | No authorized session; magic-link/Google-only auth |
-| 18 | Authenticated room-limit rejection through the UI | BLOCKED | Server rule verified by script; action wrapper not browser-tested |
-| 19 | Edit keeps current Mess visible and unchanged save succeeds | BLOCKED | Code path implemented and reviewed; not exercised in a browser |
-| 20 | Concurrent creates for the last slot | NOT EXERCISED | Row lock is in place; no parallel-request test was run |
-| 21 | No secrets in changed Markdown/docs | PASS | No connection strings, JWTs, or API keys matched in the docs changed by this task |
+| #   | Check                                                        | Result        | Detail                                                                                                                                                                                     |
+| --- | ------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Full employee capacity + free room slot is offered           | PASS          | Transactional fixture with `status_capacity = full`, `capacity_room = 2`, 1 room                                                                                                           |
+| 2   | Server check allows that same Mess                           | PASS          | `assertRoomSlotAvailable()` returned without error                                                                                                                                         |
+| 3   | Mess at its room limit is not offered                        | PASS          | Fixture with 2/2 rooms excluded from `assignableMessWhere()`                                                                                                                               |
+| 4   | Server check rejects a Mess at its room limit                | PASS          | Throws `This mess has reached its room limit (2 rooms).`                                                                                                                                   |
+| 5   | Mess with `capacity_room IS NULL` is offered                 | PASS          | Null treated as “no configured limit”                                                                                                                                                      |
+| 6   | Server check allows `capacity_room IS NULL`                  | PASS          | Returned without error                                                                                                                                                                     |
+| 7   | Inactive Mess is not offered                                 | PASS          | `status = not-active` excluded                                                                                                                                                             |
+| 8   | Server check rejects an inactive Mess                        | PASS          | Throws `This mess is not active.`                                                                                                                                                          |
+| 9   | Another user's Mess is rejected                              | PASS          | Throws `Mess not found.`                                                                                                                                                                   |
+| 10  | Transaction leaves no fixture rows                           | PASS          | Live DB unchanged: 6 Messes, 26 rooms, 0 `QA %` rows                                                                                                                                       |
+| 11  | `npx tsc --noEmit`                                           | PASS          | exit 0                                                                                                                                                                                     |
+| 12  | `npm run lint`                                               | PASS          | exit 0; warnings only, none introduced by this change                                                                                                                                      |
+| 13  | `npm run build`                                              | PASS          | exit 0; 15/15 static pages generated                                                                                                                                                       |
+| 14  | Unauthenticated sign-in page renders at 390×844 and 1440×900 | PASS          | `http://localhost:3001/sign-in`; screenshots `screenshots/06-sign-in-390.png`, `screenshots/06-sign-in-1440.png`                                                                           |
+| 15  | Protected route redirects unauthenticated users              | PASS          | `/dashboard` → `http://localhost:3001/sign-in?redirect=%2Fdashboard` at both widths; screenshots `screenshots/06-protected-redirect-390.png`, `screenshots/06-protected-redirect-1440.png` |
+| 16  | No console errors or 4xx/5xx requests on sign-in             | PASS          | Console empty; 20 requests captured, none 4xx/5xx                                                                                                                                          |
+| 17  | Authenticated create under full-capacity/free-slot Mess      | BLOCKED       | No authorized session; magic-link/Google-only auth                                                                                                                                         |
+| 18  | Authenticated room-limit rejection through the UI            | BLOCKED       | Server rule verified by script; action wrapper not browser-tested                                                                                                                          |
+| 19  | Edit keeps current Mess visible and unchanged save succeeds  | BLOCKED       | Code path implemented and reviewed; not exercised in a browser                                                                                                                             |
+| 20  | Concurrent creates for the last slot                         | NOT EXERCISED | Row lock is in place; no parallel-request test was run                                                                                                                                     |
+| 21  | No secrets in changed Markdown/docs                          | PASS          | No connection strings, JWTs, or API keys matched in the docs changed by this task                                                                                                          |
 
 ## Exact commands and output
 
@@ -91,15 +91,15 @@ After stopping the production server, a clean `npm run build` passed. This was c
 
 ## Changes verified
 
-| File | Change |
-|------|--------|
-| `src/queries/rooms/room-eligibility.ts` | New shared `assignableMessWhere()` and transactional `assertRoomSlotAvailable()` |
-| `src/queries/rooms/data-table-rooms-queris.ts` | `messAvailable()` now uses `assignableMessWhere()`; `statusCapacity` filter removed |
-| `src/lib/action/rooms-actions.ts` | Auth guards; transactional create/update; ownership, active-status, room-limit, and row-lock checks |
-| `src/components/ui/core/dashboard/main/table/rooms/room-form.tsx` | Mess option prop narrowed to `Pick<Mess, "id" \| "name">` |
-| `src/components/ui/core/dashboard/main/table/rooms/room-update-sheet.tsx` | Appends the room's current Mess when it is missing from the eligible options |
-| `scripts/verify-room-eligibility.ts` | Rollback verification for the shared rule and server check |
-| `package.json` | Added `test:room-eligibility` |
+| File                                                                      | Change                                                                                              |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `src/queries/rooms/room-eligibility.ts`                                   | New shared `assignableMessWhere()` and transactional `assertRoomSlotAvailable()`                    |
+| `src/queries/rooms/data-table-rooms-queris.ts`                            | `messAvailable()` now uses `assignableMessWhere()`; `statusCapacity` filter removed                 |
+| `src/lib/action/rooms-actions.ts`                                         | Auth guards; transactional create/update; ownership, active-status, room-limit, and row-lock checks |
+| `src/components/ui/core/dashboard/main/table/rooms/room-form.tsx`         | Mess option prop narrowed to `Pick<Mess, "id" \| "name">`                                           |
+| `src/components/ui/core/dashboard/main/table/rooms/room-update-sheet.tsx` | Appends the room's current Mess when it is missing from the eligible options                        |
+| `scripts/verify-room-eligibility.ts`                                      | Rollback verification for the shared rule and server check                                          |
+| `package.json`                                                            | Added `test:room-eligibility`                                                                       |
 
 No schema migration, no new dependency, no `.tsx` conversion, and no change to unrelated tables or actions.
 
@@ -118,10 +118,10 @@ No schema migration, no new dependency, no `.tsx` conversion, and no change to u
 
 ### Live data (read-only)
 
-| Scope | Messes | Rooms | Employees |
-|---|---:|---:|---:|
-| Whole project | 6 | 26 | 203 |
-| Target owner `8dd14601-b837-45a6-b77a-24e2b0f39882` | 5 | 25 | 199 |
+| Scope                                               | Messes | Rooms | Employees |
+| --------------------------------------------------- | -----: | ----: | --------: |
+| Whole project                                       |      6 |    26 |       203 |
+| Target owner `8dd14601-b837-45a6-b77a-24e2b0f39882` |      5 |    25 |       199 |
 
 Target-owner Messes:
 
@@ -138,7 +138,14 @@ There is no `rooms_max` column in `public`; only `capacity_room` exists. The six
 Fresh evaluation of the exact current predicate:
 
 ```json
-[{"id":301,"name":"Tower D","capacityRoom":6,"statusCapacity":"available"}]
+[
+  {
+    "id": 301,
+    "name": "Tower D",
+    "capacityRoom": 6,
+    "statusCapacity": "available"
+  }
+]
 ```
 
 Read-only simulation of the same rule with the four rows represented as `capacity_room=6` returned all five; the same simulation at `capacity_room=5` returned zero. This confirms the rule works and the live values decide the result.

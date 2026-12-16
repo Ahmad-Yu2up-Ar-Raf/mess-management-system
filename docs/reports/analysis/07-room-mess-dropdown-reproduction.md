@@ -1,6 +1,6 @@
 # Room → Mess Dropdown — Fresh Reproduction and Data Reconciliation
 
-**Project:** DormFlow Management System (`C:\Dev\Web\dormflow-management-system`)  
+**Project:** Floor Management System (`C:\Dev\Web\Floor-management-system`)  
 **Supabase project:** `yicpeyjzorlypminlpec` (credentials redacted)  
 **Date:** 2026-12-08  
 **Mode:** read-only diagnosis plus an unauthenticated browser redirect check. No application code, schema, or production row was changed.  
@@ -27,27 +27,34 @@ Showing `Tower H/G/F/E` in the Room form would require either changing `capacity
 
 Aggregate counts:
 
-| Scope | Messes | Rooms | Employees |
-|---|---:|---:|---:|
-| Whole project | 6 | 26 | 203 |
-| Target owner `8dd14601-b837-45a6-b77a-24e2b0f39882` | 5 | 25 | 199 |
+| Scope                                               | Messes | Rooms | Employees |
+| --------------------------------------------------- | -----: | ----: | --------: |
+| Whole project                                       |      6 |    26 |       203 |
+| Target owner `8dd14601-b837-45a6-b77a-24e2b0f39882` |      5 |    25 |       199 |
 
 Target-owner Mess rows:
 
-| ID | Name | Status | `capacity_room` | Rooms | Full rooms | `status_capacity` | Eligible for a new room? |
-|---:|---|---|---:|---:|---:|---|---|
-| 297 | Tower H | active | 5 | 5 | 5 | full | No — at room limit |
-| 298 | Tower G | active | 5 | 5 | 5 | full | No — at room limit |
-| 299 | Tower F | active | 5 | 5 | 5 | full | No — at room limit |
-| 300 | Tower E | active | 5 | 5 | 5 | full | No — at room limit |
-| 301 | Tower D | active | 6 | 5 | 4 | available | Yes — 5 < 6 |
+|  ID | Name    | Status | `capacity_room` | Rooms | Full rooms | `status_capacity` | Eligible for a new room? |
+| --: | ------- | ------ | --------------: | ----: | ---------: | ----------------- | ------------------------ |
+| 297 | Tower H | active |               5 |     5 |          5 | full              | No — at room limit       |
+| 298 | Tower G | active |               5 |     5 |          5 | full              | No — at room limit       |
+| 299 | Tower F | active |               5 |     5 |          5 | full              | No — at room limit       |
+| 300 | Tower E | active |               5 |     5 |          5 | full              | No — at room limit       |
+| 301 | Tower D | active |               6 |     5 |          4 | available         | Yes — 5 < 6              |
 
 The sixth Mess (`id = 312`, “Gedung H”, active, `capacity_room = 8`, 1 room) belongs to a different owner and is correctly outside this owner's choices.
 
 Fresh evaluation of the exact current predicate (`assignableMessWhere(targetOwner)`) returned:
 
 ```json
-[{"id":301,"name":"Tower D","capacityRoom":6,"statusCapacity":"available"}]
+[
+  {
+    "id": 301,
+    "name": "Tower D",
+    "capacityRoom": 6,
+    "statusCapacity": "available"
+  }
+]
 ```
 
 A read-only SQL simulation of the same rule, with the four rows temporarily represented as `capacity_room = 6` (no write), returned all five Messes. The same simulation with all five at `capacity_room = 5` returned zero. This confirms the rule itself works; the live values decide the result.
@@ -56,11 +63,11 @@ A read-only SQL simulation of the same rule, with the four rows temporarily repr
 
 The 5-vs-6 Mess count and the 5-vs-26 room count are **scope differences, not data changes**: the target owner has 5 Messes/25 rooms, while the whole project has 6/26 because of the unrelated “Gedung H” Mess. The user's “5 Messes, 5 rooms each” is correct for the target owner. The single incorrect claim is that all five have `capacity_room = 6`; four have 5.
 
-| Claim | Fresh result | Conclusion |
-|---|---|---|
+| Claim                                                   | Fresh result                                           | Conclusion                                                                             |
+| ------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | 5 target Messes, each `capacity_room = 6`, each 5 rooms | 5 target Messes; four at 5, one at 6; each has 5 rooms | The 5-Mess/5-room part is correct for the owner; the “each 6” part is stale/incorrect. |
-| Earlier audit: 6 Messes, 26 rooms | 6 Messes, 26 rooms | Current for the whole project. The sixth Mess is outside the target owner. |
-| No `rooms_max` field | Only `capacity_room` exists in `public` | Use `capacity_room`; the form label is “Capacity Room.” |
+| Earlier audit: 6 Messes, 26 rooms                       | 6 Messes, 26 rooms                                     | Current for the whole project. The sixth Mess is outside the target owner.             |
+| No `rooms_max` field                                    | Only `capacity_room` exists in `public`                | Use `capacity_room`; the form label is “Capacity Room.”                                |
 
 ## Code path and previous-fix verification
 
