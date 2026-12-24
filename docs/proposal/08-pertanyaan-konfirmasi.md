@@ -99,9 +99,12 @@
 | --- | --- |
 | 1 | Apakah API data karyawan tersedia? Bagaimana format, autentikasi, pemilik, dan SLA-nya? |
 | 2 | Apakah perusahaan setuju sistem mess hanya membaca data karyawan dan tidak menulis balik ke sistem HR? |
-| 3 | Apakah notifikasi WhatsApp termasuk kebutuhan tahap awal? |
-| 4 | Penyedia WhatsApp dan anggaran mana yang disetujui? |
-| 5 | Template pesan dan dasar pemrosesan data untuk WhatsApp apa yang disepakati? |
+| 3 | Apakah notifikasi email termasuk kebutuhan tahap awal? |
+| 4 | Apakah Resend disetujui sebagai penyedia pengiriman email transaksional, termasuk verifikasi domain dan kuota gratis? |
+| 5 | Apakah Resend digunakan untuk email autentikasi (verifikasi, pengaturan ulang kata sandi), atau tetap menggunakan Supabase Auth? |
+| 6 | Template email dan dasar pemrosesan data untuk notifikasi apa yang disepakati? |
+| 7 | Dasar persetujuan (opt-in) dan berhenti berlangganan (opt-out) untuk notifikasi email apa yang disetujui? |
+| 8 | Bagaimana penanganan sensitif data pribadi dalam isi email, dan bagaimana mengatasi kegagalan pengiriman atau kehabisan kuota? |
 
 ---
 
@@ -132,7 +135,7 @@ Asumsi berikut digunakan agar konsep dapat dijelaskan. Semuanya **belum tervalid
 7. Satu penghuni hanya memiliki satu penempatan aktif; satu tempat tidur hanya dihuni satu penghuni aktif.
 8. Perubahan penting dicatat dalam riwayat perubahan.
 9. Fase pilot adalah pilot terbatas, bukan peluncuran seluruh fitur.
-10. Integrasi data karyawan dan notifikasi WhatsApp bersifat opsional.
+10. Integrasi data karyawan dan notifikasi email bersifat opsional.
 
 ---
 
@@ -158,7 +161,7 @@ Asumsi berikut digunakan agar konsep dapat dijelaskan. Semuanya **belum tervalid
 4. Menetapkan pengguna, peran, dan pemilik keputusan produk.
 5. Menetapkan cakupan pilot dan urutan prioritas.
 6. Menetapkan hosting dan pemilik infrastruktur.
-7. Menetapkan apakah integrasi data karyawan dan WhatsApp termasuk prioritas.
+7. Menetapkan apakah integrasi data karyawan dan notifikasi email termasuk prioritas.
 8. Menetapkan ukuran keberhasilan dan baseline.
 9. Menetapkan target waktu yang realistis.
 10. Menyediakan data denah unit dan daftar penghuni untuk validasi.

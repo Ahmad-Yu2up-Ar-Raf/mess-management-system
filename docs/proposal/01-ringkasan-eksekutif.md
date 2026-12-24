@@ -88,7 +88,7 @@ Manfaat di atas adalah **usulan** dan belum diukur. Baseline operasional saat in
 - Fasilitas, aturan hunian, pimpinan kamar, dan jadwal tugas.
 - Pelaporan kerusakan dan pelacakan perbaikan.
 - Impor data awal, denah interaktif, dan galeri foto.
-- Notifikasi WhatsApp sebagai opsi.
+- Notifikasi Email via Resend sebagai opsi.
 
 ### Tidak termasuk
 

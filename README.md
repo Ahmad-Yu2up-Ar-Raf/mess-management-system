@@ -6,7 +6,7 @@ Web application for managing mess, rooms, and employee/intern data at PT Four Be
 >
 > **Naming:** the project and repository are known as **DormFlow** (`dormflow-management-system`). The running application is configured with the name **Floor** (`src/config/index.ts`). "Floor" is used as the working name in these documents; the final product name **needs company confirmation**.
 >
-> **Warning:** the proposed future stack — React/Vite + Laravel, PostgreSQL/Neon or on-premises hosting, Cloudinary media, and WhatsApp notifications — is **not implemented** and **not approved**. The verified stack below is what runs today.
+> **Warning:** the proposed future stack — React + Vite + TypeScript + Tailwind CSS, shadcn/ui with Base UI, React Router, Zustand, TanStack Query, TanStack Form, Zod, Ky, nuqs, Recharts and shadcn/ui charts, Cloudflare Workers, Better Auth, Neon PostgreSQL with Drizzle ORM, Cloudinary media, and Resend transactional email — is **not implemented** and **not approved**. Laravel is no longer the planned backend. WhatsApp notifications are superseded by the proposed email-via-Resend direction. The verified stack below is what runs today.
 
 ---
 

@@ -24,7 +24,7 @@
 | Alat bantu | Denah interaktif | Sebaiknya |
 | Alat bantu | Papan penempatan drag-and-drop | Sebaiknya |
 | Alat bantu | Galeri foto aset | Sebaiknya |
-| Opsional | Notifikasi WhatsApp | Opsional |
+| Opsional | Notifikasi Email via Resend | Opsional |
 
 ---
 
@@ -185,16 +185,18 @@
 
 ## E. Opsional
 
-### E1. Notifikasi WhatsApp
+### E1. Notifikasi Email via Resend
 
-**Kebutuhan:** penghuni dan pengelola perlu menerima pengingat penting tanpa membuka aplikasi setiap hari.
+**Kebutuhan:** penghuni dan pengelola perlu menerima pengingat penting melalui email tanpa membuka aplikasi setiap hari.
 
 **Yang dilakukan sistem:**
-- Mengirim pengingat tanggal keluar, jadwal tugas, atau status perbaikan.
-- Memakai penyedia resmi dan template pesan yang disetujui.
-- Menyediakan pilihan berhenti berlangganan.
+- Mengirim pengingat tanggal keluar, jadwal tugas, atau status perbaikan melalui email transaksional.
+- Memakai Resend sebagai layanan pengiriman email, bukan penyedia kotak masuk umum.
+- Mengautentikasi domain pengirim (DKIM/SPF) sebelum mengirim dari domain sendiri.
+- Menyediakan pilihan berhenti berlangganan (opt-out).
+- Kredensial API Resend disimpan di sisi server, tidak sampai ke browser.
 
-**Catatan:** untuk tahap awal, alternatif yang lebih murah adalah notifikasi di dalam aplikasi dan email. Ketentuan penyedia, biaya, dan dasar pemrosesan data dicatat pada `08-pertanyaan-konfirmasi.pdf`.
+**Catatan:** Notifikasi dalam aplikasi tidak diganti otomatis oleh email. Email pemasaran/broadcast di luar cakupan kecuali disetujui secara eksplisit. Untuk tahap awal, alternatif yang lebih murah adalah notifikasi di dalam aplikasi. Ketentuan penyedia, biaya, kuota gratis, dan dasar pemrosesan data dicatat pada `08-pertanyaan-konfirmasi.md`.
 
 ---
 

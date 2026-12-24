@@ -206,9 +206,9 @@ Priority: **M** must (pilot), **S** should, **C** could, **W** won't (for now).
 
 | ID | Requirement | Priority | Acceptance |
 | --- | --- | --- | --- |
-| NOT-01 | Send optional WhatsApp notifications through an official provider | C | Test message delivered |
-| NOT-02 | Record opt-in and opt-out | C | Opt-out stops messages |
-| NOT-03 | Use approved templates and minimal data | C | Message contains only required fields |
+| NOT-01 | Send optional email notifications via Resend (proposed) | C | Test email sent |
+| NOT-02 | Record opt-in and opt-out | C | Opt-out stops emails |
+| NOT-03 | Use approved templates and minimal data | C | Email contains only required fields |
 | NOT-04 | Retry failed sends and record status | C | Failure visible in outbox |
 | NOT-05 | Provide in-app notifications as a cheaper alternative | S | Notification visible in app |
 
@@ -275,7 +275,7 @@ Priority: **M** must (pilot), **S** should, **C** could, **W** won't (for now).
 | Duplicate rows in an import | Show conflicts; choose skip, merge, or update |
 | Upload succeeds but database write fails | Mark asset `pending`; sweep later |
 | Database write succeeds but upload fails | Show retry; never store a fake URL |
-| WhatsApp send fails | Store in outbox; retry; expose status |
+| Email send fails (Resend quota or provider error) | Store in outbox; retry; expose status |
 | Assignment planned end is in the past | Reject or require confirmation |
 | Lease ends while residents remain | Warn; do not evict |
 | Resident has no email or phone | Allow record; skip notifications |
@@ -328,7 +328,7 @@ Priority: **M** must (pilot), **S** should, **C** could, **W** won't (for now).
 
 ### 9.3 Could
 
-- WhatsApp.
+- Email via Resend (proposed).
 - Resident portal.
 - Employee API integration.
 - Predictive analytics.
@@ -415,7 +415,7 @@ See [2.2 Non-goals](#22-non-goals).
 4. Are room leaders appointed by admin or elected?
 5. Is legacy data reconstructed?
 6. Must import be in the pilot?
-7. Is WhatsApp required early?
+7. Is email via Resend required early?
 8. Is the employee API available, and who owns it?
 9. What are the RPO/RTO and retention periods?
 10. What makes a bedroom "habitable", and what is the maintenance SLA?

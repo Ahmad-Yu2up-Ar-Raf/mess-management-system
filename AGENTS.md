@@ -58,15 +58,15 @@ Do not invent policies, costs, SLAs, dates, or API details.
 
 ## 5. Domain glossary
 
-| Term | Meaning | Do not confuse with |
-| --- | --- | --- |
-| Tower / building | Building that contains units | `mess` today |
-| Unit | Apartment unit leased by the company | `rooms` today |
-| Bedroom | Sleeping room inside a unit | Unit |
-| Bed | Physical sleeping slot, including bunks | Bedroom |
-| Resident | Employee, contract worker, or intern placed in accommodation | Login account |
-| Assignment | Historical resident–bed relationship | `employes.roomId` |
-| Lease | Period for which the company leases a unit | A resident's stay |
+| Term             | Meaning                                                      | Do not confuse with |
+| ---------------- | ------------------------------------------------------------ | ------------------- |
+| Tower / building | Building that contains units                                 | `mess` today        |
+| Unit             | Apartment unit leased by the company                         | `rooms` today       |
+| Bedroom          | Sleeping room inside a unit                                  | Unit                |
+| Bed              | Physical sleeping slot, including bunks                      | Bedroom             |
+| Resident         | Employee, contract worker, or intern placed in accommodation | Login account       |
+| Assignment       | Historical resident–bed relationship                         | `employes.roomId`   |
+| Lease            | Period for which the company leases a unit                   | A resident's stay   |
 
 Use “tower”, “unit”, “bedroom”, “bed”, “resident”, “assignment”, and “lease” in new English documents. Use “mess” and “room” only for legacy UI labels or legacy table names.
 
@@ -85,7 +85,7 @@ Use “tower”, “unit”, “bedroom”, “bed”, “resident”, “assign
 - The Drizzle connection uses the `postgres` role, so RLS is bypassed; authorization must be enforced in the application.
 - Migrations `0000`/`0001` create a `beds` table that is absent from live; **never replay them**.
 - Active routes: `/dashboard`, `/dashboard/mess`, `/dashboard/mess/[id]`, `/dashboard/rooms`, `/dashboard/rooms/[id]`, `/dashboard/employe`, `/dashboard/analytics`; auth at `/sign-in`, `/sign-up`, `/getting_started`.
-- `src/styles/Kodama-Grove.css` exists but is not imported by the running app. The active palette is in `src/styles/globals.css` with `--radius: 0.65rem`.
+- `src/styles/Airtable.css` exists but is not imported by the running app. The active palette is in `src/styles/globals.css` with `--radius: 0.65rem`.
 
 ---
 
@@ -105,13 +105,13 @@ Use “tower”, “unit”, “bedroom”, “bed”, “resident”, “assign
 
 ## 8. Commands
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Production build |
-| `npm run lint` | ESLint |
-| `npm run db:indexes` | Apply indexes |
-| `npm run db:seed` | Seed data (**writes**) |
+| Command                         | Purpose                 |
+| ------------------------------- | ----------------------- |
+| `npm run dev`                   | Development server      |
+| `npm run build`                 | Production build        |
+| `npm run lint`                  | ESLint                  |
+| `npm run db:indexes`            | Apply indexes           |
+| `npm run db:seed`               | Seed data (**writes**)  |
 | `npm run test:room-eligibility` | Verify room eligibility |
 
 There is no `db:generate` or `db:migrate` script in `package.json`. Do not invent commands.
@@ -134,15 +134,15 @@ scripts/        Verification scripts
 
 ## 10. Documentation map
 
-| Path | Role |
-| --- | --- |
-| `docs/README.md` | Documentation index and authority order |
-| `docs/proposal/` | Indonesian company-facing proposal |
-| `docs/context/` | English developer/agent context |
-| `docs/PRD.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API_CONTRACTS.md`, `DESIGN_SYSTEM.md`, `MEDIA_CLOUDINARY.md`, `ROADMAP_TASKS.md` | Superseded English index stubs |
-| `docs/01`–`07` | Superseded management summaries; point to the proposal |
-| `docs/reports/` | Historical audits and test reports |
-| `docs/plan/` | Historical implementation plans |
+| Path                                                                                                                               | Role                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `docs/README.md`                                                                                                                   | Documentation index and authority order                |
+| `docs/proposal/`                                                                                                                   | Indonesian company-facing proposal                     |
+| `docs/context/`                                                                                                                    | English developer/agent context                        |
+| `docs/PRD.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API_CONTRACTS.md`, `DESIGN_SYSTEM.md`, `MEDIA_CLOUDINARY.md`, `ROADMAP_TASKS.md` | Superseded English index stubs                         |
+| `docs/01`–`07`                                                                                                                     | Superseded management summaries; point to the proposal |
+| `docs/reports/`                                                                                                                    | Historical audits and test reports                     |
+| `docs/plan/`                                                                                                                       | Historical implementation plans                        |
 
 Start at `docs/README.md`. Do not restore old content into the stubs; git history preserves it.
 

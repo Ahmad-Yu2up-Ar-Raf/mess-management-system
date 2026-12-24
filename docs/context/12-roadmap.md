@@ -1,11 +1,12 @@
 # Roadmap
 
-**Status:** proposal. Estimates are indicative, not a commitment.
-**Last verified:** 16 December 2026.
+**Status:** proposal. Estimates and dates are indicative, not a commitment.
+**Last verified:** 23 December 2026.
+**Method source:** [`FINNAL_ROADMAP_METHOD.md`](../../FINNAL_ROADMAP_METHOD.md).
 
 > **Labels:** **Verified current state** · **Proposal** · **Needs company confirmation**
 >
-> Person-weeks are effort estimates, not price, SLA, or a delivery promise. Dates depend on decisions that are still open.
+> Person-weeks are effort estimates, not price, SLA, or a delivery promise. Dates depend on approval, data availability, and team allocation; they remain open until confirmed.
 
 ---
 
@@ -13,31 +14,47 @@
 
 1. Secure data and access before adding features.
 2. Finish the core domain before advanced UI.
-3. Do not make a vendor or integration a pilot prerequisite.
+3. Do not make a vendor or integration a prerequisite for the limited pilot.
 4. Every phase has a testable outcome and a rollback path.
 5. Unapproved features stay labeled as proposals.
 6. Prefer stabilizing the running app over a rewrite until the data shows otherwise.
 
 ---
 
-## 2. Phases
+## 2. Method: Hybrid Stage-Gate with weekly Agile sprints
+
+**Proposal.** The project uses a **Hybrid Stage-Gate** approach with **weekly Agile sprints**:
+
+- Concept, limited-pilot scope, and key decisions are agreed before development starts.
+- Development proceeds in weekly sprints during January, with testing during development.
+- February covers system testing, user acceptance testing (UAT), and security checks.
+- Production deployment happens only after testing, UAT, and a recorded go/no-go approval.
+- The concept presentation is for explaining the proposal and requesting approval; a product demo is not required because the system has not been built.
+
+Acceptance-gate wording in this document follows `FINNAL_ROADMAP_METHOD.md`.
+
+---
+
+## 3. Phases
 
 | Phase | Focus | Main outcome | Indicative effort | Depends on |
 | --- | --- | --- | --- | --- |
 | F0 | Stabilization and baseline | Authorization fixed, data baseline, tested backup, basic audit log | 3–4 pw | Scope approval |
-| F1 | Core domain (pilot) | Tower, unit, bedroom, bed, resident, assignment, transfer, move-out, occupancy report, minimum roles | 10–14 pw | F0, hierarchy decision, floor-plan data |
+| F1 | Core domain (limited pilot) | Tower, unit, bedroom, bed, resident, assignment, transfer, move-out, occupancy report, minimum roles | 10–14 pw | F0, hierarchy decision, floor-plan data |
 | F2 | Operations | Facilities, rules, room leaders, duty schedules, maintenance, media, import | 8–12 pw | F1, operating policies |
 | F3 | Experience | Interactive floor plan, drag-and-drop board, resident portal | 4–8 pw | F1, design and accessibility |
-| F4 | Communication | WhatsApp notifications, reminders, analytics | 4–6 pw | F2, vendor and privacy approval |
+| F4 | Communication | Email notifications via Resend (proposed), reminders, analytics | 4–6 pw | F2, vendor and privacy approval |
 | F5 | Integration and hosting | Employee sync, hosting evaluation/move, SSO/MFA | 6–10 pw | HR API, hosting decision, IT team |
 
-**Total indicative effort:** 35–54 person-weeks for the full scope. With two full-time developers, roughly 18–27 effective working weeks, excluding approvals and user acceptance testing.
+**Total indicative effort:** 35–54 person-weeks for the full scope. This full scope is **not** the January target.
 
 **Verified current state:** none of F0–F5 is implemented. The running app has only `profiles`, `mess`, `rooms`, and `employes`.
 
+**January scope note:** F0 (3–4 pw) plus F1 (10–14 pw) is very tight for January. To protect the end-of-January staging milestone, January is limited to the agreed priority flow for the limited pilot; interactive floor plan, drag-and-drop board, WhatsApp, HR integration, and media are deferred unless explicitly approved for the pilot.
+
 ---
 
-## 3. Phase details
+## 4. Phase details
 
 ### F0 — Stabilization and baseline (3–4 pw)
 
@@ -58,7 +75,7 @@ Exit criteria:
 
 **Does not include:** accommodation domain tables, UI redesign, integrations.
 
-### F1 — Core domain, pilot (10–14 pw)
+### F1 — Core domain, limited pilot (10–14 pw)
 
 Workstreams:
 
@@ -77,9 +94,9 @@ Exit criteria:
 - A second active assignment for the same resident or bed is rejected with `409`.
 - Occupancy counts match the database.
 - An out-of-scope user receives `404`/`403`, not data.
-- Pilot users complete acceptance on real data.
+- Designated pilot users complete acceptance on approved staging data.
 
-**Explicitly excluded:** imports, floor plan, drag-and-drop, WhatsApp, HR sync, hosting move, full resident portal.
+**Explicitly excluded from January limited-pilot scope unless separately approved:** imports, floor plan, drag-and-drop board, WhatsApp, HR sync, hosting migration, full resident portal.
 
 ### F2 — Operations (8–12 pw)
 
@@ -114,7 +131,7 @@ Exit criteria:
 
 - Notification outbox and worker.
 - Assignment, move-in, move-out, and lease-expiry reminders.
-- Optional WhatsApp provider integration.
+- Optional Resend email provider integration.
 - Analytics for occupancy trends and upcoming exits.
 
 Exit criteria:
@@ -139,82 +156,69 @@ Exit criteria:
 
 ---
 
-## 4. Dependencies
+## 5. Proposed schedule (indicative, from the method)
+
+All dates are **Proposal** (indicative) and depend on approval, data availability, and team allocation.
+
+| Stage | Indicative time | Activity / output |
+| --- | --- | --- |
+| 1. Concept and documents | December 2026 | Problem, solution concept, candidate users, features, data overview, roadmap, risks, open questions. **Output:** proposal documents and presentation materials. |
+| 2. Concept presentation and approval | 28–30 December 2026 | Explain concept to management/client and ask for a decision to proceed; identify decision owner and data providers. No product demo needed. |
+| 3. Kickoff and scope setting | 4–6 January 2027 | After approval: lock pilot features, deferred features, owners, communication, decision schedule. **Output:** agreed pilot scope and initial backlog. |
+| 4. Requirements confirmation and technical design | 4–8 January 2027 | Confirm location hierarchy, roles/access, placement rules, available data, app/database approach. Unresolved items are blockers, not assumptions. **Output:** pilot requirements and acceptance criteria. |
+| 5. Sprint 0: preparation and foundation | 11–15 January 2027 | Development/staging environment, test plan, live database check, backup/restore plan, baseline and security fixes. **Output:** working foundation. |
+| 6. Sprint 1: core data and location | 18–22 January 2027 | Build agreed pilot parts such as tower/unit/bedroom/bed and resident data plus validation; test each part during development. **Output:** first flow testable in development/staging. |
+| 7. Sprint 2: placement and history | 25–29 January 2027 | Build next priority flow such as placement, duplicate-placement prevention, transfer or move-out within scope, and basic occupancy report; code review and testing. **Output:** pilot candidate in staging. |
+| 8. Staging deploy and test preparation | Around 29 January 2027 | Deploy candidate to staging; prepare test accounts/roles and approved data; draft test scenarios. **Not a production deploy.** |
+| 9. System testing and fixes | 1–5 February 2027 | End-to-end tests covering locations, residents, placement, transfer/move-out if in scope, reports, validation, conflicts, error handling. Log bugs, fix, retest. |
+| 10. UAT and security check | 8–12 February 2027 | Designated users test work scenarios in staging. Check scoped access, data privacy, backup/restore, rollback plan. **Output:** acceptance or blocker list. |
+| 11. Go/no-go decision and production deploy | Around 15–17 February 2027 | Deploy only if UAT is accepted, critical issues are closed, backup is verified, and business and technical owners approve. If not ready, delay and fix in staging. |
+| 12. Post-deploy monitoring and closure | 18–26 February 2027 | Monitor issues, confirm data and access, handle pilot bugs, document results, decide whether to continue or adjust. |
+
+### Schedule boundaries
+
+- End of January means the **limited-pilot candidate is complete and available in staging**, not in production.
+- **Production deployment happens in February only after system testing, UAT/security, and a recorded go/no-go approval.**
+- January scope is the agreed priority limited-pilot scope, not the full F0–F5 roadmap.
+- No production database change, seed, or migration without approval and a verified backup; never replay migrations `0000` or `0001`.
+- If UAT or go/no-go conditions are not met, the release stays in staging; dates shift accordingly.
+
+---
+
+## 6. Dependencies and gates
 
 ```mermaid
 flowchart LR
-    G0["G0 scope, hierarchy, roles"] --> F0["F0 stabilize + baseline"]
-    F0 --> F1["F1 core domain pilot"]
-    F1 --> F2["F2 operations"]
-    F1 --> F3["F3 experience"]
-    F2 --> F4["F4 communication"]
-    F1 --> F5["F5 integration + hosting"]
-    F5 --> G5["G5 continue or stop"]
-    F4 --> G5
-    F3 --> G5
+    G0["G0 Concept approval (28-30 Dec)"] --> K["Kickoff and scope (4-6 Jan)"]
+    K --> R["Requirements and design (4-8 Jan)"]
+    R --> F0["F0 Foundation (Sprint 0, 11-15 Jan)"]
+    F0 --> F1["F1 Core domain priority flow (18-29 Jan)"]
+    F1 --> S["Staging candidate (~29 Jan)"]
+    S --> T["System testing (1-5 Feb)"]
+    T --> U["UAT and security (8-12 Feb)"]
+    U --> G{"Go/no-go (15-17 Feb)"}
+    G -->|accepted| P["Production deploy + monitoring (18-26 Feb)"]
+    G -->|not ready| S
+    F1 -.->|after limited-pilot evaluation| F2["F2-F5 later phases (separate approval)"]
 ```
 
 Rules:
 
-- F0 cannot start without G0.
-- F1 cannot start without an approved hierarchy and a floor-plan source.
-- F2, F3, and F5 can run in parallel once F1 is stable, but not with the same two people at full speed.
-- F4 depends on F2 because reminders reference operational data.
-- Hosting migration must not overlap with the pilot cutover.
+- F0 cannot start without approval of direction, scope, hierarchy, and roles.
+- F1 cannot start without a decided hierarchy, role/access model, and available floor-plan/resident data.
+- F2–F5 are planned after the limited pilot is evaluated; they are not prerequisites for the January limited-pilot candidate.
+- Hosting migration must not overlap with the limited-pilot cutover.
 
----
+### Approval gates
 
-## 5. Schedule feasibility
-
-**User-provided target (not approved):** development starts 21 December 2026 and finishes at the end of January 2027.
-
-Arithmetic:
-
-- 21 December 2026 → end of January 2027 ≈ **6 weeks**.
-- Two full-time developers ≈ **12 person-weeks**.
-- That capacity covers **F0 plus part of F1**.
-
-### Scenario A — limited pilot by end of January
-
-Possible only if all of these hold:
-
-1. Hierarchy, roles, and gender policy are approved by **19 December 2026**.
-2. Floor-plan and resident data arrive in week 1.
-3. One product owner can decide within 1–2 days.
-4. No hosting migration during the pilot.
-5. Acceptance testing with real data starts in week 5.
-6. The team is not pulled onto other work.
-
-If any condition fails, the end-of-January target is not realistic.
-
-### Scenario B — staged MVP (recommended)
-
-| Milestone | Content | Indicative timing |
-| --- | --- | --- |
-| M0 | F0 complete, baseline and restore tested | End of January 2027 |
-| M1 | F1 pilot complete and accepted | End of February 2027 |
-| M2 | F2 operations | End of April 2027 |
-| M3 | F3 experience | End of May 2027 |
-| M4 | F4/F5 communication and integration | End of June–July 2027 |
-
-These dates are illustrations based on assumptions, not commitments.
-
-### Recommendation
-
-Commit to the limited end-of-January pilot only if the Scenario A conditions are met. Otherwise commit to **M0 at the end of January** and **the pilot at the end of February**. Do not promise the full feature set by the end of January.
-
----
-
-## 6. Approval gates
-
-| Gate | When | What must be approved | If not approved |
+| Gate | Indicative timing | What must be approved or confirmed | If not met |
 | --- | --- | --- | --- |
-| G0 | Before 21 December 2026 | Pilot scope, hierarchy, roles, success measures, decision owner | Development does not start |
-| G1 | Week 1 | Floor-plan and resident data, personal-data basis | Pilot scope reduced |
-| G2 | Weeks 2–3 | Schema and migration rehearsal in staging, backup/restore test | Migration postponed |
-| G3 | Weeks 4–5 | User acceptance result and security review | Pilot not launched |
-| G4 | End of January 2027 | Pilot launch and rollback plan | Stay in staging |
-| G5 | After pilot | Continue to F2 or stop | Project stops or changes |
+| G0 | 28–30 December 2026 | Direction, limited-pilot scope, hierarchy and roles, decision owner, data providers | Work does not start |
+| G1 | 4–6 January 2027 | Locked pilot scope, deferred features, backlog, communication and decision schedule | Kickoff cannot complete |
+| G2 | 4–8 January 2027 | Requirements, data availability, technical approach; blockers recorded | Requirements not ready; schedule shifts |
+| G3 | Around 29 January 2027 | Pilot candidate in staging, test readiness, staging accounts/data | Do not begin UAT; fix in staging |
+| G4 | 8–17 February 2027 | UAT acceptance, security/backup/rollback checks, go/no-go decision | Stay in staging; delay production deploy |
+| G5 | 18–26 February 2027 | Pilot results, monitoring issues, closure decision | Decide to continue, adjust, or stop |
 
 ---
 
@@ -223,14 +227,15 @@ Commit to the limited end-of-January pilot only if the Scenario A conditions are
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
 | Slow decisions | Work stalls | Name a decision owner and deadlines |
-| Incomplete floor-plan data | Migration delayed | Survey units; mark unclear data |
-| Scope creep | Target missed | Lock the pilot list |
+| Incomplete floor-plan/data | Migration or pilot delayed | Survey units; mark unclear data for review |
+| Scope creep | Target missed | Lock the limited-pilot list; defer extras |
 | Team split across projects | Capacity drops | Protect allocation |
-| Migration failure | Data loss | Backup, staging, rollback |
-| Late acceptance testing | Launch delayed | Schedule it from week 1 |
-| Vendor not approved | Feature delayed | Keep it out of the pilot |
+| Migration failure | Data loss | Backup, staging rehearsal, rollback plan |
+| Late acceptance testing | Launch delayed | Schedule UAT and test data prep from week 1 |
+| Vendor not approved | Feature delayed | Keep integrations out of the limited pilot |
 | Permission model changed late | Rework | Approve roles and scopes before F1 |
 | Credential exposure | Security incident | Rotate, review logs, restrict access |
+| January effort too tight | Staging milestone slips | Limit January scope to priority flows; do not promise full F0–F5 |
 
 ---
 
@@ -253,37 +258,42 @@ For every phase:
 
 ## 9. Immediate next steps
 
-Before writing feature code:
+Before feature development:
 
-1. Approve or reject the hierarchy and the pilot scope.
-2. Confirm the minimum role set and scope model.
-3. Confirm the gender and stay-duration policies.
-4. Decide whether legacy history is reconstructed.
-5. Provide floor-plan and resident data.
-6. Confirm the pilot hosting and infrastructure owner.
-7. Rotate any credential that was ever exposed.
-8. Baseline the live schema and test a restore.
+1. Approve or reject the direction and the limited-pilot scope at the concept presentation (28–30 December 2026).
+2. Confirm hierarchy, minimum roles, scope model, gender and stay-duration policies.
+3. Name the decision owner and data providers.
+4. Provide floor-plan and resident data for the agreed pilot area.
+5. Hold kickoff and lock scope/backlog (4–6 January 2027).
+6. Confirm requirements, available data, and technical approach (4–8 January 2027), recording unresolved items as blockers.
+7. Confirm pilot hosting and infrastructure owner.
+8. Rotate any credential that was ever exposed.
+9. Baseline the live schema and test a restore in staging before any production change.
 
 ---
 
 ## 10. Open decisions
 
-1. Keep Next.js or move to React/Vite + Laravel?
+1. Keep Next.js or move to React/Vite SPA on Cloudflare Workers + Better Auth + Neon?
 2. Auth provider and session strategy.
-3. Hosting model, owner, and region.
-4. Database provider and data residency.
-5. Media provider, budget, and retention.
-6. WhatsApp provider and budget.
+3. Hosting model, owner, and region (Cloudflare Workers preferred, not Pages).
+4. Database provider and data residency (Neon vs Supabase vs on-premises).
+5. Media provider, budget, and retention (Cloudinary).
+6. Email provider (Resend) and budget; domain verification and quota limits.
 7. Whether residents get accounts.
 8. SSO/MFA requirement.
 9. RPO/RTO and retention.
-10. Pilot acceptance owner and date.
+10. Pilot acceptance owner, acceptance criteria, and final target dates.
+
+These remain **Needs company confirmation**; see [`docs/proposal/08-pertanyaan-konfirmasi.md`](../proposal/08-pertanyaan-konfirmasi.md).
 
 ---
 
 ## 11. Links
 
 - Business roadmap: [06-roadmap-dan-estimasi.md](../proposal/06-roadmap-dan-estimasi.md)
+- Roadmap method: [FINNAL_ROADMAP_METHOD.md](../../FINNAL_ROADMAP_METHOD.md)
+- Product context: [00-product-context.md](00-product-context.md)
 - Requirements: [01-prd.md](01-prd.md)
 - Roles: [02-roles-permissions.md](02-roles-permissions.md)
 - Architecture: [04-architecture.md](04-architecture.md)

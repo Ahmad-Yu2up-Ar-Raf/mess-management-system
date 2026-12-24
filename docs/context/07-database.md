@@ -451,7 +451,7 @@ erDiagram
 | `bedroom_leaders` | Room leader appointments | Phase 2 |
 | `import_batches`, `import_row_errors` | Previewed import and row errors | Phase 2 |
 | `integration_sync_runs`, `integration_conflicts` | HR sync runs and conflict review | Phase 4 |
-| `notification_outbox` | Durable in-app/WhatsApp notification queue | Phase 3 |
+| `notification_outbox` | Durable in-app/email notification queue | Phase 3 |
 
 ### 2.4 Conventions for new tables
 

@@ -1,7 +1,7 @@
 # Architecture
 
 **Status:** Proposal for the target system; the current-state section is verified.
-**Last verified:** 16 December 2026.
+**Last verified:** 23 December 2026.
 
 > **Labels:** **Verified current state** · **Proposal** · **Needs company confirmation**
 
@@ -72,34 +72,37 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    B["React + Vite SPA<br/>TypeScript"] -->|HTTPS JSON| API["Laravel API<br/>/api/v1"]
-    API --> AUTH["Auth guard<br/>token or session"]
-    API --> SVC["Domain services<br/>assignment, import, media"]
-    SVC --> DB[("PostgreSQL")]
-    SVC --> OBJ["Cloudinary"]
-    SVC --> WA["WhatsApp provider<br/>optional"]
-    JOB["Scheduled jobs<br/>expiry, sync, orphan sweep"] --> SVC
-    EXT["Company HR API"] --> JOB
+    B["Browser"] -->|HTTPS| W["Cloudflare Workers<br/>static assets + API"]
+    W -->|SPA fallback| I["index.html<br/>React + Vite + TypeScript"]
+    W -->|JSON API| BA["Better Auth + domain API<br/>/api/auth, /api/v1"]
+    BA --> D[("Neon PostgreSQL<br/>Drizzle ORM")]
+    BA --> EM["Resend<br/>transactional email"]
+    BA --> CM["Cloudinary<br/>signed media uploads"]
+    CRON["Worker Cron Triggers"] --> BA
+    EXT["Company HR API (read-only)"] --> CRON
 ```
 
 ### 2.2 Components
 
-| Layer | Proposal | Status |
-| --- | --- | --- |
-| Frontend | React + Vite + TypeScript | Proposal |
-| UI | Tailwind CSS + shadcn/ui | Proposal |
-| Routing | React Router | Proposal |
-| Client state | Zustand for UI state only | Proposal |
-| Server state | TanStack Query | Proposal |
-| Forms | TanStack Form + Zod | Proposal |
-| HTTP client | Ky | Proposal |
-| Backend | Laravel API | Proposal |
-| Database | PostgreSQL (Neon, Supabase, or on-premises) | Needs confirmation |
-| Media | Cloudinary | Proposal |
-| Auth | Laravel auth, token, or identity provider | Needs confirmation |
-| Jobs | Laravel scheduler/queue | Proposal |
+| Layer | Proposal | Status | Notes |
+| --- | --- | --- | --- |
+| Frontend | React + Vite + TypeScript SPA | Proposal | Served as Workers static assets |
+| UI | Tailwind CSS + shadcn/ui with Base UI | Proposal | Current repo uses Radix/shadcn; Base UI conversion not done |
+| Routing | React Router | Proposal | SPA mode (`ssr: false`) |
+| Client state | Zustand for UI state only | Proposal | |
+| Server state | TanStack Query | Proposal | |
+| Forms | TanStack Form + Zod | Proposal | |
+| HTTP client | Ky | Proposal | |
+| Runtime/API | Cloudflare Workers | Proposal | Static assets + `/api/auth` + `/api/v1` in one Worker |
+| Auth | Better Auth + Drizzle adapter (pg) | Needs confirmation | Login methods/IdP to be confirmed; no connection pool at module scope on Workers |
+| Database | Neon PostgreSQL + Drizzle ORM | Needs confirmation | `@neondatabase/serverless`; HTTP driver lacks interactive transactions |
+| Media | Cloudinary | Proposal | Signed direct uploads; metadata in DB |
+| Notifications | Resend transactional email | Needs confirmation | Outbox + retry; not a mailbox provider |
+| Jobs | Worker Cron Triggers | Proposal | Free tier has invocation limits |
 
-**Important:** this is a rewrite of the current Next.js monolith. The cheaper alternative is to keep Next.js + Supabase, fix authorization, and add a REST layer only if another client needs it. See [05-tech-decisions.md](05-tech-decisions.md).
+**Important:** this is a rewrite direction from the current Next.js monolith. The cheaper alternative is to keep Next.js + Supabase, fix authorization, and add a REST layer only if another client needs it. See [05-tech-decisions.md](05-tech-decisions.md).
+
+**Workers vs Pages:** the proposed target runtime is Cloudflare Workers only. Workers serves static assets plus API/auth. Cloudflare Pages is **not** selected simultaneously; Pages remains an option for existing Pages users but is not part of this proposal.
 
 ### 2.3 Responsibilities
 
@@ -332,14 +335,16 @@ Details: [08-migration-seed.md](08-migration-seed.md).
 
 ## 12. Open decisions
 
-1. Keep Next.js or move to React/Vite + Laravel?
-2. Auth provider and session strategy.
-3. Hosting model and owner.
-4. Database provider and region.
-5. Media provider and retention.
-6. Whether residents get accounts.
-7. Whether SSO/MFA is required.
-8. RPO/RTO and retention.
+1. Keep Next.js or move to React/Vite SPA on Cloudflare Workers + Better Auth + Neon?
+2. Auth provider and session strategy (Better Auth login methods; IdP).
+3. Hosting model and owner (Cloudflare Workers preferred, not Pages).
+4. Database provider and region (Neon vs Supabase vs on-premises).
+5. Media provider and retention (Cloudinary).
+6. Email provider (Resend) domain verification, budget, and limits; whether Resend sends auth emails.
+7. Whether residents get accounts.
+8. Whether SSO/MFA is required.
+9. RPO/RTO and retention.
+10. Recipient consent/opt-in, retry behavior, delivery guarantees, and sensitive-content handling for email.
 
 ---
 

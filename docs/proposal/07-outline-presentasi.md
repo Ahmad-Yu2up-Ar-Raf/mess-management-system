@@ -47,7 +47,7 @@ Presentasi memperkenalkan konsep sistem manajemen mess dan penghuni kepada manaj
 2. Masalah utama bukan tampilan, melainkan **kebenaran data dan riwayat penempatan**.
 3. Konsepnya sederhana: setiap orang terhubung ke satu tempat tidur, dan setiap perpindahan tercatat.
 4. Target akhir Januari hanya realistis untuk **pilot terbatas**; seluruh fitur membutuhkan waktu lebih panjang.
-5. Integrasi karyawan dan WhatsApp bersifat opsional, bukan syarat pilot.
+5. Integrasi karyawan dan notifikasi email bersifat opsional, bukan syarat pilot.
 6. Angka biaya, SLA, dan kebijakan retensi data dicatat sebagai hal yang belum ditetapkan pada `08-pertanyaan-konfirmasi.pdf`.
 
 ---

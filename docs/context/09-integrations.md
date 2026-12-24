@@ -1,7 +1,7 @@
 # Integrations
 
 **Status:** proposal. No external integration exists today.
-**Last verified:** 16 December 2026.
+**Last verified:** 23 December 2026.
 
 > **Labels:** **Verified current state** · **Proposal** · **Needs company confirmation**
 >
@@ -11,7 +11,7 @@
 
 ## 1. Current state
 
-**Verified:** the only external dependency is Supabase Auth. There is no HR API sync, no WhatsApp provider, no SSO, no webhook, no outbound event stream, and no scheduled job. All data is entered manually through the application.
+**Verified:** the only external dependency is Supabase Auth. There is no HR API sync, no WhatsApp provider, no SSO, no webhook, no outbound event stream, no scheduled job, and no email-sending integration. All data is entered manually through the application. Authentication currently uses Supabase Auth magic link and Google OAuth; no password sign-in or Resend configuration exists.
 
 **Proposal:** add integrations only when the company confirms the source system, contract, and owner. Keep every integration behind a server-side adapter so the domain model does not depend on a vendor.
 
@@ -142,15 +142,19 @@ Rules:
 
 ---
 
-## 5. WhatsApp notifications
+## 5. Email notifications via Resend (proposed)
 
-**Needs company confirmation:** provider, budget, sender identity, template approval, opt-in basis, and retention of message content.
+**Needs company confirmation:** provider (Resend), domain verification, budget, templates, consent basis, opt-in/opt-out, retry behavior, delivery guarantees, sensitive-content handling, and whether Resend is used for authentication emails.
 
-**Proposal:** in-app notifications first. WhatsApp is optional and used only for time-sensitive events:
+**Proposal:** transactional email for application/operational notifications only. In-app notifications are **not** automatically replaced by email. Marketing/broadcast email is out of scope unless the owner explicitly confirms.
+
+Resend is an email-sending API/service, not a general-purpose mailbox provider. Credentials (API key) are server-side secrets and never reach the browser. A sending domain must be verified (DKIM/SPF) before sending from a custom domain. The free plan is quota-limited: 3,000 emails/month and 100 emails/day (sent + received both count; resets at midnight UTC), subject to provider changes. Exceeding quota returns `429`; Resend does not queue or retry blocked emails.
+
+Suggested affected flows:
 
 - Assignment created or changed.
 - Move-in reminder.
-- Move-out or lease expiry reminder.
+- Move-out or lease-expiry reminder.
 - Maintenance ticket status change (optional).
 
 ### 5.1 Delivery model
@@ -158,21 +162,21 @@ Rules:
 Use a transactional outbox:
 
 ```text
-domain event ──► notification_outbox ──► worker ──► provider ──► status update
+domain event ──► notification_outbox ──► worker ──► Resend ──► status update
 ```
 
 Rules:
 
-- The domain transaction writes the outbox row; it never calls the provider inline.
+- The domain transaction writes the outbox row; it never calls Resend inline.
 - The worker retries with backoff and records attempts.
-- Templates are versioned and approved by the provider.
+- Idempotency keys (Resend, 24-hour window) are recommended for safe retries.
+- Templates are versioned; avoid unnecessary personal data in message bodies.
 - Opt-out is honoured and stored.
-- Do not send personal data beyond what the approved template requires.
-- Message bodies are not logged in full.
+- Do not log message bodies or full PII.
 
 ### 5.2 Statuses
 
-`queued → sending → sent → delivered → read` (where supported); failures go to `failed` with a reason. `delivered` and `read` depend on provider callbacks.
+`queued → sending → sent → failed` (where supported). Resend webhook events include `email.delivered`, `email.failed`, `email.bounced`, `email.suppressed`, and `email.complained`; `delivered` means accepted by the recipient mail server, not necessarily read by the recipient. `read` is not a reliable email signal and should not be promised.
 
 ### 5.3 Template variables
 
@@ -192,7 +196,7 @@ Details, lifecycle, and deletion: [10-media-lifecycle.md](10-media-lifecycle.md)
 
 ## 7. Email
 
-**Proposal:** optional transactional email for account invitations and password resets, using the company mail provider or a transactional service.
+**Proposal:** optional transactional email via Resend (see section 5) for application/operational notifications. Authentication emails (verification, password reset, magic link) currently go through Supabase Auth; whether Resend sends auth emails is **not decided** and needs company confirmation.
 
 **Needs company confirmation:** whether email is the approved channel and who owns the sending domain.
 
@@ -252,8 +256,8 @@ If added later:
 5. Does HR need write-back for assignment status?
 6. Is there an identity provider? Which protocol and attributes?
 7. Do residents get accounts, and do they log in with SSO?
-8. Is WhatsApp approved? Which provider and budget?
-9. What is the opt-in and opt-out basis for notifications?
+8. Is email via Resend approved? Which domain, budget, and consent basis?
+9. Is Resend used for authentication emails, or does Supabase Auth continue to send them?
 10. May accommodation photos leave the company network?
 11. What retention applies to sync runs, conflicts, and messages?
 12. Who is on call when an integration fails?

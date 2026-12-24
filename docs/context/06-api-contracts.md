@@ -639,7 +639,7 @@ Audit records are append-only and never include secrets or full personal records
 The following cannot be finalized without company input:
 
 1. Employee API: base URL, auth, field list, rate limits, error format.
-2. WhatsApp provider: template approval, sender identity, cost, opt-in rules.
+2. Email provider (Resend): domain verification, templates, sender identity, cost, opt-in rules, quota limits.
 3. Identity provider: SSO protocol, attribute mapping, logout behaviour.
 4. Hosting: base URL, TLS, network restrictions.
 5. Retention: how long audit, media, imports, and personal data are kept.

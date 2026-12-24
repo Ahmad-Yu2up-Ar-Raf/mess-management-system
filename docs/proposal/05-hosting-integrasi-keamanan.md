@@ -35,7 +35,9 @@ Ketentuan rinci mengenai retensi data, dasar pemrosesan data pribadi, dan wewena
 | Kebutuhan tim IT | Rendah | Tinggi | Sedang |
 | Biaya awal | Langganan | Perangkat + operasional | Campuran |
 
-**Usulan awal:** gunakan cloud terkelola untuk pilot agar tim fokus pada kebenaran data dan alur kerja. Data dirancang agar dapat dipindahkan jika perusahaan memilih on-premises di kemudian hari. Pilihan hosting final dan pemilik infrastruktur dicatat pada `08-pertanyaan-konfirmasi.pdf`.
+**Usulan awal:** gunakan cloud terkelola untuk pilot agar tim fokus pada kebenaran data dan alur kerja. Data dirancang agar dapat dipindahkan jika perusahaan memilih on-premises di kemudian hari.
+
+**Arah stack yang diusulkan (belum disetujui):** React + Vite + TypeScript, shadcn/ui dengan Base UI, React Router, Zustand, TanStack Query, TanStack Form, Zod, Ky, nuqs, Recharts dan shadcn/ui chart, Cloudflare Workers sebagai runtime/hosting yang diusulkan, Better Auth untuk autentikasi, Neon PostgreSQL dengan Drizzle ORM, Cloudinary untuk media, dan Resend untuk notifikasi email transaksional. Laravel tidak lagi menjadi backend yang direncanakan. Pilihan hosting final dan pemilik infrastruktur dicatat pada `08-pertanyaan-konfirmasi.md`. Angka biaya, SLA, dan kuota gratis belum ditetapkan dan harus diverifikasi terhadap dokumentasi resmi penyedia sebelum dipakai.
 
 ---
 
@@ -55,19 +57,21 @@ Pertanyaan mengenai ketersediaan dan pemilik API dicatat pada `08-pertanyaan-kon
 
 ---
 
-## 4. Notifikasi WhatsApp (opsional)
+## 4. Notifikasi Email via Resend (opsional, usulan)
 
-WhatsApp dapat dipakai untuk mengingatkan tanggal keluar, jadwal tugas, atau status perbaikan.
+Notifikasi dapat dikirim melalui email transaksional menggunakan Resend sebagai layanan pengiriman email, bukan penyedia kotak masuk umum. Resend dapat dipakai untuk mengingatkan tanggal keluar, jadwal tugas, atau status perbaikan.
 
 Ketentuan yang diusulkan:
 
-- Gunakan penyedia resmi (WhatsApp Cloud API atau Business Solution Provider resmi).
-- Penerima harus memberikan persetujuan dan dapat berhenti berlangganan.
+- Gunakan Resend untuk email transaksional; notifikasi dalam aplikasi tidak diganti otomatis oleh email.
+- Verifikasi domain pengirim (DKIM/SPF) sebelum mengirim dari domain perusahaan.
+- Penerima harus memberikan persetujuan dan dapat berhenti berlangganan (opt-out).
 - Pesan memakai template yang disetujui dan hanya memuat informasi yang diperlukan.
+- Kredensial API Resend disimpan di sisi server, tidak sampai ke browser.
 - Status pengiriman dicatat; kegagalan tidak hilang tanpa jejak.
-- Struktur biaya mengikuti penyedia dan kategori pesan yang dipilih.
+- Kuota gratis terbatas (3.000 email/bulan dan 100 email/hari, termasuk email yang terkirim dan diterima; reset setiap tengah malam UTC) dan dapat berubah sesuai kebijakan Resend. Jangan janjikan penggunaan gratis secara permanen atau tanpa batas.
 
-Alternatif yang lebih murah untuk tahap awal adalah notifikasi di dalam aplikasi dan email. Ketentuan penyedia dan anggaran dicatat pada `08-pertanyaan-konfirmasi.pdf`.
+Alternatif yang lebih murah untuk tahap awal adalah notifikasi di dalam aplikasi. Ketentuan penyedia, biaya, kuota, dan anggaran dicatat pada `08-pertanyaan-konfirmasi.md`.
 
 ---
 

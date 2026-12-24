@@ -11,10 +11,10 @@
 
 ## 1. Canonical sets
 
-| Directory | Language | Audience | Purpose |
-| --- | --- | --- | --- |
-| [`proposal/`](proposal/README.md) | Indonesian | Management, HR, operations | What is proposed, why, and what must be decided |
-| [`context/`](context/README.md) | English | Developers, architects, AI agents | How the system works now and how the proposed system is expected to be built |
+| Directory                         | Language   | Audience                          | Purpose                                                                      |
+| --------------------------------- | ---------- | --------------------------------- | ---------------------------------------------------------------------------- |
+| [`proposal/`](proposal/README.md) | Indonesian | Management, HR, operations        | What is proposed, why, and what must be decided                              |
+| [`context/`](context/README.md)   | English    | Developers, architects, AI agents | How the system works now and how the proposed system is expected to be built |
 
 Read the proposal for business intent. Read the context for implementation detail. If they disagree, live code wins for the current state, the proposal wins for business intent, and the context wins for technical design.
 
@@ -39,7 +39,7 @@ Read the proposal for business intent. Read the context for implementation detai
 
 **Migration work:** context [07](context/07-database.md) → [08](context/08-migration-seed.md) → [12](context/12-roadmap.md).
 
-**Design work:** context [11](context/11-design-system.md) and `src/styles/Kodama-Grove.css`.
+**Design work:** context [11](context/11-design-system.md) and `src/styles/Airtable.css`.
 
 ---
 
@@ -47,16 +47,16 @@ Read the proposal for business intent. Read the context for implementation detai
 
 These files remain so old links resolve. They are short English stubs, not canonical content:
 
-| Stub | Now lives in |
-| --- | --- |
-| [`PRD.md`](PRD.md) | [context/01-prd.md](context/01-prd.md) |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | [context/04-architecture.md](context/04-architecture.md) |
-| [`DATABASE.md`](DATABASE.md) | [context/07-database.md](context/07-database.md) |
-| [`API_CONTRACTS.md`](API_CONTRACTS.md) | [context/06-api-contracts.md](context/06-api-contracts.md) |
-| [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) | [context/11-design-system.md](context/11-design-system.md) |
-| [`MEDIA_CLOUDINARY.md`](MEDIA_CLOUDINARY.md) | [context/10-media-lifecycle.md](context/10-media-lifecycle.md) |
-| [`ROADMAP_TASKS.md`](ROADMAP_TASKS.md) | [context/12-roadmap.md](context/12-roadmap.md) |
-| [`01`–`07`](01-consep-dan-ringkasan-eksekutif.md) | [proposal/](proposal/README.md) |
+| Stub                                              | Now lives in                                                   |
+| ------------------------------------------------- | -------------------------------------------------------------- |
+| [`PRD.md`](PRD.md)                                | [context/01-prd.md](context/01-prd.md)                         |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md)              | [context/04-architecture.md](context/04-architecture.md)       |
+| [`DATABASE.md`](DATABASE.md)                      | [context/07-database.md](context/07-database.md)               |
+| [`API_CONTRACTS.md`](API_CONTRACTS.md)            | [context/06-api-contracts.md](context/06-api-contracts.md)     |
+| [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md)            | [context/11-design-system.md](context/11-design-system.md)     |
+| [`MEDIA_CLOUDINARY.md`](MEDIA_CLOUDINARY.md)      | [context/10-media-lifecycle.md](context/10-media-lifecycle.md) |
+| [`ROADMAP_TASKS.md`](ROADMAP_TASKS.md)            | [context/12-roadmap.md](context/12-roadmap.md)                 |
+| [`01`–`07`](01-consep-dan-ringkasan-eksekutif.md) | [proposal/](proposal/README.md)                                |
 
 Git history preserves the earlier Indonesian revisions.
 
@@ -76,13 +76,13 @@ Git history preserves the earlier Indonesian revisions.
 
 ## 6. Maintenance
 
-| Change | Update |
-| --- | --- |
-| Schema or migration | [context/07-database.md](context/07-database.md), then this index if links change |
-| Approved feature | Its context document and the relevant proposal page |
-| New company decision | The document that owns the decision; record owner and date |
-| Rejected proposal | Mark it rejected; keep the reasoning |
-| New document | Add it to the relevant directory README and this index |
+| Change               | Update                                                                            |
+| -------------------- | --------------------------------------------------------------------------------- |
+| Schema or migration  | [context/07-database.md](context/07-database.md), then this index if links change |
+| Approved feature     | Its context document and the relevant proposal page                               |
+| New company decision | The document that owns the decision; record owner and date                        |
+| Rejected proposal    | Mark it rejected; keep the reasoning                                              |
+| New document         | Add it to the relevant directory README and this index                            |
 
 ---
 

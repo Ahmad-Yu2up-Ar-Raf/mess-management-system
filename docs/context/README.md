@@ -38,10 +38,10 @@ If code contradicts a context document, **code wins** for the current state. Fix
 
 Every material statement must carry one of these labels:
 
-| Label | Meaning |
-| --- | --- |
-| **Verified current state** | Proven by repository files or a read-only audit. |
-| **Proposal** | Recommended design that is not approved. |
+| Label                          | Meaning                                                                          |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| **Verified current state**     | Proven by repository files or a read-only audit.                                 |
+| **Proposal**                   | Recommended design that is not approved.                                         |
 | **Needs company confirmation** | A policy, vendor, cost, legal, or ownership decision the author must not invent. |
 
 An unlabelled number is an illustration, not a commitment.
@@ -50,37 +50,37 @@ An unlabelled number is an illustration, not a commitment.
 
 ## 4. Document map
 
-| Document | Covers | Canonical for |
-| --- | --- | --- |
-| [00-product-context.md](00-product-context.md) | Terminology, verified current state, stakeholders, constraints | Vocabulary and baseline facts |
-| [01-prd.md](01-prd.md) | Goals, requirements, business rules, edge cases, NFRs, MVP, acceptance criteria | Product requirements |
-| [02-roles-permissions.md](02-roles-permissions.md) | Roles, scopes, permission matrix, enforcement | Authorization model |
-| [03-user-flows.md](03-user-flows.md) | End-to-end flows, state transitions, failure paths | Behaviour |
-| [04-architecture.md](04-architecture.md) | Current and proposed architecture, auth, state, errors, hosting, security | System design |
-| [05-tech-decisions.md](05-tech-decisions.md) | Proposed stack, alternatives, tradeoffs, unresolved choices | Technology decisions |
-| [06-api-contracts.md](06-api-contracts.md) | Conventions, endpoints, payloads, error format, idempotency | API contract |
-| [07-database.md](07-database.md) | Verified schema, proposed ERD, constraints, indexes | Data model |
-| [08-migration-seed.md](08-migration-seed.md) | Baseline, expand/backfill/contract, seed strategy, rollback | Data migration |
-| [09-integrations.md](09-integrations.md) | Employee API, WhatsApp, boundaries | External integrations |
-| [10-media-lifecycle.md](10-media-lifecycle.md) | Upload, access, transforms, orphan handling | Media |
-| [11-design-system.md](11-design-system.md) | Kodama Grove tokens, components, accessibility | Visual design |
-| [12-roadmap.md](12-roadmap.md) | Phases, tasks, dependencies, gates, estimates | Delivery plan |
+| Document                                           | Covers                                                                          | Canonical for                 |
+| -------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------- |
+| [00-product-context.md](00-product-context.md)     | Terminology, verified current state, stakeholders, constraints                  | Vocabulary and baseline facts |
+| [01-prd.md](01-prd.md)                             | Goals, requirements, business rules, edge cases, NFRs, MVP, acceptance criteria | Product requirements          |
+| [02-roles-permissions.md](02-roles-permissions.md) | Roles, scopes, permission matrix, enforcement                                   | Authorization model           |
+| [03-user-flows.md](03-user-flows.md)               | End-to-end flows, state transitions, failure paths                              | Behaviour                     |
+| [04-architecture.md](04-architecture.md)           | Current and proposed architecture, auth, state, errors, hosting, security       | System design                 |
+| [05-tech-decisions.md](05-tech-decisions.md)       | Proposed stack, alternatives, tradeoffs, unresolved choices                     | Technology decisions          |
+| [06-api-contracts.md](06-api-contracts.md)         | Conventions, endpoints, payloads, error format, idempotency                     | API contract                  |
+| [07-database.md](07-database.md)                   | Verified schema, proposed ERD, constraints, indexes                             | Data model                    |
+| [08-migration-seed.md](08-migration-seed.md)       | Baseline, expand/backfill/contract, seed strategy, rollback                     | Data migration                |
+| [09-integrations.md](09-integrations.md)           | Employee API, email notifications, boundaries                                              | External integrations         |
+| [10-media-lifecycle.md](10-media-lifecycle.md)     | Upload, access, transforms, orphan handling                                     | Media                         |
+| [11-design-system.md](11-design-system.md)         | Airtable tokens, components, accessibility                                      | Visual design                 |
+| [12-roadmap.md](12-roadmap.md)                     | Phases, tasks, dependencies, gates, estimates                                   | Delivery plan                 |
 
 ---
 
 ## 5. Verified baseline in one table
 
-| Area | Verified current state |
-| --- | --- |
-| Framework | Next.js `15.5.29` App Router, React `19.3.1`, TypeScript `5` |
-| UI | Tailwind CSS `4.3.5`, Radix/shadcn components, lucide-react |
-| Data | Supabase PostgreSQL, Drizzle ORM `0.45.4`, driver `postgres` `3.4.5` |
-| Auth | Supabase Auth (`@supabase/ssr` `0.12.7`) |
-| Validation | Zod `4.6.7`, `nuqs` `2.10.3` |
-| Tables | `profiles`, `mess`, `rooms`, `employes` |
-| API | No public REST API; one auth callback route |
-| Gaps | No bedrooms, beds, assignment history, leases, facilities, maintenance, imports, media, audit log, integration |
-| Security | RLS enabled but bypassed by the `postgres` connection role |
+| Area       | Verified current state                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------------------------- |
+| Framework  | Next.js `15.5.29` App Router, React `19.3.1`, TypeScript `5`                                                   |
+| UI         | Tailwind CSS `4.3.5`, Radix/shadcn components, lucide-react                                                    |
+| Data       | Supabase PostgreSQL, Drizzle ORM `0.45.4`, driver `postgres` `3.4.5`                                           |
+| Auth       | Supabase Auth (`@supabase/ssr` `0.12.7`)                                                                       |
+| Validation | Zod `4.6.7`, `nuqs` `2.10.3`                                                                                   |
+| Tables     | `profiles`, `mess`, `rooms`, `employes`                                                                        |
+| API        | No public REST API; one auth callback route                                                                    |
+| Gaps       | No bedrooms, beds, assignment history, leases, facilities, maintenance, imports, media, audit log, integration |
+| Security   | RLS enabled but bypassed by the `postgres` connection role                                                     |
 
 Details and evidence: [00-product-context.md](00-product-context.md).
 

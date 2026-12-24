@@ -9,6 +9,6 @@ Current replacements:
 - [context/04-architecture.md](context/04-architecture.md) — verified current architecture and proposed target (English).
 - [context/05-tech-decisions.md](context/05-tech-decisions.md) — stack options and tradeoffs.
 
-The React/Vite + Laravel direction is a **proposal**, not an approved rewrite. Live code remains the source of truth.
+The React/Vite + Workers/Better Auth/Neon direction is a **proposal**, not an approved rewrite. Live code remains the source of truth.
 
 Git history preserves the earlier revision.

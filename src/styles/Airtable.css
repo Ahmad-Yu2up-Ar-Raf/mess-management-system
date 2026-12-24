@@ -1,0 +1,98 @@
+/*
+ * FLOOR Quiet Operations — PROPOSAL / REFERENCE TOKENS ONLY
+ *
+ * Status: Proposal. This file is NOT active. It is not imported by the running
+ * application and does not affect the active blue theme in src/styles/globals.css.
+ * Do not import, merge, or treat these values as production tokens unless the
+ * project owner explicitly approves the FLOOR Quiet Operations direction and
+ * imports this file.
+ *
+ * The filename is retained for existing documentation references. This file no
+ * longer contains the raw Airtable lime/Merriweather preset. Token roles,
+ * typography, spacing, states, and recalculated contrast ratios are documented in
+ * docs/context/11-design-system.md.
+ *
+ * Dark mode: Needs company confirmation. No .dark overrides are supplied here;
+ * the previous dark values were not revalidated for this proposal.
+ */
+
+:root {
+  /* Surfaces and text — Proposal */
+  --background: #ffffff;
+  --foreground: #0c0c09;
+  --foreground-secondary: #41413f;
+  --card: #ffffff;
+  --card-foreground: #0c0c09;
+  --popover: #ffffff;
+  --popover-foreground: #0c0c09;
+
+  /* Primary action — ink, not lime — Proposal */
+  --primary: #181d26;
+  --primary-foreground: #ffffff;
+
+  /* Secondary, muted, and accent surfaces — warm neutral — Proposal */
+  --secondary: #f4f4f0;
+  --secondary-foreground: #0c0c09;
+  --muted: #f4f4f0;
+  --muted-foreground: #555553;
+  --accent: #f4f4f0;
+  --accent-foreground: #0c0c09;
+
+  /* Destructive — Proposal */
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+
+  /* Borders, controls, and focus — Proposal */
+  --border: #e8e8e3; /* decorative hairline only (1.23:1 on white) */
+  --control-border: #76766a; /* essential boundaries (4.60:1 on white) */
+  --input: #76766a;
+  --ring: #35530e; /* 2px focus ring with 2px offset (8.77:1 on white) */
+
+  /* Olive identity and lime wash — Proposal */
+  --brand-olive: #5ea500; /* non-text accent only (3.06:1 on white) */
+  --accent-olive: #35530e;
+  --lime-wash: #effbd6;
+  --lime-wash-foreground: #35530e;
+
+  /* Sidebar — Proposal */
+  --sidebar: #fbfbf9;
+  --sidebar-foreground: #0c0c09;
+  --sidebar-primary: #5ea500; /* optional non-text accent only; not an active text background */
+  --sidebar-primary-foreground: #0c0c09; /* replaces retired #f7fee7; active nav uses --sidebar-active */
+  --sidebar-active: #e8f1db;
+  --sidebar-active-foreground: #0c0c09;
+  --sidebar-active-indicator: #35530e;
+  --sidebar-accent: #f4f4f0;
+  --sidebar-accent-foreground: #0c0c09;
+  --sidebar-border: #e8e8e3;
+  --sidebar-ring: #35530e;
+
+  /* Semantic state pairs — always combine text + icon + colour — Proposal */
+  --state-neutral-foreground: #0c0c09;
+  --state-neutral-surface: #f4f4f0;
+  --state-info-foreground: #1d4e63;
+  --state-info-surface: #eaf4f7;
+  --state-success-foreground: #2f5d16;
+  --state-success-surface: #eef8e4;
+  --state-warning-foreground: #7a4b00;
+  --state-warning-surface: #fff5e6;
+  --state-danger-foreground: #b42318;
+  --state-danger-surface: #fdecec;
+  --state-selected-foreground: #35530e;
+  --state-selected-surface: #e8f1db;
+
+  /* Candidate chart series — Proposal; validate series separation before adoption */
+  --chart-1: #35530e;
+  --chart-2: #5ea500;
+  --chart-3: #76766a;
+  --chart-4: #181d26;
+  --chart-5: #555553;
+
+  /* Radii — Proposal */
+  --radius: 0.5rem;
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-pill: 999px;
+}

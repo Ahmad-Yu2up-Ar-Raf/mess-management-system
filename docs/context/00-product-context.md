@@ -9,7 +9,7 @@
 
 ## 1. Product in one paragraph
 
-Floor is a web application for PT Four Best Synergy that manages employee and intern accommodation. **Verified current state:** it records `mess`, `rooms`, and `employes`, with one unit per employee and no history. **Proposal:** extend it into an accommodation management system built on a clear hierarchy — tower → unit → bedroom → bed → resident — with assignment history, scheduled move-in/move-out/transfer, facilities, room leaders, duty schedules, spreadsheet import, an interactive reusable floor plan, drag-and-drop assignment, photo galleries, maintenance tracking, reports, audit, and optional WhatsApp notifications.
+Floor is a web application for PT Four Best Synergy that manages employee and intern accommodation. **Verified current state:** it records `mess`, `rooms`, and `employes`, with one unit per employee and no history. **Proposal:** extend it into an accommodation management system built on a clear hierarchy — tower → unit → bedroom → bed → resident — with assignment history, scheduled move-in/move-out/transfer, facilities, room leaders, duty schedules, spreadsheet import, an interactive reusable floor plan, drag-and-drop assignment, photo galleries, maintenance tracking, reports, audit, and optional email notifications via Resend (proposed).
 
 **Company status:** the project is a proposal. It has not been approved, budgeted, or scheduled by the company. The claim that the company currently lacks a unified accommodation system is **user-provided and unverified**; do not present it as an audited fact.
 
@@ -165,7 +165,7 @@ Do not build on these as if approved:
 7. A resident may exist without a login account.
 8. A room leader is a resident of that bedroom.
 
-**Needs company confirmation:** gender policy, maximum stay, extension rules, whether residents get logins, how room leaders are chosen, whether legacy data is reconstructed, employee API availability, WhatsApp use, hosting, RPO/RTO, retention, and budget.
+**Needs company confirmation:** gender policy, maximum stay, extension rules, whether residents get logins, how room leaders are chosen, whether legacy data is reconstructed, employee API availability, email via Resend use, hosting, RPO/RTO, retention, and budget.
 
 ---
 
@@ -180,7 +180,7 @@ Do not build on these as if approved:
 | D-05 | Legacy data reconstruction | Management + HRD | Migration |
 | D-06 | Employee API availability | HR/IT | Integration |
 | D-07 | Hosting model and owner | IT + management | Deployment, backup |
-| D-08 | WhatsApp provider and budget | Management | Notifications |
+| D-08 | Email provider (Resend) and budget | Management | Notifications |
 | D-09 | RPO/RTO and retention | Management + IT | Backup, privacy |
 | D-10 | Pilot scope and target date | Management | Roadmap |
 

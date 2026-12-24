@@ -21,7 +21,7 @@
 
 **Proposal**
 
-- The prototype demonstrates a light-mode Kodama Grove direction with Indonesian copy, desktop-oriented screens, one resident mobile frame, and explicit “Prototipe · Proposal” and “Perlu konfirmasi” markers.
+- The prototype demonstrates a light-mode Airtable direction with Indonesian copy, desktop-oriented screens, one resident mobile frame, and explicit “Prototipe · Proposal” and “Perlu konfirmasi” markers.
 
 **Blocked / unverified**
 
@@ -36,17 +36,17 @@
 
 ### 2.1 Pen document (Verified)
 
-| Item | Evidence |
-| --- | --- |
-| Requested project name | `FLOOR — Mess Management` (Needs company confirmation as final product name; FLOOR is the working label) |
-| Actual Pen file name | `floor-mess-management.pen` — normalized to kebab-case by `open_document` |
-| Actual local path | `C:/Users/Ahmad Yusuf Ar rafi/.pencil/documents/b43b7904-e729-4940-b40e-dffb19095649/floor-mess-management.pen` |
-| Document URI in Pen | `file:///C:/Users/Ahmad%20Yusuf%20Ar%20rafi/.pencil/documents/b43b7904-e729-4940-b40e-dffb19095649/floor-mess-management.pen` |
-| Saved file size | 3,765,587 bytes |
-| Saved at | 2026-12-21 09:59:05 +07:00 (final save) |
-| Cloud link | **Blocked:** local document only; no cloud project/link was created or verified |
-| `sawit.pen` | Untouched — verified 5,044,453 bytes, modified 2026-12-10 10:52:38 +07:00 |
-| Other open document | `pencil-shadcn.pen` remained open and was not used or modified |
+| Item                   | Evidence                                                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Requested project name | `FLOOR — Mess Management` (Needs company confirmation as final product name; FLOOR is the working label)                      |
+| Actual Pen file name   | `floor-mess-management.pen` — normalized to kebab-case by `open_document`                                                     |
+| Actual local path      | `C:/Users/Ahmad Yusuf Ar rafi/.pencil/documents/b43b7904-e729-4940-b40e-dffb19095649/floor-mess-management.pen`               |
+| Document URI in Pen    | `file:///C:/Users/Ahmad%20Yusuf%20Ar%20rafi/.pencil/documents/b43b7904-e729-4940-b40e-dffb19095649/floor-mess-management.pen` |
+| Saved file size        | 3,765,587 bytes                                                                                                               |
+| Saved at               | 2026-12-21 09:59:05 +07:00 (final save)                                                                                       |
+| Cloud link             | **Blocked:** local document only; no cloud project/link was created or verified                                               |
+| `sawit.pen`            | Untouched — verified 5,044,453 bytes, modified 2026-12-10 10:52:38 +07:00                                                     |
+| Other open document    | `pencil-shadcn.pen` remained open and was not used or modified                                                                |
 
 **Needs company confirmation:** final product name, whether a cloud Pen project is required, and whether the kebab-case local filename is acceptable.
 
@@ -62,13 +62,13 @@
 
 ### 2.3 Repository files (Verified)
 
-| Path | Role |
-| --- | --- |
-| `docs/reports/analysis/09-floor-prototype-readiness-audit.md` | Stage 1 evidence and tool audit (new, untracked) |
-| `docs/plan/09-floor-prototype-screen-plan.md` | Stage 2 canonical screen/flow plan (new, untracked) |
-| `docs/reports/testing/04-floor-prototype-qa-report.md` | This QA report (new, untracked) |
-| `TASK_FOR_AI_AGENT.md` | Pre-existing uncommitted modification, preserved untouched |
-| Pen document | Outside the repository at the path in Section 2.1 |
+| Path                                                          | Role                                                       |
+| ------------------------------------------------------------- | ---------------------------------------------------------- |
+| `docs/reports/analysis/09-floor-prototype-readiness-audit.md` | Stage 1 evidence and tool audit (new, untracked)           |
+| `docs/plan/09-floor-prototype-screen-plan.md`                 | Stage 2 canonical screen/flow plan (new, untracked)        |
+| `docs/reports/testing/04-floor-prototype-qa-report.md`        | This QA report (new, untracked)                            |
+| `TASK_FOR_AI_AGENT.md`                                        | Pre-existing uncommitted modification, preserved untouched |
+| Pen document                                                  | Outside the repository at the path in Section 2.1          |
 
 No `src/`, schema, migration, dependency, lockfile, config, or existing Pen document was changed.
 
@@ -78,17 +78,17 @@ No `src/`, schema, migration, dependency, lockfile, config, or existing Pen docu
 
 **Final fresh MCP read after the last save:** `PAGES=9 FRAMES=34 VARIABLES=37 ACTIVE=07 · Tata Kelola`.
 
-| Page (id) | Frames | Frames with final id and size |
-| --- | ---: | --- |
-| `00 · Sampul & Peta` (`page`) | 2 | `P00 · Sampul Prototipe` (`JN4By`, 1440×1024); `P01 · Peta Prototipe & Peran` (`qsm94`, 1440×1240) |
-| `01 · Akses` (`ROe80`) | 3 | `S01 · Masuk` (`WG0Xu`, 1440×900); `S01.1 · Masuk — galat, validasi & memuat` (`Lm91K`, 960×420); `S02 · Akses ditolak` (`kjLWO`, 1440×900) |
-| `02 · Dasbor` (`yObke`) | 3 | `S03 · Dasbor Admin` (`Whk9E`, 1440×900); `S04 · Beranda penghuni` (`T1yHOX`, 1440×900); `S04m · Beranda penghuni (ponsel)` (`IR4sC`, 390×844) |
-| `03 · Unit & Denah` (`CtxJx`) | 4 | `S05 · Unit & kapasitas` (`sKAfI`, 1440×900); `S06 · Detail unit` (`fQC3j`, 1440×900); `S07 · Denah interaktif` (`XqsGQ`, 1440×900); `S07b · Denah — tampilan daftar` (`B5Smim`, 1440×900) |
-| `04 · Penghuni & Penempatan` (`Gtbgd`) | 7 | `S08 · Penghuni` (`ug9mV`, 1440×900); `S09 · Detail penghuni` (`mrQKs`, 1440×900); `S10 · Penempatan baru` (`UHIJj`, 1440×900); `S10.1 · Penempatan baru — konflik & alternatif` (`p80tU`, 980×350); `S11 · Pindah kamar` (`uiyXg`, 1440×900); `S12 · Rencana keluar & perpanjangan` (`K3Z6IH`, 1440×900); `S12.1 · Rencana keluar — konfirmasi` (`R9hjn`, 980×399) |
-| `05 · Operasional` (`gja72`) | 6 | `S13 · Kamar & fasilitas` (`D6iuv`, 1440×900); `S14 · Jadwal tugas` (`lDSwZ`, 1440×900); `S15 · Pemeliharaan` (`aQqU5`, 1440×900); `S16 · Detail tiket` (`T2gKsI`, 1440×900); `S17 · Lapor masalah` (`Kdpre`, 1440×900); `S17.1 · Lapor masalah — laporan terkirim` (`sc6uE`, 980×410) |
-| `06 · Data & Laporan` (`h39PDT`) | 4 | `S18 · Impor penghuni` (`KxLTn`, 1440×900); `S18.1 · Impor penghuni — impor selesai` (`u192b`, 980×400); `S19 · Laporan hunian` (`vFzq7`, 1440×900); `S20 · Log audit` (`OjFmQ`, 1440×900) |
-| `07 · Tata Kelola` (`bKzZa`) | 4 | `S21 · Notifikasi` (`SczGC`, 1440×900); `S22 · Pengaturan` (`JdsYz`, 1440×900); `S23 · Peran & wilayah` (`qgiA6`, 1440×900); `S24 · Integrasi karyawan` (`i0mL1B`, 1440×900) |
-| `08 · Sistem Desain` (`kIJe3`) | 1 | `C00 · Sistem desain & komponen` (`FgH8D`, 1440×2000) |
+| Page (id)                              | Frames | Frames with final id and size                                                                                                                                                                                                                                                                                                                                       |
+| -------------------------------------- | -----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `00 · Sampul & Peta` (`page`)          |      2 | `P00 · Sampul Prototipe` (`JN4By`, 1440×1024); `P01 · Peta Prototipe & Peran` (`qsm94`, 1440×1240)                                                                                                                                                                                                                                                                  |
+| `01 · Akses` (`ROe80`)                 |      3 | `S01 · Masuk` (`WG0Xu`, 1440×900); `S01.1 · Masuk — galat, validasi & memuat` (`Lm91K`, 960×420); `S02 · Akses ditolak` (`kjLWO`, 1440×900)                                                                                                                                                                                                                         |
+| `02 · Dasbor` (`yObke`)                |      3 | `S03 · Dasbor Admin` (`Whk9E`, 1440×900); `S04 · Beranda penghuni` (`T1yHOX`, 1440×900); `S04m · Beranda penghuni (ponsel)` (`IR4sC`, 390×844)                                                                                                                                                                                                                      |
+| `03 · Unit & Denah` (`CtxJx`)          |      4 | `S05 · Unit & kapasitas` (`sKAfI`, 1440×900); `S06 · Detail unit` (`fQC3j`, 1440×900); `S07 · Denah interaktif` (`XqsGQ`, 1440×900); `S07b · Denah — tampilan daftar` (`B5Smim`, 1440×900)                                                                                                                                                                          |
+| `04 · Penghuni & Penempatan` (`Gtbgd`) |      7 | `S08 · Penghuni` (`ug9mV`, 1440×900); `S09 · Detail penghuni` (`mrQKs`, 1440×900); `S10 · Penempatan baru` (`UHIJj`, 1440×900); `S10.1 · Penempatan baru — konflik & alternatif` (`p80tU`, 980×350); `S11 · Pindah kamar` (`uiyXg`, 1440×900); `S12 · Rencana keluar & perpanjangan` (`K3Z6IH`, 1440×900); `S12.1 · Rencana keluar — konfirmasi` (`R9hjn`, 980×399) |
+| `05 · Operasional` (`gja72`)           |      6 | `S13 · Kamar & fasilitas` (`D6iuv`, 1440×900); `S14 · Jadwal tugas` (`lDSwZ`, 1440×900); `S15 · Pemeliharaan` (`aQqU5`, 1440×900); `S16 · Detail tiket` (`T2gKsI`, 1440×900); `S17 · Lapor masalah` (`Kdpre`, 1440×900); `S17.1 · Lapor masalah — laporan terkirim` (`sc6uE`, 980×410)                                                                              |
+| `06 · Data & Laporan` (`h39PDT`)       |      4 | `S18 · Impor penghuni` (`KxLTn`, 1440×900); `S18.1 · Impor penghuni — impor selesai` (`u192b`, 980×400); `S19 · Laporan hunian` (`vFzq7`, 1440×900); `S20 · Log audit` (`OjFmQ`, 1440×900)                                                                                                                                                                          |
+| `07 · Tata Kelola` (`bKzZa`)           |      4 | `S21 · Notifikasi` (`SczGC`, 1440×900); `S22 · Pengaturan` (`JdsYz`, 1440×900); `S23 · Peran & wilayah` (`qgiA6`, 1440×900); `S24 · Integrasi karyawan` (`i0mL1B`, 1440×900)                                                                                                                                                                                        |
+| `08 · Sistem Desain` (`kIJe3`)         |      1 | `C00 · Sistem desain & komponen` (`FgH8D`, 1440×2000)                                                                                                                                                                                                                                                                                                               |
 
 **Inventory match:** 34 frames = 24 core screens `S01`–`S24` + 5 compact state frames (`S01.1`, `S10.1`, `S12.1`, `S17.1`, `S18.1`) + 3 supporting frames (`S04m` resident mobile, `S07b` list alternative, `C00` design board) + 2 cover/map frames (`P00`, `P01`). Every frame in the plan index is present.
 
@@ -133,46 +133,46 @@ These are intentional decorative background circles clipped by their frames. No 
 
 ### 5.1 Roles and landing experiences
 
-| Role label used in prototype (Proposal) | Landing / representative frames | Scope shown |
-| --- | --- | --- |
-| Admin Area (Rani Puspita) | `S03` Admin dashboard; `S05`–`S13` (inventory, residents/assignments, unit facilities) and `S18` import; `S21` notifications; admin nav also exposes Laporan, Audit, Pengaturan | Tower Melati |
-| Staff Fasilitas (Arif Hidayat) | `S15` maintenance queue and `S16` ticket detail; role nav exposes Pemeliharaan, Fasilitas, Unit, Laporan | Tower Melati |
-| Pimpinan Kamar (Nadia Salsabila) | `S14` duty board; role nav exposes Kamar Saya, Jadwal Tugas, Aturan, Lapor Kondisi (room view also shown from Admin side in `S13`) | Kamar 1 · Unit A-1203 |
-| Penghuni (Bagas Pratama) | `S04` resident home desktop, `S04m` mobile home, `S17`/`S17.1` report flow; nav includes Beranda, Kamar Saya, Aturan, Jadwal, Lapor Masalah | Kamar 1 · Unit A-1203 |
-| Super Admin (Raka Mahendra) | `S22` settings, `S23` roles & scopes, `S24` integration preview; nav exposes global operational and administration scope | Global |
-| Auditor (Maya Kusuma) | `S19` occupancy report, `S20` audit log; nav includes Laporan, Riwayat Penempatan, Audit | Global · read-only |
+| Role label used in prototype (Proposal) | Landing / representative frames                                                                                                                                                 | Scope shown           |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| Admin Area (Rani Puspita)               | `S03` Admin dashboard; `S05`–`S13` (inventory, residents/assignments, unit facilities) and `S18` import; `S21` notifications; admin nav also exposes Laporan, Audit, Pengaturan | Tower Melati          |
+| Staff Fasilitas (Arif Hidayat)          | `S15` maintenance queue and `S16` ticket detail; role nav exposes Pemeliharaan, Fasilitas, Unit, Laporan                                                                        | Tower Melati          |
+| Pimpinan Kamar (Nadia Salsabila)        | `S14` duty board; role nav exposes Kamar Saya, Jadwal Tugas, Aturan, Lapor Kondisi (room view also shown from Admin side in `S13`)                                              | Kamar 1 · Unit A-1203 |
+| Penghuni (Bagas Pratama)                | `S04` resident home desktop, `S04m` mobile home, `S17`/`S17.1` report flow; nav includes Beranda, Kamar Saya, Aturan, Jadwal, Lapor Masalah                                     | Kamar 1 · Unit A-1203 |
+| Super Admin (Raka Mahendra)             | `S22` settings, `S23` roles & scopes, `S24` integration preview; nav exposes global operational and administration scope                                                        | Global                |
+| Auditor (Maya Kusuma)                   | `S19` occupancy report, `S20` audit log; nav includes Laporan, Riwayat Penempatan, Audit                                                                                        | Global · read-only    |
 
 **Needs company confirmation:** final role names, Area/Unit split, whether residents receive login accounts, leader appointment method, MFA/SSO.
 
 ### 5.2 Required workflows
 
-| Flow | Frames | Proof in the prototype |
-| --- | --- | --- |
-| Sign-in and access denial | `S01`, `S01.1`, `S02` | Default form, validation/loading/error compact state, denial screen explaining no active role, incomplete profile, and revoked role cases |
-| Dashboard and overview | `S03`, `S04`, `S04m` | Role-aware KPI cards, tower capacity, action queue, recent activity, data provenance; resident mobile bottom navigation |
-| Tower/unit/accommodation and room inventory | `S05`, `S06`, `S07`, `S07b` | Unit capacity table, unit detail, interactive schematic floor plan with selected-bed detail, list alternative |
-| Residents and assignments | `S08`, `S09` | Search/filter directory with masked NIKs, duplicate warning, pagination, profile and placement history with masked personal data and audit note |
-| Move-in / transfer / scheduled move-out / extension | `S10`, `S10.1`, `S11`, `S12`, `S12.1` | Availability-checked form, 409 conflict with named alternatives, transfer with no-gap summary, expiry review tabs and leader-ending warning, confirmed move-out state |
-| Facilities, rules, room leader, duty schedule | `S13`, `S14` | Facility tiles, rules 3.1–3.4 with effective dates, leader panel, archive-blocked note; weekly duty board with done/scheduled/issue states |
-| Maintenance reporting and tracking | `S15`, `S16`, `S17`, `S17.1` | Queue tabs/KPIs, 5-row ticket table, no-SLA notes, empty-filter state; on-hold ticket with mandatory reason, evidence placeholders, timeline, valid/invalid transition note; resident report form with validation and success ticket `MT-0243` |
-| Import and validation results | `S18`, `S18.1` | Four-step stepper, counts 24 valid / 3 errors / 1 conflict, flagged rows, commit-success state with audit reference and skipped rows |
-| Reports | `S19` | Occupancy by tower and unit, leaving residents, maintenance/overdue attention, scope and export, read-only auditor treatment |
-| Audit log | `S20` | Append-only table including rejected invalid transition, selected-entry before/after detail, empty-filter guidance |
-| Notifications | `S21` | Unread/read list, tabs/counts, in-app channel active, email/WhatsApp marked unconfigured/needs confirmation, channel-unavailable and empty states |
-| Settings | `S22` | Profile, Light theme selected, Dark marked unavailable in prototype, locale/timezone/date format, saved-success state, six-item assumptions register |
-| Roles and regions | `S23` | Grants table, add-grant form preview, conflict state, Super Admin warning, audit note |
-| Employee integration | `S24` | Unconfigured status, disabled connection test, field-mapping proposal, empty sync history, conflict review sample, missing-contract/API notes |
-| System design foundations | `C00` | 12 color tokens with hex values, typography, buttons/badges, radii/spacing, inputs/default/focus/error, selection controls, data components, five states, dialog, stepper, success/error toast examples, accessibility constraints |
+| Flow                                                | Frames                                | Proof in the prototype                                                                                                                                                                                                                         |
+| --------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign-in and access denial                           | `S01`, `S01.1`, `S02`                 | Default form, validation/loading/error compact state, denial screen explaining no active role, incomplete profile, and revoked role cases                                                                                                      |
+| Dashboard and overview                              | `S03`, `S04`, `S04m`                  | Role-aware KPI cards, tower capacity, action queue, recent activity, data provenance; resident mobile bottom navigation                                                                                                                        |
+| Tower/unit/accommodation and room inventory         | `S05`, `S06`, `S07`, `S07b`           | Unit capacity table, unit detail, interactive schematic floor plan with selected-bed detail, list alternative                                                                                                                                  |
+| Residents and assignments                           | `S08`, `S09`                          | Search/filter directory with masked NIKs, duplicate warning, pagination, profile and placement history with masked personal data and audit note                                                                                                |
+| Move-in / transfer / scheduled move-out / extension | `S10`, `S10.1`, `S11`, `S12`, `S12.1` | Availability-checked form, 409 conflict with named alternatives, transfer with no-gap summary, expiry review tabs and leader-ending warning, confirmed move-out state                                                                          |
+| Facilities, rules, room leader, duty schedule       | `S13`, `S14`                          | Facility tiles, rules 3.1–3.4 with effective dates, leader panel, archive-blocked note; weekly duty board with done/scheduled/issue states                                                                                                     |
+| Maintenance reporting and tracking                  | `S15`, `S16`, `S17`, `S17.1`          | Queue tabs/KPIs, 5-row ticket table, no-SLA notes, empty-filter state; on-hold ticket with mandatory reason, evidence placeholders, timeline, valid/invalid transition note; resident report form with validation and success ticket `MT-0243` |
+| Import and validation results                       | `S18`, `S18.1`                        | Four-step stepper, counts 24 valid / 3 errors / 1 conflict, flagged rows, commit-success state with audit reference and skipped rows                                                                                                           |
+| Reports                                             | `S19`                                 | Occupancy by tower and unit, leaving residents, maintenance/overdue attention, scope and export, read-only auditor treatment                                                                                                                   |
+| Audit log                                           | `S20`                                 | Append-only table including rejected invalid transition, selected-entry before/after detail, empty-filter guidance                                                                                                                             |
+| Notifications                                       | `S21`                                 | Unread/read list, tabs/counts, in-app channel active, email/WhatsApp marked unconfigured/needs confirmation, channel-unavailable and empty states                                                                                              |
+| Settings                                            | `S22`                                 | Profile, Light theme selected, Dark marked unavailable in prototype, locale/timezone/date format, saved-success state, six-item assumptions register                                                                                           |
+| Roles and regions                                   | `S23`                                 | Grants table, add-grant form preview, conflict state, Super Admin warning, audit note                                                                                                                                                          |
+| Employee integration                                | `S24`                                 | Unconfigured status, disabled connection test, field-mapping proposal, empty sync history, conflict review sample, missing-contract/API notes                                                                                                  |
+| System design foundations                           | `C00`                                 | 12 color tokens with hex values, typography, buttons/badges, radii/spacing, inputs/default/focus/error, selection controls, data components, five states, dialog, stepper, success/error toast examples, accessibility constraints             |
 
 ### 5.3 States represented
 
-| State | Evidence frames / panels |
-| --- | --- |
-| Empty | `S15` filter-empty panel; `S17` “no tickets yet”; `S20` empty-filter guidance; `S21` empty unread panel; `S24` no sync history; `C00` empty, table-mini, and skeleton states |
-| Loading | `S01.1` loading state; `C00` loading card and skeleton bars |
-| Validation / error | `S01.1`; `S02` access denied; `S10.1` 409 bed conflict; `S17` inline validation errors; `S18` invalid rows; `S20` rejected transition; `S23` duplicate grant conflict; `C00` error state |
-| Success / confirmation | `S12.1` move-out confirmation; `S17.1` report submitted; `S18.1` import committed; `S22` saved state; `C00` success card |
-| On-hold / warning / caution | `S16` on-hold ticket with reason; `S23` two-Super-Admin warning; `S12` leader-ending warning; `S13` archive-blocked note; `S24` unconfigured warning |
+| State                       | Evidence frames / panels                                                                                                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty                       | `S15` filter-empty panel; `S17` “no tickets yet”; `S20` empty-filter guidance; `S21` empty unread panel; `S24` no sync history; `C00` empty, table-mini, and skeleton states             |
+| Loading                     | `S01.1` loading state; `C00` loading card and skeleton bars                                                                                                                              |
+| Validation / error          | `S01.1`; `S02` access denied; `S10.1` 409 bed conflict; `S17` inline validation errors; `S18` invalid rows; `S20` rejected transition; `S23` duplicate grant conflict; `C00` error state |
+| Success / confirmation      | `S12.1` move-out confirmation; `S17.1` report submitted; `S18.1` import committed; `S22` saved state; `C00` success card                                                                 |
+| On-hold / warning / caution | `S16` on-hold ticket with reason; `S23` two-Super-Admin warning; `S12` leader-ending warning; `S13` archive-blocked note; `S24` unconfigured warning                                     |
 
 ---
 
@@ -180,16 +180,16 @@ These are intentional decorative background circles clipped by their frames. No 
 
 ### 6.1 Variables (Verified)
 
-`GetVariables()` returned **37 variables**: 31 Kodama Grove base tokens (including `chart1`–`chart5`) plus 6 prototype accessibility adaptations:
+`GetVariables()` returned **37 variables**: 31 Airtable base tokens (including `chart1`–`chart5`) plus 6 prototype accessibility adaptations:
 
-| Adaptation token | Value | Purpose |
-| --- | --- | --- |
-| `adapt-fg-2` | `#41413F` | Higher-contrast secondary text |
-| `adapt-fg-3` | `#555553` | Higher-contrast micro labels/metadata |
-| `adapt-sidebar-active` | `#E8F1DB` | Pale active navigation tint |
-| `adapt-lime-wash` | `#EFFBD6` | Soft highlight / success wash |
-| `adapt-danger-wash` | `#FDECEC` | Error wash |
-| `adapt-white` | `#FFFFFF` | Text/icon on strong fills |
+| Adaptation token       | Value     | Purpose                               |
+| ---------------------- | --------- | ------------------------------------- |
+| `adapt-fg-2`           | `#41413F` | Higher-contrast secondary text        |
+| `adapt-fg-3`           | `#555553` | Higher-contrast micro labels/metadata |
+| `adapt-sidebar-active` | `#E8F1DB` | Pale active navigation tint           |
+| `adapt-lime-wash`      | `#EFFBD6` | Soft highlight / success wash         |
+| `adapt-danger-wash`    | `#FDECEC` | Error wash                            |
+| `adapt-white`          | `#FFFFFF` | Text/icon on strong fills             |
 
 Base token values read from the document include `primary #9AE600`, `primaryFg #35530E`, `fg #0C0C09`, `bg #FFFFFF`, `muted #F4F4F0`, `border #E8E8E3`, `destructive #E7000B`, `sidebar #FBFBF9`, `ring #ABAB9C`.
 
@@ -203,7 +203,7 @@ The audit (Section 6.3) calculated that raw `muted-foreground` on background (4.
 - uses `$destructive` with icons/text for errors/overdue and never as the only signal;
 - keeps card/dividing borders as decorative separators, not sole input boundaries.
 
-**Needs company/design confirmation:** whether to adjust the canonical Kodama Grove token values or accept these prototype adaptations. No canonical style file was edited.
+**Needs company/design confirmation:** whether to adjust the canonical Airtable token values or accept these prototype adaptations. No canonical style file was edited.
 
 ### 6.3 Typography (Verified actual, deviation recorded)
 
@@ -232,33 +232,33 @@ The audit (Section 6.3) calculated that raw `muted-foreground` on background (4.
 
 ## 8. Deviations, limitations, and follow-ups
 
-| ID | Item | Status | Follow-up |
-| --- | --- | --- | --- |
-| Q-01 | Click-through playback | **Blocked** — `.pen` schema has no documented frame-to-frame linking; static map `P01` and role-nav labels provide navigation logic only | Validate navigation in a clickable prototype tool or implemented UI later |
-| Q-02 | Cloud project link | **Blocked** — local `.pen` only; filename normalized to `floor-mess-management.pen`; cloud workspace not linked | Confirm whether local file is sufficient; if not, create cloud project separately |
-| Q-03 | Font availability | **Unverified** — Merriweather/JetBrains Mono requested but installed-font substitution not checkable via MCP | Confirm fonts in Pen or implementation environment; re-check metrics after substitution |
-| Q-04 | Type scale density | **Deviation from plan** — body/table text is 11–13.5px vs 16px/14px target | Design review; scale type up or widen frames before implementation |
-| Q-05 | Active page at save | **Verified limitation** — `Pages()` reported `07 · Tata Kelola` active (last pages edited were 07/08; MCP cannot switch the visible page) | Open `00 · Sampul & Peta` first; do not treat the saved active page as a defect in content |
-| Q-06 | Static motion / toast | **Blocked** — hover/pressed/loading animation and enter/exit toast motion are static only | Specify interaction motion separately; no animation claims made |
-| Q-07 | Accessibility certification | **Not performed** — token contrast calculated in audit; visual checks only; no screen-reader/keyboard test | Formal accessibility review before build |
-| Q-08 | Responsive variants | **Partial by plan** — only `S04m` is mobile; all other screens are desktop 1440×900 | Design responsive tables/drawers per plan when needed |
-| Q-09 | Maintenance count seam | **Minor sample-data inconsistency** — 4 maintenance beds vs 2 open tickets | Align ticket/flag lifecycle in future data model or annotation |
-| Q-10 | Native connector lapse | **Resolved** — restored and verified; no config change | Monitor after Pen updates; no config backup was needed |
+| ID   | Item                        | Status                                                                                                                                    | Follow-up                                                                                  |
+| ---- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Q-01 | Click-through playback      | **Blocked** — `.pen` schema has no documented frame-to-frame linking; static map `P01` and role-nav labels provide navigation logic only  | Validate navigation in a clickable prototype tool or implemented UI later                  |
+| Q-02 | Cloud project link          | **Blocked** — local `.pen` only; filename normalized to `floor-mess-management.pen`; cloud workspace not linked                           | Confirm whether local file is sufficient; if not, create cloud project separately          |
+| Q-03 | Font availability           | **Unverified** — Merriweather/JetBrains Mono requested but installed-font substitution not checkable via MCP                              | Confirm fonts in Pen or implementation environment; re-check metrics after substitution    |
+| Q-04 | Type scale density          | **Deviation from plan** — body/table text is 11–13.5px vs 16px/14px target                                                                | Design review; scale type up or widen frames before implementation                         |
+| Q-05 | Active page at save         | **Verified limitation** — `Pages()` reported `07 · Tata Kelola` active (last pages edited were 07/08; MCP cannot switch the visible page) | Open `00 · Sampul & Peta` first; do not treat the saved active page as a defect in content |
+| Q-06 | Static motion / toast       | **Blocked** — hover/pressed/loading animation and enter/exit toast motion are static only                                                 | Specify interaction motion separately; no animation claims made                            |
+| Q-07 | Accessibility certification | **Not performed** — token contrast calculated in audit; visual checks only; no screen-reader/keyboard test                                | Formal accessibility review before build                                                   |
+| Q-08 | Responsive variants         | **Partial by plan** — only `S04m` is mobile; all other screens are desktop 1440×900                                                       | Design responsive tables/drawers per plan when needed                                      |
+| Q-09 | Maintenance count seam      | **Minor sample-data inconsistency** — 4 maintenance beds vs 2 open tickets                                                                | Align ticket/flag lifecycle in future data model or annotation                             |
+| Q-10 | Native connector lapse      | **Resolved** — restored and verified; no config change                                                                                    | Monitor after Pen updates; no config backup was needed                                     |
 
 ---
 
 ## 9. Acceptance checklist against plan Section 12
 
-| # | Criterion | Result | Evidence |
-| --- | --- | --- | --- |
-| 1 | Audit and plan exist before design creation | **Pass (Verified)** | Audit and plan files dated 21 Dec 2026 precede the Pen document creation; links at top |
-| 2 | New document exists separately; `sawit.pen` untouched | **Pass (Verified)** | Local path and saved bytes in §2.1; `sawit.pen` bytes/mtime unchanged |
-| 3 | Light Kodama Grove tokens used with documented accessibility adaptations | **Pass with caveat (Proposal)** | 37 variables; 6 adaptations; raw-token caveats recorded; typography density deviation Q-04 |
-| 4 | Screens cover every required area | **Pass (Verified)** | Inventory §3 and coverage matrix §5 |
-| 5 | Empty/loading/validation/success/error states represented | **Pass (Verified)** | State matrix §5.3 |
-| 6 | Assumptions and unresolved decisions marked, not policy | **Pass (Verified)** | `S22` register, inline badges, `S24` unconfirmed status, `C00` footer |
-| 7 | QA report records actual evidence and blocked checks | **Pass (Verified)** | This report |
-| 8 | No application code, DB, dependencies, or unrelated config changed | **Pass (Verified)** | `git status` shows only pre-existing `TASK_FOR_AI_AGENT.md` modification and the three new docs; Pen file is outside repo |
+| #   | Criterion                                                            | Result                          | Evidence                                                                                                                  |
+| --- | -------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Audit and plan exist before design creation                          | **Pass (Verified)**             | Audit and plan files dated 21 Dec 2026 precede the Pen document creation; links at top                                    |
+| 2   | New document exists separately; `sawit.pen` untouched                | **Pass (Verified)**             | Local path and saved bytes in §2.1; `sawit.pen` bytes/mtime unchanged                                                     |
+| 3   | Light Airtable tokens used with documented accessibility adaptations | **Pass with caveat (Proposal)** | 37 variables; 6 adaptations; raw-token caveats recorded; typography density deviation Q-04                                |
+| 4   | Screens cover every required area                                    | **Pass (Verified)**             | Inventory §3 and coverage matrix §5                                                                                       |
+| 5   | Empty/loading/validation/success/error states represented            | **Pass (Verified)**             | State matrix §5.3                                                                                                         |
+| 6   | Assumptions and unresolved decisions marked, not policy              | **Pass (Verified)**             | `S22` register, inline badges, `S24` unconfirmed status, `C00` footer                                                     |
+| 7   | QA report records actual evidence and blocked checks                 | **Pass (Verified)**             | This report                                                                                                               |
+| 8   | No application code, DB, dependencies, or unrelated config changed   | **Pass (Verified)**             | `git status` shows only pre-existing `TASK_FOR_AI_AGENT.md` modification and the three new docs; Pen file is outside repo |
 
 ---
 
@@ -271,7 +271,7 @@ The audit (Section 6.3) calculated that raw `muted-foreground` on background (4.
   - `problems-scan.txt` — final layout problem scan (4 decorative clips)
   - `structure-probe.txt` — earlier partial structure probe (superseded by `final-summary.txt` for page 08)
 - Build helper/bridge (temp, outside repo): `C:/Users/Ahmad Yusuf Ar rafi/AppData/Local/Temp/opencode/floor-build/`, `pencil-mcp.js`
-- Canonical design and scope inputs: `docs/context/11-design-system.md`, `src/styles/Kodama-Grove.css`, `AGENTS.md`, `docs/README.md`
+- Canonical design and scope inputs: `docs/context/11-design-system.md`, `src/styles/Airtable.css`, `AGENTS.md`, `docs/README.md`
 
 ---
 
